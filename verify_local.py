@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """my-finance 로컬 검증: 잠금 화면·샘플 모드·탭·입력·필터·스크린샷."""
-import json, subprocess, sys, time, threading, http.server, socketserver, functools, pathlib, re
+import os, json, subprocess, sys, time, threading, http.server, socketserver, functools, pathlib, re
 
 ROOT = pathlib.Path("/workspace/projects/my-finance")
 PORT = 0
@@ -11,7 +11,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
-_srv = http.server.HTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(ROOT)))
+_srv = http.server.HTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
 PORT = _srv.server_address[1]
 threading.Thread(target=_srv.serve_forever, daemon=True).start(); time.sleep(0.5)
 
@@ -22,9 +22,9 @@ def check(name, ok, detail=""):
     results.append((name, bool(ok), detail))
     print(("PASS " if ok else "FAIL ") + name + (" | " + str(detail) if detail else ""))
 
-FORBIDDEN = ["394-910471", "394910471", "484,666", "484666", "2,276,618", "2276618",
-             "황아진", "010-8488", "9764kim", "413-04-58119", "582-04-02584",
-             "7,057,751", "15,160,796", "weaka1", "3333-38-4227383", "취국찬", "최국찬"]
+# 실제 금융 문자열 목록은 저장소에 넣지 않는다(로컬 파일에서 읽는다).
+_FF = os.environ.get("MF_FORBIDDEN", "/workspace/downloads/my_finance_forbidden.txt")
+FORBIDDEN = [l.strip() for l in open(_FF, encoding="utf-8") if l.strip()] if os.path.exists(_FF) else []
 
 errors, failed = [], []
 

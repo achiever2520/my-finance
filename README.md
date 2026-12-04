@@ -23,7 +23,7 @@
 ## 보안 모델
 
 1. **정적 페이지에는 데이터가 없다.** 이 저장소의 HTML/JS/CSS/JSON에는 계좌번호·잔액·거래내역·사업자번호가 0건.
-   검증 스크립트가 실제 금융 문자열 18종을 훑어 0건임을 확인한다(`verify_live.py`).
+   검증 스크립트가 실제 금융 문자열 40여 종을 훑어 0건임을 확인한다(`verify_live.py`, 목록은 저장소 밖 `downloads/my_finance_forbidden.txt`에서 읽는다).
 2. **앱은 잠금 화면에서 시작**한다. 세션(로그인)이 없으면 어떤 금액도 렌더링하지 않는다.
 3. **저장은 Supabase Auth 사용자 행에만.**
    - 기본: `public.finance_state` (1인 1행) + **RLS**(`auth.uid() = user_id`, select/insert/update/delete 전체 정책, anon 권한 회수).
@@ -50,7 +50,7 @@
 | `index.html` | 앱 전체(HTML·CSS·JS 인라인). CDN은 Pretendard와 `@supabase/supabase-js@2` 뿐 |
 | `supabase_setup.sql` | 테이블 + RLS 정책 + 트리거(스키마만, 데이터 없음) |
 | `verify_local.py` | 로컬 검증(잠금 화면·샘플 모드·탭·필터·입력·토글·모바일/데스크톱, 31개) |
-| `verify_live.py` | 라이브 검증(HTTP 200·데이터 0건·샘플 동작·콘솔 에러·스크린샷, 20여 개) |
+| `verify_live.py` | 라이브 검증(HTTP 200·데이터 0건·샘플 동작·로그인 응답·카카오 리다이렉트·콘솔 에러·스크린샷) |
 | `README.md` | 이 문서 |
 
 ## 배포
