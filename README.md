@@ -4,7 +4,7 @@
 계좌·잔액·거래·매출은 로그인한 본인의 Supabase 행에만 저장된다.
 
 - **라이브**: https://achiever2520.github.io/my-finance/
-- 저장소: `achiever2520/my-finance` (public, `main`·`gh-pages` 같은 내용, Pages는 `main` 루트 서빙)
+- 저장소: `achiever2520/my-finance` (public, `main`·`gh-pages` 같은 내용. **GitHub Pages는 `gh-pages` 루트** 서빙, 2026-12-04 빌드 `built`)
 - Supabase 프로젝트: `https://bdppkxapsetbbjjpqmah.supabase.co` (훅팟·메모 인박스와 같은 프로젝트)
 
 ## 화면
@@ -65,6 +65,18 @@ gh api -X POST repos/achiever2520/my-finance/pages -f 'source[branch]=main' -f '
 
 Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs에
 `https://achiever2520.github.io/my-finance/` 가 있어야 카카오 로그인 후 이 페이지로 돌아온다.
+
+## 검증 결과 (2026-12-04)
+
+| 항목 | 결과 |
+| --- | --- |
+| 로컬 `verify_local.py` (390×844 / 1280×900) | **31/31 PASS** — 잠금 화면·샘플 모드·4탭·필터·빠른 입력·상태 토글·콘솔 에러 0 |
+| 시드/CSV 가져오기 (`verify_import.py`) | **15/15 PASS** — 시드 16계좌·214거래·36매출·12고정비·11구독 반영, CSV 합치기 중복 0 |
+| 라이브 `verify_live.py` | **23/23 PASS** — HTTP 200, 배포 HTML·비로그인 DOM 금융 문자열 0건, 샘플 모드 동작, 로그인 실패 한국어 안내, 카카오 OAuth 리다이렉트, 콘솔 에러 0·실패 요청 0 |
+| 라이브 HTML = 로컬 HTML | md5 `dddcd6d842608348cb2f418d91af2f30` 일치 |
+| 저장소 추적 파일 | 6개(`index.html`·`supabase_setup.sql`·`README.md`·`verify_*.py`·`.gitignore`) — 데이터 파일 0개 |
+
+스크린샷: `downloads/my_finance_login.png`(모바일 잠금), `downloads/my_finance_sample_dashboard.png`(가상 샘플 홈), `downloads/my_finance_desktop.png`(데스크톱).
 
 ## 알려진 한계
 
