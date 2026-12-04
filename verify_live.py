@@ -56,6 +56,7 @@ with sync_playwright() as p:
     check("계좌 5개", pg.evaluate("document.querySelectorAll('#acctList [data-acct]').length") == 5)
     check("다가오는 결제", pg.evaluate("document.querySelectorAll('#upcomingList .row').length") >= 3)
     check("샘플 값은 전부 더미", "샘플" in pg.inner_text("#acctList"))
+    pg.wait_for_timeout(2600)  # 토스트가 사라진 뒤 촬영
     pg.screenshot(path=str(OUT / "my_finance_sample_dashboard.png"))
     print("  ↳ downloads/my_finance_sample_dashboard.png")
 
