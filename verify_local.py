@@ -135,6 +135,21 @@ with sync_playwright() as p:
     check("사업 KPI 4개", page.evaluate("document.querySelectorAll('#bizKpis .kpi').length")==4)
     check("증빙 공백 경고", page.evaluate("document.querySelectorAll('#bizWarn .banner').length")>=1)
 
+    # ── 이번 달 목표 카드 + 서비스·단가·인원·세금 메모 구조
+    check("이번 달 매출 목표 카드", page.is_visible("#bizGoalCard") and "이번 달 매출 목표" in page.inner_text("#bizGoalCard"))
+    check("목표 카드에 달성률·남은 금액", page.is_visible("#bizGoalPct") and page.is_visible("#bizGoalRemain"))
+    page.click("#bizAdd"); page.wait_for_timeout(320)
+    check("매출 모달: 서비스명·단가·인원·총액·세금 항목",
+          page.is_visible("#bizItem") and page.is_visible("#bizUnit") and page.is_visible("#bizHead")
+          and page.is_visible("#bizTarget") and page.is_visible("#bizTax"))
+    check("세금 항목 선택지 4종",
+          ["미발행", "현금영수증 발행", "전자세금계산서 발행", "플랫폼·카드정산(해당없음)"]
+          == page.eval_on_selector_all("#bizTax option", "els => els.map(e => e.textContent)"))
+    page.fill("#bizUnit", "100000"); page.fill("#bizHead", "2"); page.wait_for_timeout(260)
+    check("단가×인원 → 총액 자동계산", page.eval_on_selector("#bizTarget", "e => e.value") == "200,000",
+          page.eval_on_selector("#bizTarget", "e => e.value"))
+    page.click("#bizModal [data-close]"); page.wait_for_timeout(220)
+
     # ── 설정 모달
     page.click("#settingsBtn")
     page.wait_for_timeout(300)

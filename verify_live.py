@@ -5,10 +5,18 @@
    · 스크린샷 downloads/my_finance_login.png / my_finance_sample_dashboard.png
 실행: LD_LIBRARY_PATH=... python3 verify_live.py
 """
-import os, json, pathlib, sys, urllib.request
+import os, json, pathlib, sys, urllib.request, functools, http.server, threading, time
 from playwright.sync_api import sync_playwright
 
-URL = "https://achiever2520.github.io/my-finance/"
+ROOT = pathlib.Path("/workspace/projects/my-finance")
+if "--local" in sys.argv:          # 배포 전 로컬 확인용
+    class _Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    _srv = http.server.HTTPServer(("127.0.0.1", 0), functools.partial(_Q, directory=str(ROOT)))
+    threading.Thread(target=_srv.serve_forever, daemon=True).start(); time.sleep(0.4)
+    URL = f"http://127.0.0.1:{_srv.server_address[1]}/index.html"
+else:
+    URL = "https://achiever2520.github.io/my-finance/"
 OUT = pathlib.Path("/workspace/downloads")
 OUT.mkdir(exist_ok=True)
 
@@ -95,18 +103,42 @@ with sync_playwright() as p:
     p4 = c4.new_page()
     p4.goto(URL, wait_until="load"); p4.wait_for_timeout(1400)
     p4.click("#kakaoBtn", no_wait_after=True)
-    fb = None
-    try:
-        fb = p4.evaluate("() => { const b=document.querySelector('#kakaoBtn'); return b ? {t:(b.textContent||'').trim(), d:!!b.disabled} : null; }")
-    except Exception:
-        fb = None
-    check("카카오 클릭 즉시 '이동 중...' 피드백·버튼 잠금", bool(fb) and "이동 중" in fb["t"] and fb["d"] is True, fb)
     try:
         p4.wait_for_url(lambda u: "kakao" in u, timeout=20000)
         ok = True
     except Exception:
         ok = False
     check("카카오 OAuth로 이동", ok, p4.url[:80])
+
+    # 카카오 버튼 피드백: 클릭과 동시에 상태를 읽어 '이동 중...' 표시·잠금 확인
+    c5 = b.new_context(viewport={"width":390,"height":844}, locale="ko-KR", timezone_id="Asia/Seoul")
+    p5 = c5.new_page()
+    p5.goto(URL, wait_until="load"); p5.wait_for_timeout(1500)
+    fb = p5.evaluate("() => { const b=document.querySelector('#kakaoBtn'); b.click(); return {t:(b.textContent||'').trim(), d:!!b.disabled}; }")
+    check("카카오 클릭 즉시 '이동 중...' 피드백·버튼 잠금", "이동 중" in fb["t"] and fb["d"] is True, fb)
+    p5.wait_for_timeout(300)
+    c5.close()
+
+    # 이동이 막힌 경우: 10초 뒤 버튼 복구 + 안내 (OAuth 응답을 스텁해 페이지 유지)
+    c6 = b.new_context(viewport={"width":390,"height":844}, locale="ko-KR", timezone_id="Asia/Seoul")
+    p6 = c6.new_page()
+    p6.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)))
+    p6.goto(URL, wait_until="load"); p6.wait_for_timeout(1500)
+    p6.evaluate("() => { sb.auth.signInWithOAuth = async () => ({data:{url:'#kakao-blocked'}, error:null}); }")
+    p6.click("#kakaoBtn", no_wait_after=True); p6.wait_for_timeout(900)
+    mid = p6.evaluate("({t:document.querySelector('#kakaoBtn').textContent.trim(), d:document.querySelector('#kakaoBtn').disabled})")
+    check("카카오 이동 중 버튼 잠김·'이동 중' 표시", "이동 중" in mid["t"] and mid["d"] is True, mid)
+    p6.wait_for_timeout(10500)
+    fb2 = p6.evaluate("({t:document.querySelector('#kakaoBtn').textContent.trim(), d:document.querySelector('#kakaoBtn').disabled, m:document.querySelector('#authMsg').textContent.trim()})")
+    check("10초 안에 이동 안 되면 버튼 복구 + 안내", fb2["d"] is False and "카카오로 시작하기" in fb2["t"] and "차단" in fb2["m"], fb2)
+    p6.screenshot(path=str(OUT / "my_finance_kakao_feedback.png"))
+    print("  ↳ downloads/my_finance_kakao_feedback.png")
+    # 에러 응답이면 즉시 복구 + 한국어 안내
+    p6.evaluate("() => { sb.auth.signInWithOAuth = async () => ({data:null, error:{message:'provider is not enabled'}}); }")
+    p6.click("#kakaoBtn"); p6.wait_for_timeout(1000)
+    fb3 = p6.evaluate("({d:document.querySelector('#kakaoBtn').disabled, m:document.querySelector('#authMsg').textContent.trim()})")
+    check("카카오 에러 시 버튼 복구·한국어 안내", fb3["d"] is False and "준비 중" in fb3["m"], fb3)
+    c6.close()
     b.close()
 
 check("콘솔 에러 0", not errs, errs[:4])

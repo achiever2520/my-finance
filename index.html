@@ -483,6 +483,24 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 
     <!-- 사업·매출 -->
     <section class="view hidden" id="view-biz">
+      <div class="card" id="bizGoalCard">
+        <div class="card-h"><h3>🎯 이번 달 매출 목표</h3><span class="muted" id="bizGoalMonth" style="flex:none"></span></div>
+        <div class="goal-head">
+          <div class="goal-ttl"><span class="k">목표</span><b class="num" id="bizGoalLabel">—</b></div>
+          <span class="pill blue num" id="bizGoalPct">0%</span>
+        </div>
+        <div class="bar"><i id="bizGoalBar" style="width:0%"></i></div>
+        <div class="goal-stats">
+          <div><small>현재 매출 합계</small><b class="num" id="bizGoalNow">—</b></div>
+          <div><small>입금 완료</small><b class="num" id="bizGoalGot">—</b></div>
+          <div><small>목표까지 남은 금액</small><b class="num" id="bizGoalRemain">—</b></div>
+        </div>
+        <div class="inline" style="margin-top:10px;align-items:center">
+          <input id="bizGoalInput" class="num" inputmode="numeric" placeholder="이 달 목표 금액" aria-label="이 달 매출 목표" style="height:40px">
+          <button type="button" class="btn primary sm" id="bizGoalSave" style="flex:none;height:40px">목표 저장</button>
+        </div>
+        <div class="tiny" id="bizGoalHint" style="margin-top:6px"></div>
+      </div>
       <div class="card" id="bizDueCard">
         <div class="card-h"><h3>입금 예정·미수금</h3><div class="mnav" id="bizMNav"></div></div>
         <div class="duegrid" id="bizDueStats"></div>
@@ -570,19 +588,26 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 <div class="modal" id="bizModal">
   <div class="sheet">
     <h3 id="bizModalTitle">매출·입금예정 추가</h3>
-    <div class="sub">거래처별 목표 금액과 실제 입금액을 기록해 미수금을 놓치지 않아요</div>
-    <label class="fld"><span>거래처/고객명</span><input id="bizClient" placeholder="예: 거래처명·고객명"></label>
+    <div class="sub">서비스·단가·인원·세금계산서까지 한 번에 기록해요</div>
+    <label class="fld"><span>서비스 명</span><input id="bizItem" placeholder="예: 인스타 1:1 코칭 · B2B 콘텐츠 대행"></label>
     <div class="inline" style="margin-bottom:8px">
+      <label class="fld" style="margin:0"><span>거래처/고객명</span><input id="bizClient" placeholder="예: 거래처명·고객명"></label>
       <label class="fld" style="margin:0"><span>귀속 월</span><input id="bizMonthIn" type="month"></label>
+    </div>
+    <div class="inline" style="margin-bottom:4px">
+      <label class="fld" style="margin:0"><span>단가</span><input class="num" id="bizUnit" inputmode="numeric" placeholder="0"></label>
+      <label class="fld" style="margin:0"><span>인원수</span><input class="num" id="bizHead" inputmode="numeric" placeholder="1"></label>
+      <label class="fld" style="margin:0"><span>총액수</span><input class="num" id="bizTarget" inputmode="numeric" placeholder="0"></label>
+    </div>
+    <div class="tiny" id="bizCalcHint" style="margin:0 2px 10px;line-height:1.45">단가 × 인원수를 넣으면 총액수가 자동으로 계산돼요 — 직접 고쳐도 OK</div>
+    <div class="inline" style="margin-bottom:8px">
+      <label class="fld" style="margin:0"><span>실제 입금액</span><input class="num" id="bizReceived" inputmode="numeric" placeholder="0"></label>
       <label class="fld" style="margin:0"><span>입금 예정일</span><input id="bizDueDate" type="date"></label>
     </div>
-    <div class="inline" style="margin-bottom:8px">
-      <label class="fld" style="margin:0"><span>목표(예정) 금액</span><input class="num" id="bizTarget" inputmode="numeric" placeholder="0"></label>
-      <label class="fld" style="margin:0"><span>실제 입금액</span><input class="num" id="bizReceived" inputmode="numeric" placeholder="0"></label>
-    </div>
     <div class="chips" id="bizStatus" style="margin:2px 0 10px"></div>
+    <label class="fld"><span>현금영수증 · 전자세금계산서</span><select id="bizTax"></select></label>
     <label class="fld"><span>채널/구분</span><select id="bizChannel"></select></label>
-    <label class="fld"><span>메모</span><input id="bizMemo" placeholder="예: 건수·품목·특이사항"></label>
+    <label class="fld"><span>기타 비고</span><textarea class="txa" id="bizMemo" style="min-height:68px" placeholder="예: 3회차 · 잔금 조건 · 요청사항 등"></textarea></label>
     <div class="actions">
       <button class="btn ghost" data-close>취소</button>
       <button class="btn primary" id="bizSave">저장</button>
@@ -1098,7 +1123,8 @@ function goalNumbers(m){
   const s = monthlySeries().find(x => x.m === m) || {m, inc:0, exp:0, expPlan:0, net:0, rev:0, recv:0, txN:0, revN:0};
   const ov = g.monthOverrides[m] || {};
   const hasNum = v => v != null && v !== "" && !isNaN(+v);
-  const planRev = +g.monthlyRevenue || 0, planExp = +g.monthlyExpense || 0, planSav = +g.monthlySaving || 0;
+  const revManual = hasNum(ov.revenue);
+  const planRev = revManual ? +ov.revenue : (+g.monthlyRevenue || 0), planExp = +g.monthlyExpense || 0, planSav = +g.monthlySaving || 0;
   const expManual = hasNum(ov.expense), savManual = hasNum(ov.saving);
   const actRev = s.rev;
   const autoExp = s.exp, autoSav = s.inc - s.exp;
@@ -1110,7 +1136,7 @@ function goalNumbers(m){
   const currentAsset = useAcct ? (nw.known ? nw.net : null) : manualAsset;
   const assetGoal = +g.assetGoal || 0;
   const assetStart = hasNum(g.assetStart) ? +g.assetStart : null;
-  return {g, s, ov, planRev, planExp, planSav, actRev, autoExp, autoSav, actExp, actSav, nw, useAcct, manualAsset, currentAsset, assetGoal, assetStart, expManual, savManual};
+  return {g, s, ov, planRev, planExp, planSav, actRev, autoExp, autoSav, actExp, actSav, nw, useAcct, manualAsset, currentAsset, assetGoal, assetStart, expManual, savManual, revManual};
 }
 
 function renderHome(){
@@ -1200,7 +1226,7 @@ function renderGoalCard(){
     ${n.useAcct && n.nw.unknown ? `<div class="goal-note">계좌·보증금·부채 중 <b>${n.nw.unknown}개</b>는 금액이 비어 있어요. <button type="button" class="more" data-goto="assets" style="color:var(--blue-d);font-weight:700">자산·부채에서 입력 ›</button></div>` : ""}`;
 
   const rows = [
-    {id:"rev", k:"매출", act:n.actRev, plan:n.planRev, kind:"rev", manual:false, note:"사업·매출 기록(목표·예정 금액) 합계"},
+    {id:"rev", k:"매출", act:n.actRev, plan:n.planRev, kind:"rev", manual:n.revManual, note:n.revManual ? "이 달 목표 사용 중 — 사업·매출 탭에서 정한 이 달 목표" : "사업·매출 기록(목표·예정 금액) 합계"},
     {id:"exp", k:"지출", act:n.actExp, plan:n.planExp, kind:"exp", manual:n.expManual, note:n.expManual ? "수동 보정값 사용 중" : "가계부 지출(완료) 합계 — 집계 제외 건은 빼고"},
     {id:"sav", k:"저축", act:n.actSav, plan:n.planSav, kind:"sav", manual:n.savManual, note:n.savManual ? "수동 보정값 사용 중" : `수입 ${short(n.s.inc)} − 지출 ${short(n.actExp)}`}
   ];
@@ -1213,7 +1239,7 @@ function renderGoalCard(){
     if (r.kind === "sav" && raw < 0) { pctCls = "over"; barCls = "red"; }
     if (r.kind === "rev" && raw >= 100) pctCls = "ok";
     return `<div class="goal">
-      <div class="top"><b>${r.k}${r.manual ? ` <span class="pill amber" style="margin-left:4px">수동 보정</span>` : ""}</b>
+      <div class="top"><b>${r.k}${r.manual ? ` <span class="pill amber" style="margin-left:4px">${r.id === "rev" ? "이 달 목표" : "수동 보정"}</span>` : ""}</b>
         <span class="num" id="${r.id}GoalTxt">실제 <em>${short(r.act)}</em> / 목표 ${short(r.plan)} · <em class="${pctCls}">${raw}%</em></span></div>
       <div class="bar"><i id="${r.id}Bar" class="${barCls}" style="width:${w}%"></i></div>
       <div class="tiny" style="margin-top:4px">${r.note}</div>
@@ -1402,6 +1428,34 @@ function renderLedger(){
 
 /* ── 사업·매출 ────────────────────────────────── */
 const PAY_STATUS = {planned:"입금 예정", partial:"일부 입금", done:"입금 완료"};
+/* 현금영수증·전자세금계산서 발행 여부 */
+const TAX_STATUS = {none:"미발행", cash:"현금영수증", invoice:"세금계산서", platform:"플랫폼정산"};
+const TAX_OPTION = {none:"미발행", cash:"현금영수증 발행", invoice:"전자세금계산서 발행", platform:"플랫폼·카드정산(해당없음)"};
+const TAX_PILL = {none:"amber", cash:"green", invoice:"blue", platform:"gray"};
+function revTax(r){
+  const v = r && r.taxStatus;
+  if (v && TAX_STATUS[v]) return v;
+  if (typeof v === "string" && v.trim()) {          // 기존 자유 문자열(영수·청구·현금영수증·미발행 등) 호환
+    const s = v.trim();
+    if (/현금영수증|영수/.test(s)) return "cash";
+    if (/세금계산서|청구/.test(s)) return "invoice";
+    if (/해당없음|플랫폼|카드/.test(s)) return "platform";
+    if (/미발행|없음|미지정/.test(s)) return "none";
+  }
+  // 필드가 없는 기존 33~36건은 채널로만 추정해 보여 준다(저장하면 값이 확정됨)
+  if (r && r.channel === "래피드 정산") return "platform";
+  if (r && r.channel === "B2B 세금계산서") return "invoice";
+  return "none";
+}
+function revItem(r){ return (r && (r.item || r.service)) ? String(r.item || r.service) : ""; }
+function revName(r){ return revItem(r) || (r && r.client) || (r && r.channel) || "매출"; }
+function revHead(r){ const h = r ? +r.headcount : 0; return (h && h > 0) ? h : 1; }
+function revUnitPrice(r){ const u = r ? +r.unitPrice : 0; return (u && u > 0) ? u : 0; }
+function revUnitLine(r){                              // 단가 × 인원
+  const u = revUnitPrice(r);
+  if (!u) return "";
+  return wonN(u) + "원 × " + revHead(r) + "명";
+}
 function revMonth(r){ return r ? (r.month || (r.date ? ym(r.date) : "")) : ""; }
 function revTarget(r){
   if (r.target != null && r.target !== "" && !isNaN(+r.target)) return +r.target;
@@ -1421,6 +1475,52 @@ function revPayStatus(r){
 function syncRevStatus(r){
   if (r.payStatus === "done") r.status = "settled";
   else if (r.status === "settled") r.status = "pending";
+}
+/* 이번 달 매출 목표: 이 달 전용 목표(monthOverrides[m].revenue)가 있으면 그 값, 없으면 기본 월 목표 */
+function bizGoalOf(m){
+  const g = Object.assign(goalDefaults(), state.goals || {});
+  const ov = (g.monthOverrides || {})[m] || {};
+  const has = v => v != null && v !== "" && !isNaN(+v);
+  if (has(ov.revenue)) return {v: Math.max(0, +ov.revenue), monthOnly: true};
+  return {v: Math.max(0, +g.monthlyRevenue || 0), monthOnly: false};
+}
+function renderBizGoal(){
+  const box = $("#bizGoalCard"); if (!box) return;
+  const m = (bizMonth && bizMonth !== "all") ? bizMonth : (dataMonths()[0] || ym(todayStr()));
+  const goal = bizGoalOf(m);
+  const list = state.revenue.filter(r => revMonth(r) === m);
+  const total = list.reduce((s,r)=>s+revTarget(r),0);
+  const got = list.reduce((s,r)=>s+revReceived(r),0);
+  const remain = Math.max(0, goal.v - total);
+  const pct = goal.v > 0 ? Math.round(total / goal.v * 100) : 0;
+  $("#bizGoalMonth").textContent = monthLabel(m) + (bizMonth === "all" ? " · 최신" : "") + (goal.monthOnly ? " · 이 달만" : "");
+  $("#bizGoalLabel").textContent = goal.v ? won(goal.v) : "목표 미설정";
+  const pctEl = $("#bizGoalPct");
+  pctEl.textContent = pct + "%";
+  pctEl.className = "pill num " + (goal.v === 0 ? "gray" : pct >= 100 ? "green" : pct >= 60 ? "blue" : "amber");
+  const bar = $("#bizGoalBar");
+  bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  bar.className = pct >= 100 ? "g" : "";
+  $("#bizGoalNow").textContent = wonKo(total);
+  $("#bizGoalGot").textContent = wonKo(got);
+  $("#bizGoalRemain").textContent = goal.v ? wonKo(remain) : "—";
+  $("#bizGoalInput").value = goal.v ? (+goal.v).toLocaleString("ko-KR") : "";
+  $("#bizGoalInput").placeholder = "예: 40,000,000";
+  $("#bizGoalHint").textContent = `${list.length}건 · 목표를 비우고 저장하면 기본 월 목표로 돌아가요`;
+}
+function saveBizGoal(){
+  const m = (bizMonth && bizMonth !== "all") ? bizMonth : (dataMonths()[0] || ym(todayStr()));
+  if (!/^\d{4}-\d{2}$/.test(m)) { toast("먼저 월을 골라 주세요"); return; }
+  const raw = String($("#bizGoalInput").value || "").replace(/[^\d]/g, "");
+  const v = raw ? +raw : 0;
+  const g = Object.assign(goalDefaults(), state.goals || {});
+  g.monthOverrides = Object.assign({}, g.monthOverrides || {});
+  const cur = Object.assign({}, g.monthOverrides[m] || {});
+  if (v > 0) cur.revenue = v; else delete cur.revenue;
+  if (Object.keys(cur).length) g.monthOverrides[m] = cur; else delete g.monthOverrides[m];
+  state.goals = g;
+  save();
+  toast(v > 0 ? monthLabel(m) + " 목표를 저장했어요 · " + money(v) : monthLabel(m) + " 목표를 기본값으로 되돌렸어요");
 }
 function renderBizDue(){
   $("#bizMNav").innerHTML = mnavHTML("biz", bizMonth);
@@ -1446,6 +1546,13 @@ function depRowHTML(r){
   const overdue = ps !== "done" && r.dueDate && r.dueDate < todayStr();
   const due = r.dueDate ? ` · 예정일 ${fmtDate(r.dueDate)}${overdue ? " ⚠️" : ""}` : "";
   const memo = r.memo ? `<div class="memo">${esc(r.memo)}</div>` : "";
+  const tax = revTax(r);
+  const unitLine = revUnitLine(r);
+  const subParts = [];
+  if (revItem(r) && r.client) subParts.push(r.client);
+  if (r.channel) subParts.push(r.channel);
+  if (unitLine) subParts.push(unitLine);
+  const sub = subParts.join(" · ") + due;
   const quick = quickPayId === r.id ? `
     <div class="dep-quick">
       <input id="quickPayInput" class="num" inputmode="numeric" value="${wonN(rc)}" aria-label="실제 입금액">
@@ -1456,11 +1563,16 @@ function depRowHTML(r){
     <div class="dep-main" data-revedit="${r.id}">
       <div class="ic">${icon}</div>
       <div class="mid">
-        <div class="nm">${esc(r.client || r.channel || "매출")} <span class="pill ${cls}">${PAY_STATUS[ps]}</span></div>
-        <div class="sm">${esc(r.channel || "기타")}${due}</div>
+        <div class="nm">${esc(revName(r))}</div>
+        <div class="tx-tags">
+          <span class="pill ${cls}">${PAY_STATUS[ps]}</span>
+          <span class="pill ${TAX_PILL[tax]}">${TAX_STATUS[tax]}</span>
+        </div>
+        ${sub ? `<div class="sm">${esc(sub)}</div>` : ""}
         ${memo}
       </div>
       <div class="right">
+        <div class="sub">총액</div>
         <div class="amt num">${won(t)}</div>
         <div class="sub num">입금 ${wonN(rc)}원${rem > 0 ? " · 남은 " + wonN(rem) + "원" : ""}</div>
       </div>
@@ -1518,6 +1630,7 @@ function renderBiz(){
   if (pending.length) warns.push(`<div class="banner blue"><div>⏳<b>정산 대기 ${pending.length}건 · ${money(pending.reduce((s,r)=>s+(+r.amount||0),0))}</b>입금되면 가계부 수입으로 잡아요.</div></div>`);
   $("#bizWarn").innerHTML = warns.join("");
 
+  renderBizGoal();
   renderBizDue();
   renderBizMonthly();
 
@@ -1678,21 +1791,37 @@ let bizEditId = null, bizPayStatus = "planned";
 function renderBizStatusChips(){
   $("#bizStatus").innerHTML = Object.keys(PAY_STATUS).map(k => `<button type="button" class="${k === bizPayStatus ? "on" : ""}" data-ps="${k}">${PAY_STATUS[k]}</button>`).join("");
 }
+function bizCalcTotal(){
+  const unit = +(String($("#bizUnit").value || "").replace(/[^\d]/g, "")) || 0;
+  const head = +(String($("#bizHead").value || "").replace(/[^\d]/g, "")) || 0;
+  if (!unit) return;
+  const total = unit * (head || 1);
+  $("#bizTarget").value = total.toLocaleString("ko-KR");
+  $("#bizCalcHint").textContent = `${wonN(unit)}원 × ${head || 1}명 = ${wonN(total)}원`;
+}
 function openBizEdit(id){
   const r = id ? state.revenue.find(x => x.id === id) : null;
   if (id && !r) return;
   bizEditId = r ? r.id : null;
   bizPayStatus = r ? revPayStatus(r) : "planned";
   $("#bizModalTitle").textContent = r ? "매출·입금 기록 수정" : "매출·입금예정 추가";
+  $("#bizItem").value = r ? revItem(r) : "";
   $("#bizClient").value = r ? (r.client || "") : "";
   const m = r ? revMonth(r) : (bizMonth && bizMonth !== "all" ? bizMonth : ym(todayStr()));
   $("#bizMonthIn").value = /^\d{4}-\d{2}$/.test(m) ? m : ym(todayStr());
   $("#bizDueDate").value = r && r.dueDate ? r.dueDate : "";
+  $("#bizUnit").value = r && revUnitPrice(r) ? (+revUnitPrice(r)).toLocaleString("ko-KR") : "";
+  $("#bizHead").value = r && +r.headcount > 0 ? String(+r.headcount) : (r ? "" : "1");
   $("#bizTarget").value = r ? (+revTarget(r)).toLocaleString("ko-KR") : "";
   $("#bizReceived").value = r ? (+revReceived(r)).toLocaleString("ko-KR") : "";
+  $("#bizTax").innerHTML = Object.keys(TAX_OPTION).map(k => `<option value="${k}">${TAX_OPTION[k]}</option>`).join("");
+  $("#bizTax").value = r ? revTax(r) : "none";
   $("#bizChannel").innerHTML = CHANNELS.map(c => `<option${r && r.channel === c ? " selected" : ""}>${c}</option>`).join("");
   if (!r) $("#bizChannel").value = "계좌 직접입금";
   $("#bizMemo").value = r ? (r.memo || "") : "";
+  $("#bizCalcHint").textContent = (r && revUnitPrice(r))
+    ? `${wonN(revUnitPrice(r))}원 × ${revHead(r)}명 = ${wonN(revTarget(r))}원`
+    : "단가 × 인원수를 넣으면 총액수가 자동으로 계산돼요 — 직접 고쳐도 OK";
   renderBizStatusChips();
   openModal("#bizModal");
 }
@@ -1701,18 +1830,31 @@ $("#bizStatus").addEventListener("click", e => {
   const b = e.target.closest("button[data-ps]"); if (!b) return;
   bizPayStatus = b.dataset.ps; renderBizStatusChips();
 });
-["#bizTarget", "#bizReceived"].forEach(sel => $(sel).addEventListener("input", e => {
+["#bizTarget", "#bizReceived", "#bizUnit", "#bizGoalInput"].forEach(sel => $(sel).addEventListener("input", e => {
   const v = e.target.value.replace(/[^\d]/g, "");
   e.target.value = v ? (+v).toLocaleString("ko-KR") : "";
+  if (sel === "#bizUnit") bizCalcTotal();
 }));
+$("#bizHead").addEventListener("input", e => {
+  const v = e.target.value.replace(/[^\d]/g, "");
+  e.target.value = v;
+  bizCalcTotal();
+});
+$("#bizGoalSave").addEventListener("click", saveBizGoal);
+$("#bizGoalInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveBizGoal(); } });
 $("#bizSave").addEventListener("click", () => {
-  const target = +(($("#bizTarget").value || "").replace(/[^\d-]/g, "")) || 0;
+  const unit = +(($("#bizUnit").value || "").replace(/[^\d]/g, "")) || 0;
+  const head = +(($("#bizHead").value || "").replace(/[^\d]/g, "")) || 0;
+  let target = +(($("#bizTarget").value || "").replace(/[^\d-]/g, "")) || 0;
   let received = +(($("#bizReceived").value || "").replace(/[^\d-]/g, "")) || 0;
-  if (!target && !received) { toast("목표(예정) 금액을 입력해 주세요"); return; }
+  if (!target && unit) target = unit * (head || 1);            // 총액수가 비었으면 단가 × 인원으로
+  if (!target && !received) { toast("서비스 금액(총액수)을 입력해 주세요"); return; }
   const month = /^\d{4}-\d{2}$/.test($("#bizMonthIn").value) ? $("#bizMonthIn").value : ym(todayStr());
   const dueDate = $("#bizDueDate").value || null;
+  const item = $("#bizItem").value.trim();
   const client = $("#bizClient").value.trim();
   const channel = $("#bizChannel").value;
+  const taxStatus = $("#bizTax").value || "none";
   const memo = $("#bizMemo").value.trim();
   let ps = bizPayStatus, rc = received;
   if (ps === "done") rc = target;
@@ -1720,13 +1862,15 @@ $("#bizSave").addEventListener("click", () => {
   else if (rc > 0) ps = "partial";
   else if (ps === "partial") ps = "planned";
   const rec = bizEditId ? state.revenue.find(x => x.id === bizEditId) : null;
+  const fields = {item, client, month, dueDate, target, received: rc, amount: target, channel, memo, payStatus: ps,
+                  unitPrice: unit || null, headcount: head || 1, taxStatus};
   if (rec) {
-    Object.assign(rec, {client, month, dueDate, target, received: rc, amount: target, channel, memo, payStatus: ps});
+    Object.assign(rec, fields);
     if (!rec.date || ym(rec.date) !== month) rec.date = dueDate || (month + "-01");
     syncRevStatus(rec);
   } else {
-    state.revenue.unshift({id: uid("r"), date: dueDate || (month + "-01"), month, client, channel, amount: target,
-      target, received: rc, dueDate, payStatus: ps, status: ps === "done" ? "settled" : "pending", memo});
+    state.revenue.unshift(Object.assign({id: uid("r"), date: dueDate || (month + "-01"),
+      status: ps === "done" ? "settled" : "pending"}, fields));
   }
   closeModal($("#bizModal")); quickPayId = null; save();
   toast(bizEditId ? "매출·입금 기록을 수정했어요" : "매출·입금예정을 추가했어요");
@@ -1891,7 +2035,8 @@ function openGoalModal(){
   setNum("#goalActSav", n.ov.saving);
   $("#goalActExp").placeholder = "자동 " + wonN(n.autoExp);
   $("#goalActSav").placeholder = "자동 " + wonN(n.autoSav);
-  $("#goalAutoHint").textContent = "자동 집계 — " + monthLabel(m) + " 매출 " + won(n.actRev) + " · 수입 " + won(n.s.inc) + " · 지출 " + won(n.autoExp) + " → 저축 " + won(n.autoSav) + ". 비워 두면 이 값이 쓰여요.";
+  $("#goalAutoHint").textContent = "자동 집계 — " + monthLabel(m) + " 매출 " + won(n.actRev) + " · 수입 " + won(n.s.inc) + " · 지출 " + won(n.autoExp) + " → 저축 " + won(n.autoSav) + ". 비워 두면 이 값이 쓰여요."
+    + (n.revManual ? " (이 달 매출 목표는 사업·매출에서 " + won(n.planRev) + "로 따로 설정됨)" : "");
   openModal("#goalModal");
 }
 $("#goalEdit").addEventListener("click", openGoalModal);
@@ -1928,8 +2073,10 @@ $("#goalSave").addEventListener("click", () => {
   g.monthOverrides = Object.assign({}, g.monthOverrides || {});
   const m = homeMonth || monthOptions()[0];
   const ex = numOrNull("#goalActExp"), sv = numOrNull("#goalActSav");
-  if (ex == null && sv == null) delete g.monthOverrides[m];
-  else g.monthOverrides[m] = {expense: ex, saving: sv};
+  const prev = Object.assign({}, g.monthOverrides[m] || {});
+  if (ex == null) delete prev.expense; else prev.expense = ex;
+  if (sv == null) delete prev.saving; else prev.saving = sv;
+  if (Object.keys(prev).length) g.monthOverrides[m] = prev; else delete g.monthOverrides[m];
   state.goals = g;
   closeModal($("#goalModal")); save(); toast("목표와 현황을 저장했어요");
 });
@@ -2274,12 +2421,9 @@ $("#kakaoBtn").addEventListener("click", async () => {
   if (!sb) { msg.textContent = "로그인 서버를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요."; return; }
   const old = btn.textContent;
   btn.disabled = true; btn.textContent = "카카오 로그인 이동 중...";
-  let moved = false;
-  const back = () => { if (moved) return; btn.disabled = false; btn.textContent = old; };
-  // 이동이 막혔을 때(팝업·리디렉션 차단) 버튼이 영영 잠겨 보이지 않도록 되돌린다
+  // 10초 안에 카카오 화면으로 넘어가지 않으면(팝업·리디렉션 차단 등) 버튼을 되살리고 안내한다 — 영영 잠긴 채로 두지 않는다
   const timer = setTimeout(() => {
-    if (moved) return;
-    back();
+    btn.disabled = false; btn.textContent = old;
     msg.className = "msg";
     msg.textContent = "카카오 화면으로 넘어가지 않았어요. 팝업·리디렉션 차단을 끄고 다시 눌러 주세요.";
   }, 10000);
@@ -2289,15 +2433,14 @@ $("#kakaoBtn").addEventListener("click", async () => {
     });
     if (error) throw error;
     if (data && data.url) {
-      moved = true; clearTimeout(timer);
       window.location.assign(data.url);
     } else {
-      clearTimeout(timer); back();
+      clearTimeout(timer); btn.disabled = false; btn.textContent = old;
       msg.className = "msg";
       msg.textContent = "카카오 로그인 주소를 받지 못했어요. 잠시 뒤 다시 시도하거나 이메일로 로그인해 주세요.";
     }
   } catch(err) {
-    clearTimeout(timer); back();
+    clearTimeout(timer); btn.disabled = false; btn.textContent = old;
     msg.className = "msg"; msg.textContent = humanize(err && err.message);
   }
 });

@@ -219,6 +219,74 @@ with sync_playwright() as p:
     pg.click("#bizMList .mrow[data-mpick='2026-12']"); pg.wait_for_timeout(500)
     check("12월에 새 거래처 추가됨", "샘플 신규 거래처" in pg.inner_text("#bizList") and "550,000원" in pg.inner_text("#bizList"))
     check("미수금에 새 거래처 반영(550,000원)", "550,000원" in pg.inner_text("#bizDueStats"), pg.inner_text("#bizDueStats").replace("\n", " "))
+
+    # ── 이번 달 매출 목표 카드 + 서비스·단가·인원·세금계산서 메모 구조
+    check("이번 달 목표 카드 노출", pg.is_visible("#bizGoalCard"))
+    gc0 = pg.inner_text("#bizGoalCard")
+    check("목표 카드: 이 달 목표 40,000,000원", "40,000,000원" in gc0 and "2026년 12월" in gc0, gc0.replace("\n", " ")[:90])
+    check("목표 카드: 현재 매출 합계 263만·입금 208만", "263만원" in gc0 and "208만원" in gc0, gc0.replace("\n", " ")[:140])
+    check("목표 카드: 남은 금액 3,737만·달성률 7%", "3,737만원" in gc0 and "7%" in gc0, gc0.replace("\n", " ")[:160])
+    check("목표 입력칸에 현재 목표 프리필", pg.eval_on_selector("#bizGoalInput", "e => e.value") == "40,000,000")
+
+    pg.click("#bizAdd"); pg.wait_for_timeout(320)
+    check("매출 모달: 서비스명·단가·인원·총액·세금 필드", pg.is_visible("#bizItem") and pg.is_visible("#bizUnit")
+          and pg.is_visible("#bizHead") and pg.is_visible("#bizTarget") and pg.is_visible("#bizTax"))
+    tax_opts = pg.eval_on_selector_all("#bizTax option", "els => els.map(e => e.textContent)")
+    check("세금 항목 4종(미발행·현금영수증·세금계산서·플랫폼)",
+          ["미발행", "현금영수증 발행", "전자세금계산서 발행", "플랫폼·카드정산(해당없음)"] == tax_opts, tax_opts)
+    pg.fill("#bizUnit", "150000"); pg.fill("#bizHead", "4", ); pg.wait_for_timeout(300)
+    check("단가×인원 → 총액 자동계산 600,000", pg.eval_on_selector("#bizTarget", "e => e.value") == "600,000",
+          pg.eval_on_selector("#bizTarget", "e => e.value"))
+    check("자동계산 과정 표시", "150,000원 × 4명" in pg.inner_text("#bizCalcHint"), pg.inner_text("#bizCalcHint"))
+    pg.fill("#bizTarget", "550000"); pg.wait_for_timeout(200)
+    check("총액 직접 수정 유지(자동계산이 덮지 않음)", pg.eval_on_selector("#bizTarget", "e => e.value") == "550,000")
+    pg.fill("#bizItem", "1:1 코칭 3회")
+    pg.fill("#bizClient", "검증고객")
+    pg.select_option("#bizTax", "cash")
+    pg.fill("#bizMemo", "3회차 · 잔금 조건 확인")
+    pg.click("#bizSave"); pg.wait_for_timeout(520)
+    bl = pg.inner_text("#bizList")
+    check("리스트에 서비스명 표시", "1:1 코칭 3회" in bl)
+    check("리스트에 단가×인원 표시", "150,000원 × 4명" in bl)
+    check("리스트에 총액·세금 배지", "550,000원" in bl and "현금영수증" in bl)
+    check("리스트에 기타 비고 표시", "3회차 · 잔금 조건 확인" in bl)
+    check("새 매출이 목표 카드 합계에 반영(318만)", "318만원" in pg.inner_text("#bizGoalNow"), pg.inner_text("#bizGoalNow"))
+    pg.click("#bizList .dep-main:has-text('1:1 코칭 3회')"); pg.wait_for_timeout(350)
+    check("다시 열면 단가·인원·총액·세금 유지", pg.eval_on_selector("#bizUnit", "e => e.value") == "150,000"
+          and pg.eval_on_selector("#bizHead", "e => e.value") == "4"
+          and pg.eval_on_selector("#bizTarget", "e => e.value") == "550,000"
+          and pg.eval_on_selector("#bizTax", "e => e.value") == "cash")
+    pg.click("#bizModal [data-close]"); pg.wait_for_timeout(250)
+
+    # 기존(레거시) 매출 행: 단가·인원 없이 기존 금액 그대로
+    pg.click("#bizList .dep-main[data-revedit='r1']"); pg.wait_for_timeout(320)
+    check("레거시 행: 단가 비움·총액 그대로 1,200,000", pg.eval_on_selector("#bizUnit", "e => e.value") == ""
+          and pg.eval_on_selector("#bizTarget", "e => e.value") == "1,200,000",
+          pg.eval_on_selector("#bizUnit", "e => e.value") + " / " + pg.eval_on_selector("#bizTarget", "e => e.value"))
+    pg.click("#bizModal [data-close]"); pg.wait_for_timeout(220)
+    check("레거시 행은 단가×인원 줄 없이 총액만", "샘플 A고객" in bl and "1,200,000원" in bl)
+
+    # 목표 바로 수정 → 홈 목표 카드까지 반영
+    pg.fill("#bizGoalInput", "5000000"); pg.click("#bizGoalSave"); pg.wait_for_timeout(560)
+    gc1 = pg.inner_text("#bizGoalCard")
+    check("목표 바로 수정 저장(500만·이 달만)", "5,000,000원" in gc1 and "이 달만" in gc1, gc1.replace("\n", " ")[:100])
+    check("목표 수정 후 달성률·남은 금액 재계산", "64%" in gc1 and "182만원" in gc1, gc1.replace("\n", " ")[:180])
+    pg.click(".tabbar button[data-view='home']"); pg.wait_for_timeout(500)
+    gh = pg.inner_text("#goalCashBox")
+    check("홈 목표 카드 매출 목표 500만 반영", "500만" in gh and "이 달 목표" in gh, gh.replace("\n", " ")[:140])
+    pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
+    check("리로드 후 홈 매출 목표 500만 유지", "500만" in pg.inner_text("#goalCashBox"))
+    pg.click(".tabbar button[data-view='biz']"); pg.wait_for_timeout(500)
+    check("리로드 후 사업 목표 카드 5,000,000원 유지", "5,000,000원" in pg.inner_text("#bizGoalCard"))
+    check("리로드 후 새 매출 항목 유지", "1:1 코칭 3회" in pg.inner_text("#bizList"))
+    pg.fill("#bizGoalInput", ""); pg.click("#bizGoalSave"); pg.wait_for_timeout(520)
+    check("목표 비우면 기본 월 목표(4,000만)로 복귀", "40,000,000원" in pg.inner_text("#bizGoalCard")
+          and "이 달만" not in pg.inner_text("#bizGoalMonth"), pg.inner_text("#bizGoalCard").replace("\n", " ")[:90])
+    counts = pg.evaluate("(function(){var s=JSON.parse(localStorage.getItem('mf_sample_v1')||'{}');var rv=s.revenue||[];return {n:rv.length, r1:(rv.find(function(x){return x.id==='r1';})||{}).amount, hasItem:rv.filter(function(x){return x.item;}).length};})()")
+    check("기존 매출 데이터 보존(8건·r1 1,200,000)", counts["n"] == 8 and counts["r1"] == 1200000, counts)
+    pg.screenshot(path=str(OUT / "my_finance_biz_fields_mobile.png"))
+    print("  ↳ downloads/my_finance_biz_fields_mobile.png")
+
     check("사업 탭 가로 넘침 없음(모바일)", pg.evaluate("document.documentElement.scrollWidth") <= 390,
           pg.evaluate("document.documentElement.scrollWidth"))
     pg.screenshot(path=str(OUT / "my_finance_biz_deposits_mobile.png"))
