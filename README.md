@@ -228,6 +228,9 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 | 로컬 `verify_local.py` | **45/45 PASS** — 기존 항목 그대로 |
 | 로컬 `verify_monthly.py` | **187/187 PASS** — 기존 항목 그대로 |
 | 로컬 `verify_sync_month.py` | **37/37 PASS** — 기존 항목 그대로 |
+| 라이브 `verify_plan_entry.py --live` | **36/36 PASS** — 배포 URL(https://achiever2520.github.io/my-finance/)에서 ＋기록 → 💸 입금 예정 탭·폼·저장 필드·사업·매출 반영 확인(모바일·데스크톱), 콘솔 에러 0 |
+| 라이브 `verify_live.py` | **28/28 PASS** — HTTP 200, 배포 HTML·DOM 금융 문자열 0건, 샘플 동작, 로그인·카카오 피드백 |
+| 라이브 HTML = 로컬 HTML | md5 `3805c6a9731289d4cd87d230139eb26f` 일치 (기능 커밋 `136b3de`, main·gh-pages 동일) |
 | 데이터 보존 | `accounts`·`transactions`·`fixed_costs`·`subscriptions`·`revenue`·`goals`·`mf_state_v1`·Supabase `pullState`/`pushState` 변경 없음. 새 레코드는 `revenue`의 선택 필드만 사용(필드 없는 기존 매출은 기존 규칙으로 그대로 읽힘) |
 
 스크린샷: `downloads/my_finance_login.png`(모바일 잠금), `downloads/my_finance_sample_dashboard.png`(가상 샘플 홈), `downloads/my_finance_desktop.png`(데스크톱),
