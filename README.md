@@ -301,6 +301,19 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 
 ## 검증 결과
 
+**2026-12-18.3 (🖤 올블랙 다크모드 럭셔리 · 실제/목표 매출 분리 · 🎯 이 달 목표 매출 입력)** — 커밋 `1354ec5` (main·gh-pages 동일), 빌드 `2026-12-18.3`
+
+| 항목 | 결과 |
+| --- | --- |
+| 로컬 `verify_allblack.py` (신규 56개) | **56/56 PASS** — 바탕 `rgb(10,11,14)`·카드 `rgb(21,24,31)` 다크 그라데이션·본문 `rgb(245,243,238)`·`--gold` `#D4AF37`·`--gray` `#9CA3AF`·`color-scheme:dark`·흰/크림 큰 표면 **0건** |
+| **명암 대비 전수 감사** | 화면에 그려진 **모든 글자**를 실제 배경과 비교(그라데이션 배경도 안쪽 색으로 계산) — 홈·사업·매출·가계부·고정비·구독·목표·일기·빠른 입력·매출·목표·일기·자산·지출 상세·구독 모달·설정·잠금·데스크톱 **미달 0건**(본문 4.5:1·큰 글씨 3:1). 처음 감사에서 잡힌 4가지(탭 라벨 `#6E7480` 4.19:1, 목록 `›` 3.47:1, 골드 칩 위 보조 글씨, `.fine` 3.78:1)를 고쳤다 |
+| 실제/목표 매출 분리 | 12월 매출 기록 10건(등록 750만·입금 350만)일 때 홈 카드 `실제 매출 실제 350만 / 목표 4,000만 · 9%`, 안내 `입금 완료된 사업 매출만 — 등록·예정 750만원 중 미수 400만원은 빼고 셉니다`. `actRev = 입금 완료 합계`(350만=350만), 등록·예정은 `regRev`로 분리 |
+| 홈 목표 매출 입력 | `25,000,000` 입력 → `1,000`단위 쉬마 → 저장 시 `state.goals.monthOverrides['2026-12'].revenue = 25000000`·`mf_sample_v1`에도 저장 → 사업·매출 `#bizGoalInput`도 `25,000,000`(같은 값). 사업 탭에서 `30,000,000`으로 바꾸면 홈 칸도 `30,000,000`. 비우고 저장하면 `monthOverrides` 키가 지워지고 기본 목표 `40,000,000`으로 복귀. 목표를 바꿔도 실제 매출(350만)은 그대로 |
+| 데이터 보존 | 계좌 **18** · 거래 **263** · 매출 **40** · 기존 `goals`(`monthlyRevenue` 4,000만·`weeklyInsight`)이 테마·목표 매출 조작 후에도 그대로. 스키마·RLS·로컬 키(`mf_state_v1`·`mf_sample_v1`) 변경 없음 |
+| 라이브 `verify_allblack.py --live` | **56/56 PASS** — `https://achiever2520.github.io/my-finance/` (빌드 `2026-12-18.3` 확인 후) 같은 56개 전수 재검사, 콘솔·페이지 에러 **0** |
+| 회귀(기능) | `verify_local.py` **49/49**, `verify_top_memo.py` **113/113**, `verify_sync_month.py` **37/37**, `verify_luxury.py` **62/65**(목표·일기 CRUD·동기화·레이아웃 전부 통과 — 실패 3건은 크림 스톤·옛 금고 그라데이션 **색상 단언**뿐), `verify_plan_options.py` **105/107**(B2B 글자색 `#C2410C`→`#FFA06B` 단언 2건), `verify_biz_design.py` **116/142**(26건 모두 흰 KPI·크림 테두리·블루 상단 라인 같은 **색상 단언**, B2C 파랑·B2B 오렌지 계열은 유지), `verify_monthly.py` **45/49** — 4건은 `6e8d6eb`에서도 똑개 실패하는 **오래된 단언**(`500,000,000원`·`2027년 12월` 표기를 18.2 금고가 `5억 · 2027.12`로 바꿔 실패, `#bizDueCard`는 삭제된 id) |
+| 스크린샷 (라이브 390×844) | `downloads/mf_allblack_home.png`(홈 — 금고·실제 매출 350만/4,000만·9%), `downloads/mf_allblack_biz.png`(사업·매출 — 블랙 목표 히어로·금빛 목표 저장·수익구조), `downloads/mf_allblack_vision.png`(목표·일기 — MY VISION 히어로·골드 왼쪽 바 목표 카드). 추가: `mf_allblack_home_revenue.png`(🎯 이 달 목표 매출 칸), `mf_allblack_ledger.png`, `mf_allblack_fixed.png`, `mf_allblack_modal{,_biz,_tx,_asset,_diary}.png`, `mf_allblack_settings.png`(빌드 표시), `mf_allblack_login.png`, `mf_allblack_home_desktop.png`·`mf_allblack_vision_desktop.png`(1280×900) |
+
 **2026-12-18.2 (💎 크림 스톤 × 블랙카드 × 샴페인 골드 럭셔리 · 목표·일기 · 5억 마일스톤)** — 기능 커밋 `d6989db` (main·gh-pages 동일, HTML md5 `9ab31ec3cff7e79dde43e1866faba622` 로컬=라이브)
 
 | 항목 | 결과 |
