@@ -184,6 +184,8 @@ with sync_playwright() as p:
               all(by_id.get(k) == v for k, v in {x["id"]: x for x in LEGACY["revenue"]}.items()),
               [k for k, v in {x["id"]: x for x in LEGACY["revenue"]}.items() if by_id.get(k) != v])
         snap = pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('mf_sample_v1')); return {a:s.accounts, t:s.transactions, f:s.fixedCosts, su:s.subscriptions, g:s.goals}; }")
+        # goals에 📊 수익구조의 새 선택 필드 revenuePlans만 더해진다 — 기존 필드는 전부 그대로여야 한다
+        snap["g"] = {k: v for k, v in (snap["g"] or {}).items() if k != "revenuePlans"}
         check(f"[{tag}] 계좌·거래·고정비·구독·목표 그대로",
               snap["a"] == LEGACY["accounts"] and snap["t"] == LEGACY["transactions"]
               and snap["f"] == LEGACY["fixedCosts"] and snap["su"] == LEGACY["subscriptions"]

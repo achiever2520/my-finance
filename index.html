@@ -360,6 +360,47 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 .dep-quick input{flex:1;min-width:0;height:36px;border-radius:10px;background:#F2F4F6;padding:0 10px;font-size:13px;font-weight:700;text-align:right}
 .dep-quick .btn.sm{height:36px;padding:0 12px;flex:none}
 
+/* 📊 성취자 수익구조 — 월별 프로젝트 로드맵(오픈 월·객단가·인원·전환율 → 매출·필요 유입) */
+.pmonths{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 3px;margin:0 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pmonths::-webkit-scrollbar{display:none}
+.pmonths button{flex:none;height:32px;padding:0 11px;border-radius:999px;background:#F2F4F6;font-size:12.5px;font-weight:750;color:var(--ink2);white-space:nowrap}
+.pmonths button.on{background:var(--blue);color:#fff}
+.pmonths button .pmv{margin-left:5px;font-size:10.5px;font-weight:800;color:var(--gray)}
+.pmonths button.on .pmv{color:#D7E8FF}
+.psum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.psum>div{background:#F2F4F6;border-radius:12px;padding:9px 11px;min-width:0}
+.psum .k{display:block;font-size:10.5px;color:var(--gray);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psum .v{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.03em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psum .v.blue{color:var(--blue-d)} .psum .v.green{color:#00873A} .psum .v.amber{color:#96610A}
+.psum .s{display:block;font-size:10.5px;color:var(--gray);font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgoal{margin:0 0 12px}
+.pgroup{display:block}
+.pgroup-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:14px 0 2px;padding-top:12px;border-top:1px solid #F2F4F6}
+.pgroup-h:first-child{border-top:0;padding-top:0;margin-top:2px}
+.pgroup-h b{font-size:13px;font-weight:800;letter-spacing:-.02em}
+.pgroup-h span{font-size:11px;color:var(--gray);font-weight:650}
+.pitem{padding:10px 0;border-top:1px solid #F2F4F6}
+.pgroup-h+.pitem{border-top:0;padding-top:4px}
+.pitem .ptop{display:flex;align-items:flex-start;gap:8px}
+.pitem .pnm{flex:1;min-width:0;font-size:14px;font-weight:750;line-height:1.35;word-break:break-word}
+.pitem .pnm .pill{margin-left:4px;vertical-align:1px}
+.pitem .pamt{flex:none;text-align:right;font-size:14px;font-weight:800;letter-spacing:-.02em}
+.pitem .pmeta{font-size:11.5px;color:var(--gray);margin-top:3px;line-height:1.45}
+.pitem .pcalc{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:6px;background:#F7F9FB;border-radius:10px;padding:7px 10px}
+.pitem .pcalc span{font-size:11.5px;color:var(--ink2);font-weight:650}
+.pitem .pcalc b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+.pitem .pcalc b.blue{color:var(--blue-d)}
+.pitem .pcalc small{font-size:10.5px;color:var(--gray);font-weight:650;margin-left:3px}
+.pitem .pact{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.pitem .pact button{height:28px;padding:0 10px;border-radius:8px;background:#F2F4F6;font-size:11px;font-weight:750;color:var(--ink2)}
+.pitem .pact button.del{color:var(--red)}
+.ptot{background:var(--blue-l);border-radius:12px;padding:10px 12px;margin:2px 0 12px}
+.ptot .k{display:block;font-size:10.5px;color:#1B4A8A;font-weight:700}
+.ptot .v{display:block;font-size:15px;font-weight:800;color:var(--blue-d);letter-spacing:-.03em;margin-top:2px}
+.ptot .s{display:block;font-size:11px;color:#1B4A8A;font-weight:650;margin-top:3px;line-height:1.45}
+.ptot .s b{font-weight:800}
+@media (min-width:1000px){ .psum{grid-template-columns:repeat(4,1fr)} }
+
 /* 지출 상세 메모 */
 .tx{cursor:pointer}
 /* 집계 제외(지출·수입 아님) */
@@ -612,6 +653,15 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         </div>
         <div class="tiny" id="bizGoalHint" style="margin-top:6px"></div>
       </div>
+      <!-- 📊 성취자 수익구조 — 각 달에 뭘 오픈할지, 객단가 × 목표 인원 = 예상 매출 · 전환율로 필요 유입까지 자동 계산 -->
+      <div class="card" id="bizPlanCard">
+        <div class="card-h"><h3>📊 성취자 수익구조</h3><button class="more" id="bizPlanAdd" aria-label="프로젝트 계획 추가">+ 프로젝트</button></div>
+        <div class="tiny" id="bizPlanSub" style="margin:-10px 0 9px">각 달에 뭘 오픈할지 · 객단가 × 목표 인원 = 예상 매출 · 전환율로 필요한 유입까지 자동 계산</div>
+        <div class="pmonths" id="bizPlanMonths"></div>
+        <div id="bizPlanSum"></div>
+        <div id="bizPlanList"></div>
+        <div class="tiny" id="bizPlanFoot" style="margin-top:10px;line-height:1.5"></div>
+      </div>
       <div id="bizWarn"></div>
       <div class="card" id="bizDetail">
         <div class="card-h"><h3>입금 예정·입금 완료<span class="muted" id="bizListSub" style="font-weight:600"></span></h3><button class="more" id="bizAdd" aria-label="매출·입금예정 추가">+ 추가</button></div>
@@ -733,6 +783,31 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
     <div class="actions">
       <button class="btn ghost" data-close>취소</button>
       <button class="btn primary" id="bizSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 모달: 📊 수익구조 프로젝트 계획 추가/수정 ══════════ -->
+<div class="modal" id="planModal">
+  <div class="sheet">
+    <h3 id="planModalTitle">프로젝트 계획 추가</h3>
+    <div class="sub">객단가 × 목표 인원 = 예상 매출 · 전환율로 필요한 트래픽이 바로 계산돼요</div>
+    <div style="margin:0 0 12px">
+      <div class="tiny" style="margin:0 2px 6px;font-weight:700;color:var(--ink2)">오픈 월</div>
+      <div class="chips" id="planMonthChips" style="margin:0 0 6px"></div>
+      <div class="mpick"><span class="lb">다른 달</span><select id="planMonthPick" aria-label="오픈 월 직접 선택"></select></div>
+    </div>
+    <label class="fld"><span>프로젝트 / 상품명</span><input id="planName" placeholder="예: 1,000팔로워 프로젝트"></label>
+    <label class="fld"><span>오픈 일정 · 메모</span><input id="planMemo" placeholder="예: 12/28 오픈 · 상시 판매"></label>
+    <div class="inline" style="margin-bottom:0">
+      <label class="fld" style="margin:0"><span>객단가 (원)</span><input class="num" id="planPrice" inputmode="numeric" placeholder="예: 249,000"></label>
+      <label class="fld" style="margin:0"><span>목표 인원 (명)</span><input class="num" id="planTarget" inputmode="numeric" placeholder="예: 50"></label>
+    </div>
+    <label class="fld" style="margin-top:10px"><span>예상 전환율 (%)</span><input class="num" id="planCvr" inputmode="decimal" placeholder="1"></label>
+    <div class="ptot" id="planCalc"></div>
+    <div class="actions">
+      <button class="btn ghost" data-close>취소</button>
+      <button class="btn primary" id="planSave">저장</button>
     </div>
   </div>
 </div>
@@ -1353,7 +1428,7 @@ function monthShort(k){
 }
 function mnavHTML(ctx, selected, opts){
   opts = opts || {};
-  const months = monthOptions();
+  const months = opts.months || monthOptions();
   const isAll = selected === "all";
   const idx = isAll ? -1 : months.indexOf(selected);
   const older = isAll ? dataMonths().length > 0 : idx >= 0 && idx < months.length - 1;
@@ -1931,7 +2006,7 @@ function renderBizGoal(){
   const remain = Math.max(0, goal.v - registered);                // 목표까지 남은 금액(등록 기준)
   const pct = goal.v > 0 ? Math.round(got / goal.v * 100) : 0;    // 진행률 = 실제 입금 / 목표
   const payRate = registered > 0 ? Math.round(got / registered * 100) : 0;
-  $("#bizMNav").innerHTML = mnavHTML("biz", bizMonth, {short:true});
+  $("#bizMNav").innerHTML = mnavHTML("biz", bizMonth, {short:true, months:bizMonthList()});
   $("#bizGoalMonth").textContent = isAll ? "이번 달 기준" : (goal.monthOnly ? "이 달만" : "");
   $("#bizGoalLabel").textContent = goal.v ? won(goal.v) : "목표 미설정";
   const pctEl = $("#bizGoalPct");
@@ -2059,7 +2134,7 @@ function depRowHTML(r){
   </div>`;
 }
 function renderBizMonthly(){
-  const months = monthOptions();
+  const months = bizMonthList();
   if (bizMonth !== "all" && months.indexOf(bizMonth) < 0) bizMonth = "all";
   $("#bizMonthlySub").textContent = bizMonth === "all" ? "전체 기간" : monthShort(bizMonth);
   const full = monthlySeries().filter(x => x.revN > 0 || x.recv > 0);   // 사업 매출이 있는 달만
@@ -2133,7 +2208,7 @@ $("#bizWarn").addEventListener("click", e => {
   renderBizWarn();
 });
 function renderBiz(){
-  const monthsAll = monthOptions();
+  const monthsAll = bizMonthList();
   if (bizMonth == null) {
     const rm = monthlySeries().filter(x => x.revN > 0);
     // 기본 선택 월은 이번 달(오늘 날짜 기준). 이번 달 매출이 0건이어도 이번 달로 연다.
@@ -2143,6 +2218,7 @@ function renderBiz(){
   if (bizMonth !== "all" && monthsAll.indexOf(bizMonth) < 0) bizMonth = "all";
 
   renderBizGoal();
+  renderBizPlan();   // 📊 성취자 수익구조 — 목표 바로 아래, 접지 않고 바로 보이는 핵심 섹션
   renderBizMonthly();
   renderBizChannels();
 
@@ -2165,6 +2241,263 @@ function renderBiz(){
   $("#bizList").innerHTML = sorted.length ? sorted.map(depRowHTML).join("")
     : `<div class="empty"><span class="em">📈</span>${bizMonth === "all" ? "매출 기록이 없어요. + 매출/입금예정 추가로 넣어 주세요." : "이 달의 매출·입금 기록이 없어요."}</div>`;
 }
+
+/* ── 📊 성취자 수익구조 대시보드 ──────────────────
+   각 달에 뭘 오픈할지 · 객단가 × 목표 인원 = 예상 매출 · 전환율로 필요한 트래픽을 역산한다.
+   저장은 goals.revenuePlans(선택 필드) 하나만 쓴다 — mf_state_v1·finance_state 스키마·기존 goals 필드는 그대로.
+   배열이 아예 없던(한 번도 저장 안 한) 상태에서만 예시를 한 번 깔고, 그 뒤로는 사용자가 지운 빈 배열도 그대로 둔다. */
+const PLAN_MONTH_RE = /^\d{4}-\d{2}$/;
+/* 2026-12 확정 단가 구조 — 월 목표 4,000만의 줄발점(그대로 고치거나 지울 수 있는 예시) */
+const PLAN_SEED = [
+  {id:"plan-seed-1000f", month:"2026-12", name:"1,000팔로워 프로젝트", memo:"12/28 오픈", price:249000, target:50, cvr:1},
+  {id:"plan-seed-ebook", month:"2026-12", name:"입문 전자책", memo:"상시 판매", price:49000, target:150, cvr:1},
+  {id:"plan-seed-1on1", month:"2026-12", name:"1:1 컨설팅 (원포인트 밀착세팅)", memo:"상시 판매", price:350000, target:10, cvr:1},
+  {id:"plan-seed-b2b-a", month:"2026-12", name:"에스플립 B2B Plan A", memo:"상시 · 제안 후 2주", price:800000, target:5, cvr:1},
+  {id:"plan-seed-b2b-full", month:"2026-12", name:"에스플립 B2B 풀 내재화", memo:"상시 · 견적 후 1달", price:1600000, target:10, cvr:1}
+];
+function planNum(v){
+  const n = +String(v == null ? "" : v).replace(/[^\d.]/g, "");
+  return isFinite(n) && n > 0 ? n : 0;
+}
+/* 객단가 × 인원 = 예상 매출 · 필요 트래픽 = 목표 인원 ÷ (전환율/100) · 하루 = 월 ÷ 30 */
+function planCalc(p){
+  const price = planNum(p && p.price), target = planNum(p && p.target);
+  const cvr = planNum(p && p.cvr) || 1;                      // 빈값·0이면 1%로 계산(0으로 나누지 않게)
+  const revenue = Math.round(price * target);
+  const traffic = cvr > 0 ? Math.ceil(target * 100 / cvr) : 0;
+  return {price, target, cvr, revenue, traffic, daily: Math.ceil(traffic / 30)};
+}
+function ensureRevenuePlans(){
+  if (!state.goals || typeof state.goals !== "object") state.goals = goalDefaults();
+  if (Array.isArray(state.goals.revenuePlans)) return false;
+  const g = Object.assign(goalDefaults(), state.goals);
+  g.revenuePlans = PLAN_SEED.map(p => Object.assign({}, p));
+  state.goals = g;
+  /* 렌더 도중이라 save()(전체 재렌더) 대신 저장만 똑같이 한다 — 로컬 + 로그인 상태면 서버까지 */
+  state.meta = Object.assign({}, state.meta, {updatedAt:new Date().toISOString()});
+  if (mode === "sample") ls.setJSON(LS_SAMPLE, state);
+  else if (mode === "live") { ls.setJSON(LS_STATE, state); clearTimeout(pushTimer); pushTimer = setTimeout(pushState, 900); setSync("saving"); }
+  return true;
+}
+function planArr(){
+  ensureRevenuePlans();
+  return Array.isArray(state.goals && state.goals.revenuePlans) ? state.goals.revenuePlans : [];
+}
+/* 사업 탭 월 목록 = 거래·매출이 있는 달 + 이번 달~5개월 뒤 + 계획이 있는 달(2027-01 같은 다가오는 달도 ‹ ›로 갈 수 있게) */
+function bizMonthList(){
+  const set = {};
+  monthOptions().forEach(m => set[m] = 1);
+  planChipMonths().forEach(m => set[m] = 1);
+  return Object.keys(set).sort().reverse();
+}
+/* 계획 카드 월 칩: 이번 달 ~ 5개월 뒤 + 계획이 있는 달 */
+function planChipMonths(){
+  const set = {}, t = new Date();
+  for (let i = 0; i < 6; i++){
+    const d = new Date(t.getFullYear(), t.getMonth() + i, 1);
+    set[d.getFullYear() + "-" + pad2(d.getMonth() + 1)] = 1;
+  }
+  planArr().forEach(p => { if (PLAN_MONTH_RE.test(String(p.month || ""))) set[p.month] = 1; });
+  return Object.keys(set).sort();
+}
+function planMonthChipHTML(sel){
+  const months = planChipMonths();
+  let html = months.map(m => `<button type="button" data-pmmonth="${m}" class="${m === sel ? "on" : ""}">${monthShort(m)}</button>`).join("");
+  if (sel && PLAN_MONTH_RE.test(sel) && months.indexOf(sel) < 0)
+    html += `<button type="button" data-pmmonth="${sel}" class="on">${monthShort(sel)}</button>`;
+  return html;
+}
+function planTotals(list){
+  return list.reduce((a, p) => { const c = planCalc(p); a.rev += c.revenue; a.n += c.target; a.traffic += c.traffic; return a; },
+                     {rev:0, n:0, traffic:0});
+}
+function planRowHTML(p, showMonth){
+  const c = planCalc(p);
+  const tag = showMonth && PLAN_MONTH_RE.test(String(p.month || "")) ? `<span class="pill blue">${monthShort(p.month)}</span>` : "";
+  const meta = [p.memo ? esc(p.memo) : "", `${wonN(c.price)}원 × 목표 ${wonN(c.target)}`, `전환 ${c.cvr}%`]
+    .filter(Boolean).join(" · ");
+  return `<div class="pitem" data-plan-row="${esc(p.id)}">
+    <div class="ptop">
+      <div class="pnm">${esc(p.name || "이름 없는 프로젝트")}${tag}</div>
+      <div class="pamt num" title="${esc(won(c.revenue))}">${wonKo(c.revenue)}</div>
+    </div>
+    <div class="pmeta">${meta}</div>
+    <div class="pcalc">
+      <span>예상 매출 <b class="num blue">${wonN(c.revenue)}원</b></span>
+      <span>필요 유입 <b class="num">${wonN(c.traffic)}명</b><small>하루 ${wonN(c.daily)}명</small></span>
+    </div>
+    <div class="pact">
+      <button type="button" data-planedit="${esc(p.id)}">수정</button>
+      <button type="button" class="del" data-plandel="${esc(p.id)}">삭제</button>
+    </div>
+  </div>`;
+}
+function renderBizPlan(){
+  const card = $("#bizPlanCard"); if (!card) return;
+  const all = planArr().slice().sort((a,b) => String(a.month || "").localeCompare(String(b.month || "")));   // 달별 → 넣은 순서
+  const isAll = !bizMonth || bizMonth === "all";
+  const sel = isAll ? "" : bizMonth;
+
+  $("#bizPlanMonths").innerHTML =
+    `<button type="button" data-pmonth="all" class="${isAll ? "on" : ""}">전체 로드맵 <span class="pmv">${all.length || ""}</span></button>` +
+    planChipMonths().map(m => {
+      const n = all.filter(p => p.month === m).length;
+      return `<button type="button" data-pmonth="${m}" class="${m === sel ? "on" : ""}">${monthShort(m)}<span class="pmv">${n ? "· " + n : ""}</span></button>`;
+    }).join("");
+
+  const list = isAll ? all : all.filter(p => p.month === sel);
+  const t = planTotals(list);
+  const goalMonths = (isAll ? Array.from(new Set(list.map(p => p.month))) : [sel]).filter(m => PLAN_MONTH_RE.test(String(m || "")));
+  const goalSum = goalMonths.reduce((s, m) => s + bizGoalOf(m).v, 0);
+  const pct = goalSum > 0 ? Math.round(t.rev / goalSum * 100) : 0;
+
+  $("#bizPlanSum").innerHTML = `
+    <div class="psum">
+      <div><span class="k">총 예상 매출</span><span class="v blue" title="${esc(won(t.rev))}">${wonKo(t.rev)}</span><span class="s">${list.length}개 프로젝트</span></div>
+      <div><span class="k">목표 대비</span><span class="v ${goalSum === 0 ? "" : pct >= 100 ? "green" : pct >= 60 ? "blue" : "amber"}">${goalSum ? pct + "%" : "—"}</span><span class="s">목표 ${wonKo(goalSum)}</span></div>
+      <div><span class="k">총 목표 인원</span><span class="v">${t.n ? wonN(t.n) + "명" : "—"}</span><span class="s">객단가 × 인원 합계</span></div>
+      <div><span class="k">총 필요 트래픽</span><span class="v" title="월 ${esc(won(t.traffic))}명">${t.traffic ? wonN(t.traffic) + "명" : "—"}</span><span class="s">월 · 하루 ${t.traffic ? wonN(Math.ceil(t.traffic / 30)) + "명" : "—"}</span></div>
+    </div>
+    <div class="pgoal">
+      <div class="bar"><i class="${pct >= 100 ? "g" : ""}" style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>
+      <div class="tiny" style="margin-top:5px">${isAll ? "모든 달 예상 매출 합계" : monthShort(sel) + " 예상 매출"} ${wonKo(t.rev)} ÷ 목표 ${wonKo(goalSum)} · ${goalSum ? "달성률 " + pct + "%" : "위 🎯 사업 매출 목표를 정하면 달성률이 보여요"}</div>
+    </div>`;
+
+  if (!list.length){
+    $("#bizPlanList").innerHTML = `<div class="empty" style="padding:16px 6px"><span class="em">📊</span>${isAll
+      ? "아직 프로젝트 계획이 없어요. + 프로젝트로 각 달에 뭘 오픈할지 정해 보세요."
+      : monthShort(sel) + "에 오픈할 프로젝트가 없어요. + 프로젝트로 추가해 보세요."}</div>`;
+  } else if (isAll){
+    const byMonth = {};
+    list.forEach(p => { const m = PLAN_MONTH_RE.test(String(p.month || "")) ? p.month : ""; (byMonth[m] = byMonth[m] || []).push(p); });
+    $("#bizPlanList").innerHTML = Object.keys(byMonth).sort().map(m => {
+      const arr = byMonth[m], tm = planTotals(arr);
+      return `<div class="pgroup">
+        <div class="pgroup-h"><b>${m ? monthLabel(m) : "월 미정"}</b><span>${arr.length}개 · 예상 ${wonKo(tm.rev)} · 유입 ${wonN(tm.traffic)}명</span></div>
+        ${arr.map(p => planRowHTML(p, false)).join("")}
+      </div>`;
+    }).join("");
+  } else {
+    $("#bizPlanList").innerHTML = list.map(p => planRowHTML(p, false)).join("");
+  }
+  $("#bizPlanFoot").innerHTML = `필요 유입 = 목표 인원 ÷ 전환율 · 하루 = 월 ÷ 30 · 계획은 고치는 즉시 저장돼요(기기·계정 동기화)`;
+}
+
+/* ── 📊 프로젝트 계획 모달 ── */
+let planEditId = null, planPickMonth = "";
+function fillPlanMonthPick(){
+  const pick = $("#planMonthPick"); if (!pick) return;
+  const kv = monthOptionsKV(6, 18);
+  planChipMonths().forEach(m => { if (!kv.some(o => o.v === m)) kv.push({v:m, label:monthLabel(m)}); });
+  kv.sort((a,b) => a.v.localeCompare(b.v));
+  pick.innerHTML = `<option value="">직접 선택</option>` + kv.map(o => `<option value="${o.v}">${o.label}</option>`).join("");
+  const chips = planChipMonths();
+  pick.value = chips.indexOf(planPickMonth) < 0 ? planPickMonth : "";
+}
+function planCalcPreview(){
+  const box = $("#planCalc"); if (!box) return;
+  const c = planCalc({price:$("#planPrice").value, target:$("#planTarget").value, cvr:$("#planCvr").value});
+  box.innerHTML = `<span class="k">예상 매출</span>
+    <span class="v num">${wonN(c.revenue)}원</span>
+    <span class="s">객단가 ${wonN(c.price)}원 × ${wonN(c.target)}명 · 필요 유입 <b>${wonN(c.traffic)}명</b> (하루 ${wonN(c.daily)}명) · 전환율 ${c.cvr}%</span>`;
+}
+function openPlanModal(id){
+  const p = id ? planArr().find(x => x.id === id) : null;
+  planEditId = p ? p.id : null;
+  $("#planModalTitle").textContent = p ? "프로젝트 계획 수정" : "프로젝트 계획 추가";
+  $("#planName").value = p ? String(p.name || "") : "";
+  $("#planMemo").value = p ? String(p.memo || "") : "";
+  $("#planPrice").value = p && planNum(p.price) ? planNum(p.price).toLocaleString("ko-KR") : "";
+  $("#planTarget").value = p && planNum(p.target) ? wonN(planNum(p.target)) : "";
+  $("#planCvr").value = p ? String(planNum(p.cvr) || 1) : "1";
+  const fallback = bizMonth && PLAN_MONTH_RE.test(bizMonth) ? bizMonth : ym(todayStr());
+  planPickMonth = p && PLAN_MONTH_RE.test(String(p.month || "")) ? p.month : fallback;
+  fillPlanMonthPick();
+  $("#planMonthChips").innerHTML = planMonthChipHTML(planPickMonth);
+  planCalcPreview();
+  openModal("#planModal");
+}
+function savePlan(){
+  const name = String($("#planName").value || "").trim();
+  const memo = String($("#planMemo").value || "").trim();
+  const price = planNum($("#planPrice").value), target = planNum($("#planTarget").value);
+  const cvr = planNum($("#planCvr").value) || 1;
+  if (!name) { toast("프로젝트 이름을 넣어 주세요"); return; }
+  if (!price) { toast("객단가를 넣어 주세요"); return; }
+  if (!target) { toast("목표 인원을 넣어 주세요"); return; }
+  const month = PLAN_MONTH_RE.test(planPickMonth) ? planPickMonth : ym(todayStr());
+  const g = Object.assign(goalDefaults(), state.goals || {});
+  const arr = (Array.isArray(g.revenuePlans) ? g.revenuePlans : []).slice();
+  const at = new Date().toISOString();
+  const edited = !!planEditId;
+  if (edited){
+    const i = arr.findIndex(p => p.id === planEditId);
+    if (i < 0) { closeModal($("#planModal")); return; }
+    arr[i] = Object.assign({}, arr[i], {month, name, memo, price, target, cvr, updatedAt:at});
+  } else {
+    arr.push({id:"plan-" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      month, name, memo, price, target, cvr, createdAt:at, updatedAt:at});
+  }
+  g.revenuePlans = arr;
+  state.goals = g;
+  if (bizMonth !== "all") bizMonth = month;      // 보고 있던 달이 있으면 저장한 달로 따라간다
+  planEditId = null;
+  closeModal($("#planModal"));
+  save();
+  toast(edited ? "프로젝트 계획을 수정했어요" : monthShort(month) + "에 프로젝트를 추가했어요");
+}
+function deletePlan(id){
+  const g = Object.assign(goalDefaults(), state.goals || {});
+  const arr = (Array.isArray(g.revenuePlans) ? g.revenuePlans : []).slice();
+  const i = arr.findIndex(p => p.id === id); if (i < 0) return;
+  const removed = arr[i], at = i;
+  arr.splice(i, 1);
+  g.revenuePlans = arr; state.goals = g;
+  save();
+  toastUndo("프로젝트 계획을 지웠어요", "되돌리기", () => {
+    const g2 = Object.assign(goalDefaults(), state.goals || {});
+    const a2 = (Array.isArray(g2.revenuePlans) ? g2.revenuePlans : []).slice();
+    a2.splice(Math.min(at, a2.length), 0, removed);
+    g2.revenuePlans = a2; state.goals = g2;
+    save();
+    toast("프로젝트 계획을 되살렸어요");
+  });
+}
+/* 프로젝트 카드·월 칩 클릭 + 모달 입력 */
+document.addEventListener("click", e => {
+  const pchip = e.target.closest("[data-pmonth]");
+  if (pchip){ bizMonth = pchip.dataset.pmonth === "all" ? "all" : pchip.dataset.pmonth; renderBiz(); return; }
+  if (e.target.closest("#bizPlanAdd")){ openPlanModal(null); return; }
+  const ed = e.target.closest("[data-planedit]");
+  if (ed){ openPlanModal(ed.dataset.planedit); return; }
+  const del = e.target.closest("[data-plandel]");
+  if (del){ deletePlan(del.dataset.plandel); return; }
+  const pm = e.target.closest("[data-pmmonth]");
+  if (pm && $("#planMonthChips")){
+    planPickMonth = pm.dataset.pmmonth;
+    $("#planMonthChips").innerHTML = planMonthChipHTML(planPickMonth);
+    const pick = $("#planMonthPick");
+    if (pick) pick.value = planChipMonths().indexOf(planPickMonth) < 0 ? planPickMonth : "";
+    planCalcPreview();
+  }
+});
+$("#planPrice").addEventListener("input", planCalcPreview);
+$("#planTarget").addEventListener("input", planCalcPreview);
+$("#planCvr").addEventListener("input", planCalcPreview);
+$("#planPrice").addEventListener("blur", () => { const v = planNum($("#planPrice").value); $("#planPrice").value = v ? v.toLocaleString("ko-KR") : ""; planCalcPreview(); });
+$("#planTarget").addEventListener("blur", () => { const v = planNum($("#planTarget").value); $("#planTarget").value = v ? wonN(v) : ""; planCalcPreview(); });
+$("#planCvr").addEventListener("blur", () => { const v = planNum($("#planCvr").value); $("#planCvr").value = String(v || 1); planCalcPreview(); });
+$("#planMonthPick").addEventListener("change", e => {
+  if (!e.target.value) return;
+  planPickMonth = e.target.value;
+  $("#planMonthChips").innerHTML = planMonthChipHTML(planPickMonth);
+  planCalcPreview();
+});
+["#planName", "#planMemo", "#planPrice", "#planTarget", "#planCvr"].forEach(sel => {
+  const el = $(sel); if (!el) return;
+  el.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); savePlan(); } });
+});
+$("#planSave").addEventListener("click", savePlan);
 
 /* ── 고정비·구독 ──────────────────────────────── */
 const ST_LABEL = {active:"유지", check:"점검", cancel:"해지", done:"종료"};
@@ -2723,9 +3056,10 @@ function stepMonth(ctx, dir){
     else { const i = months.indexOf(led.month); const ni = i < 0 ? 0 : i + (dir < 0 ? 1 : -1); if (ni >= 0 && ni < months.length) led.month = months[ni]; }
     renderLedger();
   } else if (ctx === "biz"){
+    const bm = bizMonthList();                   // 매출·거래가 있는 달 + 계획이 있는 달
     if (bizMonth == null || bizMonth === "all") {
       const rm = monthlySeries().filter(x => x.revN > 0).map(x => x.m);
-      bizMonth = rm[rm.length - 1] || dataMonths()[0] || months[0] || "all";
+      bizMonth = rm[rm.length - 1] || bm[0] || "all";
     } else {
       const i = months.indexOf(bizMonth); const ni = i < 0 ? 0 : i + (dir < 0 ? 1 : -1);
       if (ni >= 0 && ni < months.length) bizMonth = months[ni];
