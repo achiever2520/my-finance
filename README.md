@@ -93,8 +93,9 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 | 로컬 `verify_local.py` | **31/31 PASS** (위 v1 검증 그대로 통과) |
 | 로컬 `verify_monthly.py` | **74/74 PASS** — 월 이동·차트·요약 행→가계부 이동, 목표·현황 수정 저장/리로드 유지, 템플릿 채우기, 보증금·부채 추가→순자산→목표 카드 연동, 입금 전액 처리·인라인 입금액 수정·추가/수정 모달, 지출 상세 메모·지출 예정 분리 집계, 큰 지출 필터, 모바일/데스크톱 넘침 없음, 콘솔 에러 0 |
 | 시드 호환성(로컬 임시 점검) | 시드 JSON 덮어쓰기 후 거래 214건·매출 36건·계좌 16개 유지, 4개월(8~11월) 차트, 큰 지출 47건 필터 일치, 기존 `goals` 값 보존 |
-| 라이브 `verify_live.py` | (배포 후 기록) |
-| 라이브 `verify_monthly.py --live` | (배포 후 기록) |
+| 라이브 `verify_live.py` | **23/23 PASS** — HTTP 200, 금융 문자열 0건, 샘플 동작, 로그인 응답, 카카오 OAuth 이동, 콘솔 에러 0·실패 요청 0 |
+| 라이브 `verify_monthly.py --live` | **74/74 PASS** — 배포된 라이브 URL에서 월별·목표·자산·입금·큰지출 전체 흐름 확인, 콘솔 에러 0 |
+| 라이브 HTML = 로컬 HTML | md5 `b6faf9719fe1a311ea95c1dcc1279ca7` 일치 (main·gh-pages 모두 `91ec4ec`) |
 | 저장소 추적 파일 | `index.html`·`supabase_setup.sql`·`README.md`·`verify_*.py`·`.gitignore` — 데이터 파일 0개 |
 
 스크린샷: `downloads/my_finance_login.png`(모바일 잠금), `downloads/my_finance_sample_dashboard.png`(가상 샘플 홈), `downloads/my_finance_desktop.png`(데스크톱),
