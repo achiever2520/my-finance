@@ -201,6 +201,53 @@ with sync_playwright() as p:
     check("upsert 오류 시 메타데이터 폴백 1회·상태 missing",
           p2.evaluate("window.__meta.length") == 1 and p2.evaluate("tableState") == "missing",
           f'{p2.evaluate("window.__meta.length")}/{p2.evaluate("tableState")}')
+
+    # (f) select 오류 → 조용히 삼키지 않고 상단 배너로 이유를 알린다(폴백 동작은 그대로)
+    p2.evaluate("""() => {
+      sb = {
+        from: () => ({
+          select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: {message:'permission denied for table finance_state'} }) }) }),
+          upsert: async () => ({ error: null })
+        }),
+        auth: { updateUser: async () => ({data:null, error:null}) }
+      };
+      tableState = 'ok';
+      user = { id:'u-err', email:'err@example.com', user_metadata: { finance_state: {
+        transactions: [{id:'t_meta', date:'2026-12-01', type:'expense', amount:3300, memo:'메타폴백'}],
+        accounts: [], revenue: [], fixedCosts: [], subscriptions: [], goals: {}, updatedAt: '2026-12-16T00:00:00.000Z' } } };
+      localStorage.setItem('mf_state_v1', '');
+      document.querySelector('#syncErrBanner').classList.add('hidden');
+    }""")
+    p2.evaluate("async () => { await pullState(user); }"); p2.wait_for_timeout(400)
+    check("select 오류 → 상단 배너 표시", p2.evaluate("!document.querySelector('#syncErrBanner').classList.contains('hidden')"))
+    check("배너에 '동기화 오류' + 에러 메시지",
+          "동기화 오류" in p2.evaluate("document.querySelector('#syncErrBanner').textContent") and
+          "permission denied for table finance_state" in p2.evaluate("document.querySelector('#syncErrBanner').textContent"),
+          p2.evaluate("document.querySelector('#syncErrBanner').textContent").strip()[:90])
+    check("오류 시 tableState는 기존처럼 missing", p2.evaluate("tableState") == "missing", p2.evaluate("tableState"))
+    check("오류 후에도 메타데이터 폴백은 동작(거래 1건)",
+          p2.evaluate("state.transactions.length") == 1 and p2.evaluate("state.transactions[0].memo") == "메타폴백",
+          p2.evaluate("JSON.stringify(state.transactions)"))
+    p2.evaluate("document.querySelector('[data-syncerr-close]').click()"); p2.wait_for_timeout(200)
+    check("배너 ✕ 닫기", p2.evaluate("document.querySelector('#syncErrBanner').classList.contains('hidden')"))
+
+    # (g) OAuth 복귀 해시(#access_token=…)는 enterLive에서 정리된다
+    p2.evaluate("""() => {
+      sb = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({data:null, error:null}) }) }), upsert: async () => ({error:null}) }),
+             auth: { updateUser: async () => ({data:null,error:null}) } };
+      tableState = 'ok';
+      localStorage.setItem('mf_state_v1', '');
+      location.hash = '#access_token=stub-token&refresh_token=stub-refresh&type=recovery';
+    }""")
+    p2.wait_for_timeout(200)
+    check("준비: 해시에 access_token 존재", "access_token=" in p2.evaluate("location.hash"), p2.evaluate("location.hash")[:60])
+    p2.evaluate("async () => { await enterLive({id:'u-hash', email:'hash@example.com', user_metadata:{}}); }"); p2.wait_for_timeout(500)
+    check("enterLive 후 access_token 해시 정리", p2.evaluate("location.hash") == "", p2.evaluate("location.href")[:90])
+    check("해시 정리 후에도 앱 화면 유지", p2.evaluate("!document.querySelector('#app').classList.contains('hidden')")
+          and p2.evaluate("!document.querySelector('#lock').offsetParent && true"))
+    p2.evaluate("location.hash = '#keep=1'"); p2.wait_for_timeout(150)
+    p2.evaluate("async () => { await enterLive({id:'u-hash2', email:'hash2@example.com', user_metadata:{}}); }"); p2.wait_for_timeout(400)
+    check("토큰 없는 해시는 건드리지 않음", p2.evaluate("location.hash") == "#keep=1", p2.evaluate("location.hash"))
     c2.close()
 
     b.close()

@@ -430,6 +430,196 @@ with sync_playwright() as p:
     print("  ↳ downloads/my_finance_excluded_mobile.png")
     c4.close()
 
+    # ── 🔁 중복 거래(집계 제외) — 샘플 12건 그대로에서 시작
+    c5 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                       locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
+    p5 = c5.new_page()
+    p5.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    p5.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)))
+    p5.on("requestfailed", lambda r: failed.append(r.url))
+    p5.goto(BASE + "?sample=1", wait_until="load"); p5.wait_for_timeout(1600)
+
+    p5.click(".tabbar button[data-view='ledger']"); p5.wait_for_timeout(400)
+    check("중복 0건: 거래 12건·지출 243만", p5.evaluate("document.querySelectorAll('#ledList .tx').length") == 12
+          and p5.inner_text("#ledOut").strip() == "243만", p5.inner_text("#ledOut"))
+    check("중복 0건: 합계줄 중복·중복 의심 숨김",
+          p5.eval_on_selector("#ledDupWrap", "e => e.classList.contains('hidden')")
+          and p5.eval_on_selector("#ledSusWrap", "e => e.classList.contains('hidden')"))
+    check("필터 칩: 🚫 제외·중복 숨기기 + 🔁 중복 의심만",
+          "제외·중복" in p5.inner_text("#ledHideExcl") and p5.is_visible("#ledDupOnly"))
+
+    # 빠른 입력·상세 모달에 중복 체크박스
+    p5.click("#fab"); p5.wait_for_timeout(320)
+    check("빠른 입력에 🔁 중복 체크박스", p5.is_visible("#entryDuplicate"))
+    check("빠른 입력 중복 체크박스 초기값 해제", p5.eval_on_selector("#entryDuplicate", "e => e.checked") is False)
+    p5.click("#entryModal [data-close]"); p5.wait_for_timeout(220)
+    p5.click("#ledList .tx[data-tx='t3'] .nm"); p5.wait_for_timeout(350)
+    check("상세 모달에 🔁 중복 체크박스", p5.is_visible("#txDuplicate"))
+    check("상세 모달 중복 체크박스 초기값 해제", p5.eval_on_selector("#txDuplicate", "e => e.checked") is False)
+    check("상세 모달에서 집계 제외와 따로 표시", p5.is_visible("#txExcluded") and p5.is_visible("#txDuplicate"))
+    p5.click("#txModal [data-close]"); p5.wait_for_timeout(250)
+    day01_before = p5.evaluate("(function(){var h=[...document.querySelectorAll('#ledList .day-h')]"
+                               ".find(x=>x.textContent.indexOf('12월 1일')>=0);return h?h.textContent.replace(/\\s+/g,' ').trim():'';})()")
+
+    # t3(샘플 편집앱 구독 19,800)을 중복으로 체크
+    p5.click("#ledList .tx[data-tx='t3'] .nm"); p5.wait_for_timeout(320)
+    p5.check("#txDuplicate"); p5.click("#txSave"); p5.wait_for_timeout(520)
+    check("중복 저장 → 행 dup 클래스·흐리게", p5.evaluate(
+        "(function(){var e=document.querySelector(\"#ledList .tx[data-tx='t3']\");"
+        "return !!e && e.classList.contains('dup') && !e.classList.contains('excluded') && +getComputedStyle(e).opacity < 0.8;})()"))
+    check("중복 저장 → 취소선", p5.evaluate(
+        "(function(){var e=document.querySelector(\"#ledList .tx[data-tx='t3'] .nm\");"
+        "return !!e && getComputedStyle(e).textDecorationLine.indexOf('line-through') >= 0;})()"))
+    check("중복 저장 → 🔁 중복 배지 + 해제 버튼", p5.evaluate(
+        "(function(){var e=document.querySelector(\"#ledList .tx[data-tx='t3']\");"
+        "return !!e && e.textContent.indexOf('🔁 중복') >= 0 && !!e.querySelector('[data-dup-off]') && e.textContent.indexOf('집계 제외') < 0;})()"))
+    check("중복 거래는 지출 합계에서 빠짐(243만→241만)", p5.inner_text("#ledOut").strip() == "241만", p5.inner_text("#ledOut"))
+    check("합계줄에 중복 1건·2만", (not p5.eval_on_selector("#ledDupWrap", "e => e.classList.contains('hidden')"))
+          and "1건" in p5.inner_text("#ledDup") and "2만" in p5.inner_text("#ledDup"), p5.inner_text("#ledDup"))
+    check("중복만으로는 집계 제외 줄이 뜨지 않음", p5.eval_on_selector("#ledExclWrap", "e => e.classList.contains('hidden')"))
+    check("중복 거래만큼 일별 합계도 줄어듦", "-24,120원" in day01_before, day01_before)
+    day01_after = p5.evaluate("(function(){var h=[...document.querySelectorAll('#ledList .day-h')]"
+                              ".find(x=>x.textContent.indexOf('12월 1일')>=0);return h?h.textContent.replace(/\\s+/g,' ').trim():'';})()")
+    check("그날 일별 합계: -24,120 → -4,320원(중복 제외)", "-4,320원" in day01_after, day01_after)
+
+    # 집계 제외와 독립 — 둘 다 켜고 하나만 끄기
+    p5.click("#ledList .tx[data-tx='t3'] .nm"); p5.wait_for_timeout(350)
+    check("다시 열면 중복 체크 유지·집계 제외는 꺼짐", p5.eval_on_selector("#txDuplicate", "e => e.checked") is True
+          and p5.eval_on_selector("#txExcluded", "e => e.checked") is False)
+    p5.check("#txExcluded"); p5.click("#txSave"); p5.wait_for_timeout(520)
+    check("둘 다 켜면 배지 2개", p5.evaluate(
+        "(function(){var e=document.querySelector(\"#ledList .tx[data-tx='t3']\");"
+        "return !!e && e.textContent.indexOf('🔁 중복') >= 0 && e.textContent.indexOf('집계 제외') >= 0 && e.classList.contains('dup') && e.classList.contains('excluded');})()"))
+    check("둘 다 켜도 금액은 한 번만 빠짐(241만)", p5.inner_text("#ledOut").strip() == "241만", p5.inner_text("#ledOut"))
+    check("둘 다일 때 합계줄은 제외 1건·중복 숨김", "1건" in p5.inner_text("#ledExcl")
+          and p5.eval_on_selector("#ledDupWrap", "e => e.classList.contains('hidden')"), p5.inner_text("#ledExcl"))
+    p5.click("#ledList .tx[data-tx='t3'] .nm"); p5.wait_for_timeout(350)
+    p5.uncheck("#txDuplicate"); p5.click("#txSave"); p5.wait_for_timeout(520)
+    check("중복만 해제 → 집계 제외로만 남음(241만·중복 줄 숨김)", p5.inner_text("#ledOut").strip() == "241만"
+          and p5.eval_on_selector("#ledDupWrap", "e => e.classList.contains('hidden')")
+          and "1건" in p5.inner_text("#ledExcl") and p5.evaluate(
+              "!document.querySelector(\"#ledList .tx[data-tx='t3']\").classList.contains('dup')"))
+    p5.click("#ledList .tx[data-tx='t3'] .nm"); p5.wait_for_timeout(350)
+    p5.uncheck("#txExcluded"); p5.click("#txSave"); p5.wait_for_timeout(520)
+    check("모두 해제 → 지출 243만 복귀", p5.inner_text("#ledOut").strip() == "243만"
+          and p5.eval_on_selector("#ledExclWrap", "e => e.classList.contains('hidden')")
+          and p5.eval_on_selector("#ledDupWrap", "e => e.classList.contains('hidden')"), p5.inner_text("#ledOut"))
+
+    # 한 번에 중복 해제
+    p5.click("#ledList .tx[data-tx='t3'] .nm"); p5.wait_for_timeout(320)
+    p5.check("#txDuplicate"); p5.click("#txSave"); p5.wait_for_timeout(500)
+    check("중복 재표시 → 241만", p5.inner_text("#ledOut").strip() == "241만", p5.inner_text("#ledOut"))
+    p5.click("[data-dup-off]"); p5.wait_for_timeout(480)
+    check("🔁 중복 '해제' 한 번으로 집계 복귀(243만)", p5.inner_text("#ledOut").strip() == "243만"
+          and p5.eval_on_selector("#ledDupWrap", "e => e.classList.contains('hidden')"), p5.inner_text("#ledOut"))
+    check("해제 후 흐림·배지 사라짐", p5.evaluate(
+        "(function(){var e=document.querySelector(\"#ledList .tx[data-tx='t3']\");"
+        "return !!e && !e.classList.contains('dup') && !e.querySelector('[data-dup-off]');})()"))
+
+    # 숨기기 필터가 중복까지 숨김
+    p5.click("#ledList .tx[data-tx='t3'] .nm"); p5.wait_for_timeout(320)
+    p5.check("#txDuplicate"); p5.click("#txSave"); p5.wait_for_timeout(500)
+    p5.click("#ledHideExcl"); p5.wait_for_timeout(320)
+    check("제외·중복 숨기기 → 11건", p5.evaluate("document.querySelectorAll('#ledList .tx').length") == 11,
+          p5.evaluate("document.querySelectorAll('#ledList .tx').length"))
+    check("숨기기 칩 켬 표시", p5.eval_on_selector("#ledHideExcl", "e => e.classList.contains('on')")
+          and "숨겼음" in p5.inner_text("#ledHideExcl"), p5.inner_text("#ledHideExcl"))
+    p5.click("#ledHideExcl"); p5.wait_for_timeout(300)
+    check("숨기기 해제 → 12건", p5.evaluate("document.querySelectorAll('#ledList .tx').length") == 12)
+    p5.wait_for_timeout(2300)   # 토스트가 사라진 뒤
+    p5.evaluate("document.querySelector(\"#ledList .tx[data-tx='t3']\").scrollIntoView({block:'center'})")
+    p5.wait_for_timeout(400)
+    p5.screenshot(path=str(OUT / "my_finance_duplicate_mobile.png"))
+    print("  ↳ downloads/my_finance_duplicate_mobile.png")
+
+    # 홈·목표 카드·월별 차트·큰 지출까지 반영
+    p5.click(".tabbar button[data-view='home']"); p5.wait_for_timeout(500)
+    check("홈 히어로에 중복 안내 1건·19,800원", p5.is_visible("#homeDupNote")
+          and "1건" in p5.inner_text("#homeDupNote") and "19,800원" in p5.inner_text("#homeDupNote"), p5.inner_text("#homeDupNote"))
+    check("홈 지출 944,120 → 924,320원", p5.inner_text("#homeOut").strip() == "924,320원", p5.inner_text("#homeOut"))
+    check("중복이 빠지면 순현금흐름도 그만큼 늘어남(+275,680원)", p5.inner_text("#homeNet").strip() == "+275,680원", p5.inner_text("#homeNet"))
+    arc5 = p5.get_attribute("#homeMChart .mcol[data-mpick='2026-12']", "aria-label") or ""
+    check("월별 차트 12월 지출 924,320원(중복 반영)", "지출 924,320원" in arc5, arc5[:90])
+    check("목표 카드 지출 92만", "92만" in p5.inner_text("#goalCashBox"))
+    check("목표 카드 설명에 중복 안내", "중복" in p5.inner_text("#goalCashBox"))
+
+    # 12월 큰 지출을 중복으로 표시하면 큰 지출 카드에서 빠짐
+    p5.click(".tabbar button[data-view='ledger']"); p5.wait_for_timeout(400)
+    p5.click("#ledList .tx[data-tx='t2'] .nm"); p5.wait_for_timeout(350)
+    p5.check("#txDuplicate"); p5.click("#txSave"); p5.wait_for_timeout(500)
+    p5.click(".tabbar button[data-view='home']"); p5.wait_for_timeout(450)
+    check("큰 지출 카드에서 중복 거래 제외", "샘플 월세" not in p5.inner_text("#homeBigList"),
+          p5.inner_text("#homeBigList").replace("\n", " ")[:80])
+    p5.click(".tabbar button[data-view='ledger']"); p5.wait_for_timeout(400)
+    p5.click("#ledList .tx[data-tx='t2'] [data-dup-off]"); p5.wait_for_timeout(430)
+    p5.click(".tabbar button[data-view='home']"); p5.wait_for_timeout(450)
+    check("큰 지출 해제 → 카드에 다시 표시", "샘플 월세" in p5.inner_text("#homeBigList"))
+    p5.click(".tabbar button[data-view='ledger']"); p5.wait_for_timeout(400)
+
+    # 중복 의심(같은 금액·같은 구분·±1일) 힌트와 필터
+    ystr = p5.evaluate("(()=>{const d=new Date();d.setDate(d.getDate()-1);"
+                       "return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})()")
+    p5.click("#fab"); p5.wait_for_timeout(320)
+    p5.fill("#entryAmount", "12300"); p5.fill("#entryMemo", "중복 후보 A")
+    p5.click("#entrySave"); p5.wait_for_timeout(480)
+    p5.click("#fab"); p5.wait_for_timeout(320)
+    p5.fill("#entryAmount", "12300"); p5.fill("#entryMemo", "중복 후보 B"); p5.fill("#entryDate", ystr)
+    p5.click("#entrySave"); p5.wait_for_timeout(480)
+    check("같은 금액 2건 추가 → 14건", p5.evaluate("document.querySelectorAll('#ledList .tx').length") == 14,
+          p5.evaluate("document.querySelectorAll('#ledList .tx').length"))
+    check("합계줄에 중복 의심 2건", (not p5.eval_on_selector("#ledSusWrap", "e => e.classList.contains('hidden')"))
+          and "2건" in p5.inner_text("#ledSus"), p5.inner_text("#ledSus"))
+    check("두 행에 '중복 의심' 배지(체크는 사용자 몫)", p5.evaluate(
+        "(function(){var t=[].filter.call(document.querySelectorAll('#ledList .tx'),function(x){"
+        "return x.textContent.indexOf('중복 후보')>=0;});"
+        "return t.length===2 && t.every(function(x){return !!x.querySelector('.pill.dash') && !x.classList.contains('dup');});})()"))
+    p5.click("#ledDupOnly"); p5.wait_for_timeout(320)
+    check("중복 의심만 필터 → 2건", p5.evaluate("document.querySelectorAll('#ledList .tx').length") == 2,
+          p5.evaluate("document.querySelectorAll('#ledList .tx').length"))
+    check("중복 의심 필터 켬 표시", p5.eval_on_selector("#ledDupOnly", "e => e.classList.contains('on')"))
+    p5.click("#ledList .tx:has-text('중복 후보 A') .nm"); p5.wait_for_timeout(350)
+    p5.check("#txDuplicate"); p5.click("#txSave"); p5.wait_for_timeout(500)
+    check("의심 → 사용자가 중복 체크하면 🔁 중복 배지", p5.evaluate(
+        "(function(){var e=[].find.call(document.querySelectorAll('#ledList .tx'),function(x){"
+        "return x.textContent.indexOf('중복 후보 A')>=0;});"
+        "return !!e && e.classList.contains('dup') && e.textContent.indexOf('🔁 중복')>=0;})()"))
+    check("중복 체크한 건은 의심 건수에서 빠짐(1건)", "1건" in p5.inner_text("#ledSus"), p5.inner_text("#ledSus"))
+    check("필터 안에서도 중복 건은 합계에서 빠짐(1만)", p5.inner_text("#ledOut").strip() == "1만", p5.inner_text("#ledOut"))
+    p5.click("#ledDupOnly"); p5.wait_for_timeout(320)
+    check("의심 필터 해제 → 14건", p5.evaluate("document.querySelectorAll('#ledList .tx').length") == 14)
+    p5.wait_for_timeout(2300)
+    p5.evaluate("(function(){var e=[].find.call(document.querySelectorAll('#ledList .tx'),"
+               "function(x){return x.textContent.indexOf('중복 후보 A')>=0;});if(e)e.scrollIntoView({block:'center'});})()")
+    p5.wait_for_timeout(400)
+    p5.screenshot(path=str(OUT / "my_finance_duplicate_suspect_mobile.png"))
+    print("  ↳ downloads/my_finance_duplicate_suspect_mobile.png")
+    # 상세 모달의 🚫·🔁 체크박스 모습
+    p5.click("#ledList .tx[data-tx='t3'] .nm"); p5.wait_for_timeout(450)
+    p5.evaluate("document.querySelector('#txDuplicate').scrollIntoView({block:'center'})"); p5.wait_for_timeout(350)
+    p5.screenshot(path=str(OUT / "my_finance_duplicate_modal.png"))
+    print("  ↳ downloads/my_finance_duplicate_modal.png")
+    p5.click("#txModal [data-close]"); p5.wait_for_timeout(250)
+
+    # 리로드 후 유지 + 기존 데이터 보존
+    p5.reload(wait_until="load"); p5.wait_for_timeout(1500)
+    p5.click(".tabbar button[data-view='ledger']"); p5.wait_for_timeout(450)
+    check("리로드 후 14건·지출 242만", p5.evaluate("document.querySelectorAll('#ledList .tx').length") == 14
+          and p5.inner_text("#ledOut").strip() == "242만", p5.inner_text("#ledOut"))
+    check("리로드 후 중복 표시 유지(t3·후보 A)", p5.evaluate(
+        "(function(){var s=JSON.parse(localStorage.getItem('mf_sample_v1')||'{}');var t=s.transactions||[];"
+        "var d=t.filter(function(x){return x.duplicate===true;});"
+        "var t3=t.find(function(x){return x.id==='t3';})||{};"
+        "return d.length===2 && t3.duplicate===true && t3.amount===19800 && t3.memo==='샘플 편집앱 구독';})()"))
+    check("기존 거래 필드 보존(12건 id·금액 그대로)", p5.evaluate(
+        "(function(){var s=JSON.parse(localStorage.getItem('mf_sample_v1')||'{}');var t=s.transactions||[];"
+        "var ids={};t.forEach(function(x){ids[x.id]=x;});"
+        "return ids.t2.amount===920000 && ids.t2.big===true && ids.t2.cat==='주거' && ids.t1.amount===1200000"
+        " && ids.t9.amount===887000 && ids.t9.duplicate!==true && ids.t4.amount===4320;})()"))
+    check("excluded는 중복과 별도 필드로 저장", p5.evaluate(
+        "(function(){var s=JSON.parse(localStorage.getItem('mf_sample_v1')||'{}');var t=s.transactions||[];"
+        "return t.filter(function(x){return x.excluded===true;}).length===0;})()"))
+    c5.close()
+
     b.close()
 
 check("콘솔 에러 0", not errs, errs[:4])
