@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """검증 — 🎨 사업·매출 컬러·위계 리디자인 + 🎯 다음 달 목표 + 📅 프로젝트 오픈 달력
-· 목표 카드: 딥 네이비 히어로(흰 숫자·블루/그린 진행 바) / 수익구조: 블루 틴트 + 화이트 KPI + B2C·B2B 컬러 바
+· 목표 카드: 딥 네이비 히어로(흰 숫자·블루/그린 진행 바) / 수익구조: 중립 바탕 + 화이트 KPI + B2C(블루)·B2B(오렌지) 틴트·테두리·왼쪽 바·배지
 · 입금·월별·채널 카드: 화이트 + 타이틀 배지 + 상단 컬러 라인
 · 목표 카드 › 로 2027-01 … 2027-12(12개월 뒤)까지 이동 + 달별 목표 저장(goals.monthOverrides)
 · + 프로젝트: 오픈 시작일·마감일(선택, 미입력=상시) → 📅 오픈 달력에 기간 막대(달 넘어가면 ↳ 이어짐)
@@ -30,6 +30,14 @@ def check(name, ok, d=""):
 
 errs = []
 def rgb(s): return s.replace(" ", "")
+def hue_gap(a, b):
+    """두 hex 색의 색상각(H) 차이 — 한색 계열끼리 붙어 있던 예전 문제를 잡기 위한 검사"""
+    import colorsys
+    def h(x):
+        x = x.lstrip("#"); r, g, bl = (int(x[i:i+2], 16) / 255 for i in (0, 2, 4))
+        return colorsys.rgb_to_hsv(r, g, bl)[0] * 360
+    d = abs(h(a) - h(b))
+    return min(d, 360 - d)
 JS_STATE = "() => JSON.parse(localStorage.getItem('mf_sample_v1')||'{}')"
 PREV = ""  # 색 계산 도우미
 
@@ -61,8 +69,8 @@ with sync_playwright() as p:
         plan_bg = pg.eval_on_selector("#bizPlanCard", "e => getComputedStyle(e).backgroundColor")
         plan_img = pg.eval_on_selector("#bizPlanCard", "e => getComputedStyle(e).backgroundImage")
         plan_bd = pg.eval_on_selector("#bizPlanCard", "e => getComputedStyle(e).borderTopColor")
-        check(f"[{tag}] 📊 수익구조 카드 = 블루 틴트(화이트 아님)", rgb(plan_bg) != "rgb(255,255,255)" and plan_img != "none", f"{plan_bg} / {plan_img[:40]}")
-        check(f"[{tag}] 수익구조 테두리 #CFE0FF", rgb(plan_bd) == "rgb(207,224,255)", plan_bd)
+        check(f"[{tag}] 📊 수익구조 카드 = 중립 바탕(블루·보라 틴트 아님)", rgb(plan_bg) != "rgb(255,255,255)" and plan_img != "none", f"{plan_bg} / {plan_img[:40]}")
+        check(f"[{tag}] 수익구조 테두리 = 중립 #E4E9F1", rgb(plan_bd) == "rgb(228,233,241)", plan_bd)
         kpi_bg = pg.eval_on_selector("#bizPlanSum .psum > div", "e => getComputedStyle(e).backgroundColor")
         check(f"[{tag}] 안쪽 요약 KPI = 선명한 화이트", rgb(kpi_bg) == "rgb(255,255,255)", kpi_bg)
         body_bg = pg.eval_on_selector("body", "e => getComputedStyle(e).backgroundColor")
@@ -72,19 +80,31 @@ with sync_playwright() as p:
         check(f"[{tag}] 섹션 타이틀 배지", pg.locator("#bizDetail .secb").count() == 1 and pg.locator("#bizMonthly .secb").count() == 1
               and pg.locator("#bizChannelCard .secb").count() == 1)
 
-        # ── ② 성취자 B2C / 에스플립 B2B 컬러 바·칩 ──
+        # ── ② 성취자 B2C / 에스플립 B2B 컬러 바·칩 — 블루 vs 앰버 오렌지로 확실히 분리 ──
         rows = pg.evaluate("""() => Array.from(document.querySelectorAll('#bizPlanList .pitem')).map(e => ({
             id: e.dataset.planRow, cls: e.className,
             bar: getComputedStyle(e, '::before').backgroundColor,
+            bg: getComputedStyle(e).backgroundColor,
+            bd: getComputedStyle(e).borderTopColor,
+            ink: getComputedStyle(e.querySelector('.kchip')).color,
+            chipbg: getComputedStyle(e.querySelector('.kchip')).backgroundColor,
             chip: (e.querySelector('.kchip') || {}).textContent || '' }))""")
         b2c = [r for r in rows if "에스플립" not in r["id"] and "b2b" not in r["cls"]]
         b2b = [r for r in rows if "b2b" in r["cls"]]
-        check(f"[{tag}] B2C 행 3개 = 블루(#3182F6) 왼쪽 바 · B2C 칩",
-              len(b2c) == 3 and all(rgb(r["bar"]) == "rgb(49,130,246)" and r["chip"] == "B2C" for r in b2c),
-              [r["bar"] for r in b2c])
-        check(f"[{tag}] B2B 행 2개 = 바이올렛(#6E56CF) 왼쪽 바 · B2B 칩",
-              len(b2b) == 2 and all(rgb(r["bar"]) == "rgb(110,86,207)" and r["chip"] == "B2B" for r in b2b),
-              [(r["bar"], r["chip"]) for r in b2b])
+        check(f"[{tag}] B2C 행 3개 = 블루(#2563EB) 왼쪽 바 · 블루 틴트 · #DBEAFE 테두리 · B2C 칩",
+              len(b2c) == 3 and all(rgb(r["bar"]) == "rgb(37,99,235)" and rgb(r["bg"]) == "rgb(239,246,255)"
+                                    and rgb(r["bd"]) == "rgb(219,234,254)" and r["chip"] == "B2C" for r in b2c),
+              [(r["bar"], r["bg"], r["bd"]) for r in b2c][:2])
+        check(f"[{tag}] B2B 행 2개 = 앰버 오렌지(#EA580C) 왼쪽 바 · #FFF7ED 틴트 · #FED7AA 테두리 · B2B 칩",
+              len(b2b) == 2 and all(rgb(r["bar"]) == "rgb(234,88,12)" and rgb(r["bg"]) == "rgb(255,247,237)"
+                                    and rgb(r["bd"]) == "rgb(254,215,170)" and r["chip"] == "B2B" for r in b2b),
+              [(r["bar"], r["bg"], r["bd"]) for r in b2b])
+        check(f"[{tag}] B2C 칩 글자 #1D4ED8 · B2B 칩 글자 #C2410C",
+              all(rgb(r["ink"]) == "rgb(29,78,216)" for r in b2c) and all(rgb(r["ink"]) == "rgb(194,65,12)" for r in b2b),
+              (b2c[0]["ink"], b2b[0]["ink"]))
+        check(f"[{tag}] B2C 금액 = 블루 · B2B 금액 = 오렌지",
+              all(rgb(pg.eval_on_selector(f"[data-plan-row='{r['id']}'] .pamt", "e => getComputedStyle(e).color")) == "rgb(29,78,216)" for r in b2c)
+              and all(rgb(pg.eval_on_selector(f"[data-plan-row='{r['id']}'] .pamt", "e => getComputedStyle(e).color")) == "rgb(194,65,12)" for r in b2b))
         check(f"[{tag}] 목록 행에 오픈 기간 배지(12/28~1/4 · 8일 · 상시)",
               "12/28~1/4 · 8일" in pg.inner_text("#bizPlanList") and pg.inner_text("#bizPlanList").count("상시") >= 4,
               pg.inner_text("#bizPlanList")[:80].replace("\n", " / "))
@@ -150,6 +170,24 @@ with sync_playwright() as p:
         check(f"[{tag}] 상시 오픈 칩 4개", pg.locator("#bizCal .cal-chip").count() == 4, pg.locator("#bizCal .cal-chip").count())
         check(f"[{tag}] 범례 — 성취자 B2C · 에스플립 B2B",
               "성취자 B2C" in pg.inner_text("#bizCal .cal-legend") and "에스플립 B2B" in pg.inner_text("#bizCal .cal-legend"))
+        # 달력에서도 B2C=블루 / B2B=오렌지로 똑같이 갈리는지
+        lg = pg.eval_on_selector_all("#bizCal .cal-legend i", "els => els.map(e => getComputedStyle(e).backgroundColor)")
+        check(f"[{tag}] 범례 색 = 블루·오렌지(#2563EB · #EA580C)",
+              [rgb(x) for x in lg] == ["rgb(37,99,235)", "rgb(234,88,12)"], lg)
+        cc = pg.eval_on_selector_all("#bizCal .cal-chip", """els => els.map(e => ({t:e.textContent.trim(), bg:getComputedStyle(e).backgroundColor,
+              col:getComputedStyle(e).color, bd:getComputedStyle(e).borderTopColor}))""")
+        cc2 = [c for c in cc if c["t"].startswith("B2C")]
+        cb2 = [c for c in cc if c["t"].startswith("B2B")]
+        check(f"[{tag}] 상시 칩 B2C = #EFF6FF 바탕·#1D4ED8 글자·#DBEAFE 테두리",
+              len(cc2) == 2 and all(rgb(c["bg"]) == "rgb(239,246,255)" and rgb(c["col"]) == "rgb(29,78,216)"
+                                    and rgb(c["bd"]) == "rgb(219,234,254)" for c in cc2), cc2[:1])
+        check(f"[{tag}] 상시 칩 B2B = #FFF7ED 바탕·#C2410C 글자·#FED7AA 테두리",
+              len(cb2) == 2 and all(rgb(c["bg"]) == "rgb(255,247,237)" and rgb(c["col"]) == "rgb(194,65,12)"
+                                    and rgb(c["bd"]) == "rgb(254,215,170)" for c in cb2), cb2[:1])
+        dots = pg.eval_on_selector_all("#bizCal .cal-d .dot", "els => els.map(e => getComputedStyle(e).backgroundColor)")
+        check(f"[{tag}] 날짜 점 색 = B2C 블루(#2563EB)", dots and all(rgb(x) == "rgb(37,99,235)" for x in dots), dots[:3])
+        check(f"[{tag}] B2C·B2B 색상이 색상환에서 확실히 분리(색상각 90도 이상)", hue_gap("#2563EB", "#EA580C") >= 90,
+              round(hue_gap("#2563EB", "#EA580C"), 1))
         if tag == "mobile":
             ov = pg.eval_on_selector("#bizCal", "e => e.scrollWidth - e.clientWidth")
             check(f"[{tag}] 달력이 화면 밖으로 넘치지 않음", ov <= 1, ov)
@@ -208,8 +246,8 @@ with sync_playwright() as p:
         nb = pg.eval_on_selector_all("#bizCal .cal-bar", "els => els.map(e => ({t:e.innerText, bg:getComputedStyle(e).backgroundImage, col:getComputedStyle(e).gridColumnStart+'-'+getComputedStyle(e).gridColumnEnd}))")
         check(f"[{tag}] 2027-02 달력에 새 막대", "2027년 2월" in pg.inner_text("#bizCal .cal-h") and len(nb) >= 1,
               (pg.inner_text("#bizCal .cal-h"), len(nb)))
-        check(f"[{tag}] B2B 막대 = 바이올렛 · 11일",
-              all("110, 86, 207" in x["bg"] for x in nb) and any("11일" in x["t"] for x in nb), nb[:2])
+        check(f"[{tag}] B2B 막대 = 오렌지 · 11일",
+              all("234, 88, 12" in x["bg"] for x in nb) and any("11일" in x["t"] for x in nb), nb[:2])
         pg.locator("#bizPlanCard").screenshot(path=str(OUT / f"mf_cal_feb_{tag}_{TAG}.png"))
 
         # ── ⑥ 기간 검증 — 마감이 시작보다 빠르면 저장 안 됨 / 시작만 넣으면 하루 ──

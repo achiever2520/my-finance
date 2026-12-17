@@ -32,7 +32,18 @@ def check(n, ok, d=""):
 r = urllib.request.urlopen(URL, timeout=30)
 html = r.read().decode("utf-8", "ignore")
 check("HTTP 200", r.status == 200, r.status)
-check("title", "<title>my finance" in html)
+check("title", "<title>5억 금고</title>" in html)
+check("홈 화면 이름(manifest·apple-mobile-web-app-title)", 'rel="manifest"' in html
+      and 'apple-mobile-web-app-title" content="5억 금고' in html)
+check("브랜드 이름 = 5억 금고", "<h1>5억 금고</h1>" in html and "<h1>my finance</h1>" not in html)
+try:
+    _m = json.loads(urllib.request.urlopen(urllib.request.urljoin(URL, "manifest.json"), timeout=25).read().decode("utf-8"))
+    check("manifest.json — name·short_name = 5억 금고", _m.get("name") == "5억 금고" and _m.get("short_name") == "5억 금고",
+          (_m.get("name"), _m.get("short_name")))
+    check("manifest 아이콘 192·512", any(i.get("sizes") == "192x192" for i in _m.get("icons", []))
+          and any(i.get("sizes") == "512x512" for i in _m.get("icons", [])))
+except Exception as e:
+    check("manifest.json 도달", False, e)
 leaked = [s for s in FORBIDDEN if s in html]
 check("배포 HTML에 금융 데이터 0건", not leaked, leaked)
 check("외부 스크립트는 Pretendard + supabase-js 뿐",
