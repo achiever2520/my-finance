@@ -160,6 +160,8 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 | 로컬 `verify_live.py --local` | **28/28 PASS** |
 | 라이브 `verify_sync_month.py --live` | **28/28 PASS** |
 | 라이브 `verify_live.py` | **28/28 PASS** |
+| 라이브 `verify_monthly.py --live` | **138/138 PASS** |
+| 라이브 HTML = 로컬 HTML | md5 `9724c7ac64ec27b23810b31db7a4a5f8` 일치 (기능 커밋 `8cddae2`, main·gh-pages 동일, Pages 빌드 `built`) |
 
 **2026-12-17 (집계 제외 + 카카오 버튼 + 사업 메모 구조)**
 
