@@ -214,7 +214,8 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 `downloads/my_finance_biz_mobile.png`·`downloads/my_finance_biz_desktop.png`(입금 예정·미수금), `downloads/my_finance_ledger_detail_mobile.png`(지출 상세·큰 지출),
 `downloads/my_finance_excluded_mobile.png`(가계부 집계 제외 행), `downloads/my_finance_excluded_home.png`(홈 히어로 제외 안내), `downloads/my_finance_excluded_modal.png`(상세 모달 집계 제외 체크),
 `downloads/my_finance_biz_fields_mobile.png`(사업·매출 목표 카드), `downloads/my_finance_kakao_feedback.png`(카카오 이동 실패 안내),
-`downloads/my_finance_duplicate_mobile.png`(가계부 🔁 중복 거래 행·합계줄), `downloads/my_finance_duplicate_suspect_mobile.png`(🔁 중복 의심 배지·필터 칩), `downloads/my_finance_duplicate_modal.png`(상세 모달 🔁 중복 체크).
+`downloads/my_finance_duplicate_mobile.png`(가계부 🔁 중복 거래 행·합계줄), `downloads/my_finance_duplicate_suspect_mobile.png`(🔁 중복 의심 배지·필터 칩), `downloads/my_finance_duplicate_modal.png`(상세 모달 🔁 중복 체크),
+`downloads/my_finance_duplicate_entry.png`(빠른 입력 🔁 중복 체크), `downloads/my_finance_duplicate_desktop.png`(데스크톱 가계부 중복 행·필터).
 
 ## 알려진 한계
 
