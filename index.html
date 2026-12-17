@@ -296,6 +296,16 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 
 /* 지출 상세 메모 */
 .tx{cursor:pointer}
+/* 집계 제외(지출·수입 아님) */
+.tx.excluded{opacity:.55}
+.tx.excluded .nm{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#B0B8C1}
+.tx.excluded .amt,.tx.excluded .amt.in{color:var(--gray)}
+.pill.xgray{background:#EFF1F4;color:#6B7684;border:1px solid #E3E6EA}
+.pill.xgray.act{cursor:pointer}
+.exclnote{display:flex;align-items:flex-start;gap:7px;margin-top:10px;font-size:11.5px;line-height:1.5;background:rgba(255,255,255,.16);border-radius:11px;padding:8px 10px}
+.exclnote .ei{flex:none;font-size:12px;line-height:1.4}
+.exclnote .et{flex:1;min-width:0}
+.exclnote b{font-weight:800;white-space:nowrap}
 .tx-memo{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .tx-tags{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
 .fchip{height:36px;border-radius:10px;background:#fff;border:1px solid var(--line);padding:0 11px;font-size:12.5px;font-weight:700;color:var(--ink2);flex:none;white-space:nowrap}
@@ -403,6 +413,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
           <div><div class="k">수입</div><div class="v num" id="homeIn">0원</div></div>
           <div><div class="k">지출</div><div class="v num" id="homeOut">0원</div></div>
         </div>
+        <div class="exclnote hidden" id="homeExclNote"></div>
       </div>
 
       <div class="card" id="goalCard">
@@ -452,13 +463,15 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         <select id="ledAccount"></select>
         <select id="ledCat"></select>
         <button type="button" class="fchip" id="ledBigOnly">⭐ 큰 지출만</button>
+        <button type="button" class="fchip" id="ledHideExcl">🚫 집계 제외 숨기기</button>
       </div>
       <div class="card" id="ledDetail" style="padding:16px 18px 8px">
-        <div style="display:flex;gap:12px;font-size:12.5px;color:var(--gray);font-weight:650;padding:0 2px 6px">
+        <div style="display:flex;flex-wrap:wrap;row-gap:3px;gap:12px;font-size:12.5px;color:var(--gray);font-weight:650;padding:0 2px 6px">
           <span id="ledCount">0건</span><span style="flex:1"></span>
           <span id="ledPlanWrap" class="hidden">예정 <b class="num" id="ledPlan" style="color:var(--amber)">0</b></span>
           <span>수입 <b class="num" id="ledIn" style="color:var(--blue)">0</b></span>
           <span>지출 <b class="num" id="ledOut">0</b></span>
+          <span id="ledExclWrap" class="hidden" title="집계 제외 금액">🚫 제외 <b class="num" id="ledExcl" style="color:var(--gray)">0</b></span>
         </div>
         <div id="ledList"></div>
       </div>
@@ -545,6 +558,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
       <select id="entryAccount"></select>
     </div>
     <input id="entryMemo" placeholder="메모 (선택)" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px">
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="entryExcluded"><span>🚫 지출·수입 아님 <small>빌려준 돈·보름 돈처럼 내 소비가 아닌 돈은 합계에서 빼요</small></span></label>
     <div class="actions">
       <button class="btn ghost" data-close>취소</button>
       <button class="btn primary" id="entrySave">저장</button>
@@ -602,6 +616,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
       </div>
       <label class="chk"><input type="checkbox" id="txBig"><span>⭐ 큰 지출(주요 지출)로 표시 <small>10만원 이상은 자동으로 큰 지출</small></span></label>
     </div>
+    <label class="chk" id="txExclWrap" style="margin:6px 0 4px"><input type="checkbox" id="txExcluded"><span>🚫 지출·수입 아님 (집계 제외) <small>빌려준 돈·임마 보름 돈·내 통장끼리 옮긴 돈처럼 실제 소비가 아닌 돈 — 목록엔 남고 합계·차트에서 빠져요</small></span></label>
     <div class="actions">
       <button class="btn ghost" data-close>취소</button>
       <button class="btn primary" id="txSave">저장</button>
@@ -792,6 +807,8 @@ const ym = s => String(s||"").slice(0,7);
 const DOW = ["일","월","화","수","목","금","토"];
 const dayLabel = s => { const d=new Date(s+"T00:00:00"); return d.getMonth()+1+"월 "+d.getDate()+"일 ("+DOW[d.getDay()]+")"; };
 const monthLabel = k => k.slice(0,4)+"년 "+(+k.slice(5,7))+"월";
+/* 집계 제외 — 빌려준 돈·보름 돈·내 통장끼리 옮긴 돈처럼 실제 소비가 아닌 거래 */
+const isExcluded = t => !!t && t.excluded === true;
 const wonKo = n => {
   if (n == null || isNaN(n)) return "—";
   const neg = n < 0; let a = Math.abs(Math.round(n));
@@ -819,7 +836,7 @@ let mode = "locked";                 // locked | live | sample
 let sb = null, user = null, tableState = "unknown", pushTimer = null, lastSaved = null;
 let view = "home", homeMonth = null, bizFilter = "all";
 let bizMonth = null, quickPayId = null;
-const led = {q:"", month:"all", type:"all", account:"all", cat:"all", bigOnly:false};
+const led = {q:"", month:"all", type:"all", account:"all", cat:"all", bigOnly:false, hideExcl:false};
 
 /* ── Supabase ─────────────────────────────────── */
 try {
@@ -975,6 +992,7 @@ function monthlySeries(){
   state.transactions.forEach(t => {
     if (!t || !t.date) return;
     const m = ym(t.date); if (!/^\d{4}-\d{2}$/.test(m)) return;
+    if (isExcluded(t)) return;                 // 집계 제외: 수입·지출·순현금흐름·매출 차트 모두에서 빠짐
     const x = g(m);
     if (t.type === "income") x.inc += +t.amount || 0;
     else if (t.type === "expense") { if (t.status === "planned") x.expPlan += +t.amount || 0; else x.exp += +t.amount || 0; }
@@ -1105,13 +1123,23 @@ function renderHome(){
   sel.innerHTML = months.map(m => `<option value="${m}"${m===homeMonth?" selected":""}>${monthLabel(m)}</option>`).join("");
 
   const txs = state.transactions.filter(t => ym(t.date) === homeMonth);
-  const inc = txs.filter(t => t.type === "income").reduce((s,t)=>s+(+t.amount||0),0);
-  const exp = txs.filter(t => t.type === "expense" && t.status !== "planned").reduce((s,t)=>s+(+t.amount||0),0);
+  const counted = txs.filter(t => !isExcluded(t));
+  const inc = counted.filter(t => t.type === "income").reduce((s,t)=>s+(+t.amount||0),0);
+  const exp = counted.filter(t => t.type === "expense" && t.status !== "planned").reduce((s,t)=>s+(+t.amount||0),0);
   const net = inc - exp;
   $("#homeNet").textContent = (net>0?"+":"") + money(net);
   $("#homeNet").style.color = net < 0 ? "#FFE0E3" : "#fff";
   $("#homeIn").textContent = money(inc);
   $("#homeOut").textContent = money(exp);
+  const exclTx = txs.filter(isExcluded);
+  const exclNote = $("#homeExclNote");
+  if (exclNote) {
+    exclNote.classList.toggle("hidden", !exclTx.length);
+    if (exclTx.length) {
+      const exclSum = exclTx.reduce((s,t)=>s+(+t.amount||0),0);
+      exclNote.innerHTML = `<span class="ei">🚫</span><span class="et">집계 제외 <b class="num">${exclTx.length}건 · ${wonN(exclSum)}원</b> — 빌려준 돈·보름 돈처럼 실제 소비가 아닌 돈은 합계에서 뺐어요</span>`;
+    }
+  }
 
   renderGoalCard();
   renderHomeMonthly();
@@ -1173,7 +1201,7 @@ function renderGoalCard(){
 
   const rows = [
     {id:"rev", k:"매출", act:n.actRev, plan:n.planRev, kind:"rev", manual:false, note:"사업·매출 기록(목표·예정 금액) 합계"},
-    {id:"exp", k:"지출", act:n.actExp, plan:n.planExp, kind:"exp", manual:n.expManual, note:n.expManual ? "수동 보정값 사용 중" : "가계부 지출(완료) 합계"},
+    {id:"exp", k:"지출", act:n.actExp, plan:n.planExp, kind:"exp", manual:n.expManual, note:n.expManual ? "수동 보정값 사용 중" : "가계부 지출(완료) 합계 — 집계 제외 건은 빼고"},
     {id:"sav", k:"저축", act:n.actSav, plan:n.planSav, kind:"sav", manual:n.savManual, note:n.savManual ? "수동 보정값 사용 중" : `수입 ${short(n.s.inc)} − 지출 ${short(n.actExp)}`}
   ];
   $("#goalCashBox").innerHTML = `<div class="tiny" style="margin-bottom:10px;font-weight:700;color:var(--ink2)">${monthLabel(m)} 현금흐름</div>` + rows.map(r => {
@@ -1206,7 +1234,7 @@ function renderHomeMonthly(){
 function renderHomeBig(){
   const box = $("#homeBigList"); if (!box) return;
   const m = homeMonth;
-  const list = state.transactions.filter(t => t.type === "expense" && ym(t.date) === m && (isBigTx(t) || t.status === "planned"))
+  const list = state.transactions.filter(t => t.type === "expense" && !isExcluded(t) && ym(t.date) === m && (isBigTx(t) || t.status === "planned"))
     .sort((a,b) => (+b.amount||0) - (+a.amount||0));
   const sum = list.reduce((s,t)=>s+(+t.amount||0),0);
   $("#homeBigSub").textContent = monthLabel(m) + (list.length ? " · " + list.length + "건 " + short(sum) + "원" : "");
@@ -1225,7 +1253,7 @@ function renderHomeBig(){
 
 const ICONS = {"카페":"☕","식비":"🍚","교통":"🚇","쇼핑":"🛍️","의료":"🏥","주거":"🏠","통신":"📶","보험":"🛡️","세금":"🧾","구독":"🔁","모임·회비":"🤝","카드값":"💳","교육":"📚","여가":"🎬","인건비":"👥","이체":"↔️","기타":"•","매출":"💰","정산":"🏦","용돈":"🎁","이자":"📈"};
 const BIG_TX_MIN = 100000;
-function isBigTx(t){ return !!t && t.type === "expense" && (t.big === true || (+t.amount || 0) >= BIG_TX_MIN); }
+function isBigTx(t){ return !!t && t.type === "expense" && !isExcluded(t) && (t.big === true || (+t.amount || 0) >= BIG_TX_MIN); }
 function acctRow(a){
   const liab = acctIsLiability(a);
   const bal = acctAmount(a);
@@ -1293,6 +1321,8 @@ function renderLedger(){
   if (led.month !== "all" && months.indexOf(led.month) < 0) led.month = "all";
   renderLedMonthly();
   $("#ledBigOnly").classList.toggle("on", !!led.bigOnly);
+  const hideChip = $("#ledHideExcl");
+  if (hideChip) { hideChip.classList.toggle("on", !!led.hideExcl); hideChip.textContent = led.hideExcl ? "🚫 집계 제외 숨겼음" : "🚫 집계 제외 숨기기"; }
   const mSel = $("#ledMonth");
   mSel.innerHTML = `<option value="all">전체 월</option>` + months.map(m=>`<option value="${m}">${monthLabel(m)}</option>`).join("");
   mSel.value = led.month;
@@ -1312,6 +1342,7 @@ function renderLedger(){
     if (led.account !== "all" && t.account !== led.account) return false;
     if (led.cat !== "all" && t.cat !== led.cat) return false;
     if (led.bigOnly && !isBigTx(t)) return false;
+    if (led.hideExcl && isExcluded(t)) return false;
     if (q) {
       const hay = [t.memo,t.detail,t.account,t.cat,t.type].join(" ").toLowerCase();
       if (hay.indexOf(q) < 0) return false;
@@ -1319,14 +1350,22 @@ function renderLedger(){
     return true;
   }).sort((a,b) => (b.date||"").localeCompare(a.date||""));
 
-  const inc = list.filter(t=>t.type==="income").reduce((s,t)=>s+(+t.amount||0),0);
-  const exp = list.filter(t=>t.type==="expense" && t.status!=="planned").reduce((s,t)=>s+(+t.amount||0),0);
-  const pExp = list.filter(t=>t.type==="expense" && t.status==="planned").reduce((s,t)=>s+(+t.amount||0),0);
+  const inc = list.filter(t=>t.type==="income" && !isExcluded(t)).reduce((s,t)=>s+(+t.amount||0),0);
+  const exp = list.filter(t=>t.type==="expense" && t.status!=="planned" && !isExcluded(t)).reduce((s,t)=>s+(+t.amount||0),0);
+  const pExp = list.filter(t=>t.type==="expense" && t.status==="planned" && !isExcluded(t)).reduce((s,t)=>s+(+t.amount||0),0);
+  const exList = list.filter(isExcluded);
+  const exSum = exList.reduce((s,t)=>s+(+t.amount||0),0);
   $("#ledCount").textContent = list.length + "건";
   $("#ledIn").textContent = short(inc);
   $("#ledOut").textContent = short(exp);
   $("#ledPlan").textContent = short(pExp);
   $("#ledPlanWrap").classList.toggle("hidden", !pExp);
+  const exWrap = $("#ledExclWrap");
+  if (exWrap) {
+    exWrap.classList.toggle("hidden", !exList.length);
+    $("#ledExcl").textContent = exList.length + "건 " + short(exSum);
+    exWrap.title = "집계 제외 " + exList.length + "건 · " + won(exSum) + " (합계·차트에서 빠져 있어요)";
+  }
 
   if (!list.length) {
     $("#ledList").innerHTML = `<div class="empty"><span class="em">🧾</span>조건에 맞는 거래가 없어요.<br>${state.transactions.length? "필터를 풀어 보세요." : "＋ 기록으로 첫 거래를 넣거나 시드 파일을 올려 보세요."}</div>`;
@@ -1336,16 +1375,18 @@ function renderLedger(){
   list.forEach(t => { const d = t.date || ""; (groups[d] = groups[d] || []).push(t); });
   $("#ledList").innerHTML = Object.keys(groups).sort().reverse().map(d => {
     const g = groups[d];
-    const dayNet = g.reduce((s,t)=> s + (t.type==="income" ? (+t.amount||0) : (t.type==="expense" && t.status!=="planned") ? -(+t.amount||0) : 0), 0);
+    const dayNet = g.reduce((s,t)=> s + (isExcluded(t) ? 0 : (t.type==="income" ? (+t.amount||0) : (t.type==="expense" && t.status!=="planned") ? -(+t.amount||0) : 0)), 0);
     return `<div class="day-h"><span>${d?dayLabel(d):"날짜 없음"}</span><span class="num">${dayNet>0?"+":""}${wonN(dayNet)}원</span></div>`
       + g.map(t => {
         const planned = t.type === "expense" && t.status === "planned";
         const big = isBigTx(t);
+        const excluded = isExcluded(t);
         const tags = [];
         if (planned) tags.push(`<span class="pill blue">지출 예정</span>`);
         if (big) tags.push(`<span class="pill amber">${t.big ? "⭐ " : ""}큰 지출</span>`);
+        if (excluded) tags.push(`<span class="pill xgray">🚫 집계 제외</span><button type="button" class="pill xgray act" data-excl-off="${t.id}" aria-label="집계에 다시 포함">해제</button>`);
         return `
-        <div class="tx" data-tx="${t.id}">
+        <div class="tx${excluded ? " excluded" : ""}" data-tx="${t.id}">
           <div class="ic" style="width:34px;height:34px;border-radius:10px;background:#F2F4F6;display:grid;place-items:center;font-size:15px">${ICONS[t.cat]||"•"}</div>
           <div class="mid">
             <div class="nm">${esc(t.memo || t.cat || "(메모 없음)")}</div>
@@ -1592,6 +1633,7 @@ function renderEntryCats(){
 }
 function openEntry(){
   $("#entryAmount").value = ""; $("#entryMemo").value = "";
+  $("#entryExcluded").checked = false;
   $("#entryDate").value = todayStr();
   const accts = state.accounts.map(a=>a.name).filter(Boolean);
   $("#entryAccount").innerHTML = (accts.length ? accts : ["현금"]).map(a=>`<option>${esc(a)}</option>`).join("") + `<option value="">계좌 미지정</option>`;
@@ -1619,14 +1661,16 @@ $("#entryAmount").addEventListener("input", e => {
 $("#entrySave").addEventListener("click", () => {
   const amt = +(($("#entryAmount").value||"").replace(/[^\d]/g,""));
   if (!amt) { toast("금액을 입력해 주세요"); return; }
+  const excl = !!($("#entryExcluded") && $("#entryExcluded").checked);
   state.transactions.unshift({
     id:uid("t"), date:$("#entryDate").value || todayStr(), type:entryType, amount:amt,
-    cat:entryCat, account:$("#entryAccount").value || "", memo:$("#entryMemo").value.trim(), src:"manual"
+    cat:entryCat, account:$("#entryAccount").value || "", memo:$("#entryMemo").value.trim(), src:"manual",
+    excluded:excl
   });
   closeModal($("#entryModal"));
   save();
   if (view === "home") homeMonth = ym($("#entryDate").value || todayStr());
-  toast("저장했어요 · " + money(amt));
+  toast(excl ? "집계 제외로 저장했어요 · " + money(amt) : "저장했어요 · " + money(amt));
 });
 
 /* ── 매출·입금예정 추가/수정 ──────────────────── */
@@ -1716,6 +1760,7 @@ function openTxModal(id){
   $("#txMemo").value = t.memo || "";
   $("#txDetail").value = t.detail || "";
   $("#txBig").checked = !!t.big;
+  $("#txExcluded").checked = isExcluded(t);
   renderTxCats(t.cat || "");
   renderTxTypeUI();
   openModal("#txModal");
@@ -1747,7 +1792,9 @@ $("#txSave").addEventListener("click", () => {
   t.big = txType === "expense" ? $("#txBig").checked : false;
   t.status = txType === "expense" ? txStatusVal : "done";
   if (!("big" in t) && txType === "expense") t.big = false;
-  closeModal($("#txModal")); save(); toast("거래를 수정했어요");
+  t.excluded = !!$("#txExcluded").checked;
+  closeModal($("#txModal")); save();
+  toast(t.excluded ? "집계 제외로 저장했어요 — 합계·차트에서 빠집니다" : "거래를 수정했어요");
 });
 
 /* ── 구독 추가 ────────────────────────────────── */
@@ -1895,6 +1942,7 @@ $("#ledType").addEventListener("change", e => { led.type = e.target.value; rende
 $("#ledAccount").addEventListener("change", e => { led.account = e.target.value; renderLedger(); });
 $("#ledCat").addEventListener("change", e => { led.cat = e.target.value; renderLedger(); });
 $("#ledBigOnly").addEventListener("click", () => { led.bigOnly = !led.bigOnly; renderLedger(); });
+$("#ledHideExcl").addEventListener("click", () => { led.hideExcl = !led.hideExcl; renderLedger(); });
 
 /* ── 월별 이동·선택 ────────────────────────────── */
 function stepMonth(ctx, dir){
@@ -1920,7 +1968,7 @@ function stepMonth(ctx, dir){
   }
 }
 function openMonthDetail(m){
-  led.month = m; led.type = "all"; led.account = "all"; led.cat = "all"; led.q = ""; led.bigOnly = false;
+  led.month = m; led.type = "all"; led.account = "all"; led.cat = "all"; led.q = ""; led.bigOnly = false; led.hideExcl = false;
   go("ledger");
   setTimeout(() => { const el = $("#ledDetail"); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); }, 90);
 }
@@ -1957,6 +2005,12 @@ document.addEventListener("click", e => {
   const goAssets = e.target.closest("[data-goto='assets']");
   if (goAssets) {
     const el = $("#acctList"); if (el) el.closest(".card").scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
+  const exclOff = e.target.closest("[data-excl-off]");
+  if (exclOff) {
+    const t = state.transactions.find(x => x.id === exclOff.dataset.exclOff);
+    if (t) { t.excluded = false; save(); toast("집계에 다시 포함했어요"); }
     return;
   }
   const txEl = e.target.closest("[data-tx]");
@@ -2215,12 +2269,37 @@ $("#authForm").addEventListener("submit", async e => {
 });
 
 $("#kakaoBtn").addEventListener("click", async () => {
-  const msg = $("#authMsg"); msg.className = "msg";
-  if (!sb) { msg.textContent = "로그인 서버를 불러오지 못했어요."; return; }
+  const msg = $("#authMsg"), btn = $("#kakaoBtn");
+  msg.className = "msg"; msg.textContent = "";
+  if (!sb) { msg.textContent = "로그인 서버를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요."; return; }
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "카카오 로그인 이동 중...";
+  let moved = false;
+  const back = () => { if (moved) return; btn.disabled = false; btn.textContent = old; };
+  // 이동이 막혔을 때(팝업·리디렉션 차단) 버튼이 영영 잠겨 보이지 않도록 되돌린다
+  const timer = setTimeout(() => {
+    if (moved) return;
+    back();
+    msg.className = "msg";
+    msg.textContent = "카카오 화면으로 넘어가지 않았어요. 팝업·리디렉션 차단을 끄고 다시 눌러 주세요.";
+  }, 10000);
   try {
-    const {error} = await sb.auth.signInWithOAuth({provider:"kakao", options:{redirectTo: location.origin + "/my-finance/"}});
+    const {data, error} = await sb.auth.signInWithOAuth({
+      provider:"kakao", options:{redirectTo: location.origin + "/my-finance/"}
+    });
     if (error) throw error;
-  } catch(err) { msg.textContent = humanize(err && err.message); }
+    if (data && data.url) {
+      moved = true; clearTimeout(timer);
+      window.location.assign(data.url);
+    } else {
+      clearTimeout(timer); back();
+      msg.className = "msg";
+      msg.textContent = "카카오 로그인 주소를 받지 못했어요. 잠시 뒤 다시 시도하거나 이메일로 로그인해 주세요.";
+    }
+  } catch(err) {
+    clearTimeout(timer); back();
+    msg.className = "msg"; msg.textContent = humanize(err && err.message);
+  }
 });
 
 async function enterLive(u){

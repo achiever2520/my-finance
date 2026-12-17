@@ -97,6 +97,30 @@ with sync_playwright() as p:
     check("빠른 입력 저장", page.evaluate("document.querySelectorAll('#ledList .tx').length")==13,
           page.evaluate("document.querySelectorAll('#ledList .tx').length"))
 
+    # ── 집계 제외(지출 아님) 토글
+    page.click("#fab"); page.wait_for_timeout(280)
+    check("빠른 입력에 집계 제외 체크박스", page.is_visible("#entryExcluded"))
+    page.click("#entryModal [data-close]"); page.wait_for_timeout(220)
+    out_before = page.inner_text("#ledOut").strip()
+    page.click("#ledList .tx[data-tx='t2']"); page.wait_for_timeout(320)
+    check("상세 모달에 집계 제외 체크박스", page.is_visible("#txExcluded"))
+    check("모달 체크박스 초기값 해제", page.eval_on_selector("#txExcluded", "e => e.checked") is False)
+    page.check("#txExcluded"); page.click("#txSave"); page.wait_for_timeout(460)
+    check("제외 저장: 행 흐리게(excluded 클래스)",
+          page.evaluate("document.querySelector(\".tx[data-tx='t2']\").classList.contains('excluded')"))
+    check("제외 저장: 집계 제외 배지·해제 버튼",
+          "집계 제외" in page.inner_text("#ledList") and page.evaluate("document.querySelectorAll('[data-excl-off]').length")==1)
+    check("제외 저장: 지출 합계에서 빠짐", page.inner_text("#ledOut").strip() != out_before, f"{out_before} → {page.inner_text('#ledOut')}")
+    check("합계줄에 제외 건수·금액", (not page.eval_on_selector("#ledExclWrap", "e => e.classList.contains('hidden')"))
+          and "1건" in page.inner_text("#ledExcl") and "92만" in page.inner_text("#ledExcl"), page.inner_text("#ledExcl"))
+    page.click("#ledHideExcl"); page.wait_for_timeout(300)
+    check("집계 제외 숨기기 필터", page.evaluate("document.querySelectorAll('#ledList .tx').length")==12,
+          page.evaluate("document.querySelectorAll('#ledList .tx').length"))
+    page.click("#ledHideExcl"); page.wait_for_timeout(300)
+    page.click("[data-excl-off='t2']"); page.wait_for_timeout(420)
+    check("해제 버튼 → 집계 복귀", page.inner_text("#ledOut").strip()==out_before
+          and page.eval_on_selector("#ledExclWrap", "e => e.classList.contains('hidden')"), page.inner_text("#ledOut"))
+
     # ── 고정비 상태 토글
     page.click(".tabbar button[data-view='fixed']")
     page.wait_for_timeout(300)

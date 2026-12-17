@@ -258,6 +258,110 @@ with sync_playwright() as p:
     print("  ↳ downloads/my_finance_biz_mobile.png")
     c3.close()
 
+    # ── 집계 제외(지출·수입 아님) — 빌려준 돈·엄마 보름 돈
+    c4 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                       locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
+    p4 = c4.new_page()
+    p4.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    p4.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)))
+    p4.on("requestfailed", lambda r: failed.append(r.url))
+    p4.goto(BASE + "?sample=1", wait_until="load"); p4.wait_for_timeout(1600)
+
+    check("제외 0건: 홈 제외 안내 숨김", not p4.is_visible("#homeExclNote"))
+    check("제외 0건: 홈 12월 지출 944,120원", p4.inner_text("#homeOut").strip() == "944,120원", p4.inner_text("#homeOut"))
+
+    # 가계부: 빠른 입력에서 집계 제외 체크
+    p4.click(".tabbar button[data-view='ledger']"); p4.wait_for_timeout(350)
+    check("제외 0건: 합계줄 제외 표시 숨김", p4.eval_on_selector("#ledExclWrap", "e => e.classList.contains('hidden')"))
+    check("가계부 전체 지출 243만", p4.inner_text("#ledOut").strip() == "243만", p4.inner_text("#ledOut"))
+    p4.click("#fab"); p4.wait_for_timeout(320)
+    check("빠른 입력에 집계 제외 체크박스", p4.is_visible("#entryExcluded"))
+    p4.fill("#entryAmount", "500000"); p4.fill("#entryMemo", "엄마 보름 돈")
+    p4.check("#entryExcluded"); p4.click("#entrySave"); p4.wait_for_timeout(520)
+    check("제외 거래 저장 → 목록 13건", p4.evaluate("document.querySelectorAll('#ledList .tx').length") == 13,
+          p4.evaluate("document.querySelectorAll('#ledList .tx').length"))
+    check("제외 행 흐리게(opacity·excluded)", p4.evaluate(
+        "(function(){var e=[].find.call(document.querySelectorAll('#ledList .tx'),function(x){return x.textContent.indexOf('엄마 보름 돈')>=0;});"
+        "return !!e && e.classList.contains('excluded') && +getComputedStyle(e).opacity < 0.8;})()"))
+    check("제외 행에 '집계 제외' 배지 + 해제 버튼", p4.evaluate(
+        "(function(){var e=[].find.call(document.querySelectorAll('#ledList .tx'),function(x){return x.textContent.indexOf('엄마 보름 돈')>=0;});"
+        "return !!e && e.textContent.indexOf('집계 제외')>=0 && !!e.querySelector('[data-excl-off]');})()"))
+    check("제외 거래는 지출 합계에 안 들어감(243만 유지)", p4.inner_text("#ledOut").strip() == "243만", p4.inner_text("#ledOut"))
+    check("합계줄에 제외 1건·500,000원", (not p4.eval_on_selector("#ledExclWrap", "e => e.classList.contains('hidden')"))
+          and "1건" in p4.inner_text("#ledExcl") and "50만" in p4.inner_text("#ledExcl"), p4.inner_text("#ledExcl"))
+    check("제외 거래만 있는 날 일별 합계 0원", "0원" in p4.inner_text("#ledList .day-h"), p4.inner_text("#ledList .day-h"))
+
+    # 큰 지출 필터·숨기기 필터
+    p4.click("#ledBigOnly"); p4.wait_for_timeout(320)
+    check("큰 지출만 보기에서 제외 거래 빠짐(4건)", p4.evaluate("document.querySelectorAll('#ledList .tx').length") == 4,
+          p4.evaluate("document.querySelectorAll('#ledList .tx').length"))
+    check("큰 지출 목록에 '엄마 보름 돈' 없음", "엄마 보름 돈" not in p4.inner_text("#ledList"))
+    p4.click("#ledBigOnly"); p4.wait_for_timeout(280)
+    p4.click("#ledHideExcl"); p4.wait_for_timeout(320)
+    check("집계 제외 숨기기 필터(12건)", p4.evaluate("document.querySelectorAll('#ledList .tx').length") == 12,
+          p4.evaluate("document.querySelectorAll('#ledList .tx').length"))
+    check("숨기기 필터 켬 표시", p4.eval_on_selector("#ledHideExcl", "e => e.classList.contains('on')"))
+    p4.click("#ledHideExcl"); p4.wait_for_timeout(320)
+    check("숨기기 해제 → 13건", p4.evaluate("document.querySelectorAll('#ledList .tx').length") == 13)
+
+    # 상세 모달에서 토글(t2 샘플 월세 920,000)
+    p4.click("#ledList .tx[data-tx='t2']"); p4.wait_for_timeout(350)
+    check("상세 모달에 집계 제외 체크박스", p4.is_visible("#txExcluded"))
+    check("모달 체크박스 초기값 해제", p4.eval_on_selector("#txExcluded", "e => e.checked") is False)
+    p4.check("#txExcluded"); p4.click("#txSave"); p4.wait_for_timeout(520)
+    check("모달에서 제외 → 지출 151만(920,000 빠짐)", p4.inner_text("#ledOut").strip() == "151만", p4.inner_text("#ledOut"))
+    check("모달에서 제외 → 합계줄 제외 2건", "2건" in p4.inner_text("#ledExcl"), p4.inner_text("#ledExcl"))
+    p4.click("#ledList .tx[data-tx='t2']"); p4.wait_for_timeout(350)
+    check("다시 열면 제외 체크 유지", p4.eval_on_selector("#txExcluded", "e => e.checked") is True)
+    p4.uncheck("#txExcluded"); p4.click("#txSave"); p4.wait_for_timeout(520)
+    check("모달에서 해제 → 지출 243만 복귀", p4.inner_text("#ledOut").strip() == "243만", p4.inner_text("#ledOut"))
+    check("해제 후 목록 합계줄 제외 1건", "1건" in p4.inner_text("#ledExcl"), p4.inner_text("#ledExcl"))
+    p4.click("[data-excl-off]"); p4.wait_for_timeout(420)
+    check("배지 '해제' 한 번으로 집계 복귀(293만)", p4.eval_on_selector("#ledExclWrap", "e => e.classList.contains('hidden')")
+          and p4.inner_text("#ledOut").strip() == "293만", p4.inner_text("#ledOut"))
+    check("해제 후 흐림·배지 사라짐", p4.evaluate(
+        "(function(){var e=[].find.call(document.querySelectorAll('#ledList .tx'),function(x){return x.textContent.indexOf('엄마 보름 돈')>=0;});"
+        "return !!e && !e.classList.contains('excluded') && !e.querySelector('[data-excl-off]');})()"))
+    # 다시 제외로 되돌리기(행 탭 → 모달 체크)
+    p4.click("#ledList .tx:has-text('엄마 보름 돈')"); p4.wait_for_timeout(350)
+    p4.check("#txExcluded"); p4.click("#txSave"); p4.wait_for_timeout(520)
+    check("다시 제외 → 243만·제외 1건", p4.inner_text("#ledOut").strip() == "243만"
+          and "1건" in p4.inner_text("#ledExcl"), p4.inner_text("#ledOut") + " / " + p4.inner_text("#ledExcl"))
+
+    # 저장(데이터 보존): 샘플 로컬 저장에 excluded 남음
+    check("제외 표시가 데이터에 저장됨(excluded 필드)", p4.evaluate(
+        "(function(){var s=JSON.parse(localStorage.getItem('mf_sample_v1')||'{}');"
+        "var t=(s.transactions||[]).filter(function(x){return x.excluded===true;});"
+        "return t.length===1 && t[0].memo==='엄마 보름 돈' && t[0].amount===500000;})()"))
+    check("거래 13건(기존 12 + 제외 1) 그대로 저장", p4.evaluate(
+        "(function(){var s=JSON.parse(localStorage.getItem('mf_sample_v1')||'{}');"
+        "return (s.transactions||[]).length===13;})()"))
+
+    # 홈·목표·큰지출·월별 차트 반영
+    p4.click(".tabbar button[data-view='home']"); p4.wait_for_timeout(450)
+    check("홈 히어로: 제외 안내 1건·500,000원", p4.is_visible("#homeExclNote")
+          and "1건" in p4.inner_text("#homeExclNote") and "500,000" in p4.inner_text("#homeExclNote"), p4.inner_text("#homeExclNote"))
+    check("홈 히어로 지출 944,120원(제외 안 됨)", p4.inner_text("#homeOut").strip() == "944,120원", p4.inner_text("#homeOut"))
+    check("홈 순현금흐름 +255,880원 유지", p4.inner_text("#homeNet").strip() == "+255,880원", p4.inner_text("#homeNet"))
+    check("목표 카드 지출 94만 유지", "94만" in p4.inner_text("#goalCashBox"))
+    check("목표 카드 지출 설명에 집계 제외 안내", "집계 제외" in p4.inner_text("#goalCashBox"))
+    check("큰 지출 카드에 제외 거래 없음", "엄마 보름 돈" not in p4.inner_text("#homeBigList"))
+    arc = p4.get_attribute("#homeMChart .mcol[data-mpick='2026-12']", "aria-label") or ""
+    check("월별 차트 12월 지출 944,120원(제외 반영)", "지출 944,120원" in arc, arc[:90])
+    p4.click("#homeMNav [data-mstep='-1']"); p4.wait_for_timeout(320)
+    check("11월에는 제외 안내 없음", not p4.is_visible("#homeExclNote"))
+    p4.click("#homeMNav [data-mstep='1']"); p4.wait_for_timeout(320)
+
+    # 리로드 후 유지
+    p4.reload(wait_until="load"); p4.wait_for_timeout(1500)
+    check("리로드 후 제외 유지(안내 1건)", p4.is_visible("#homeExclNote") and "1건" in p4.inner_text("#homeExclNote"))
+    p4.click(".tabbar button[data-view='ledger']"); p4.wait_for_timeout(400)
+    check("리로드 후 가계부 13건·지출 243만", p4.evaluate("document.querySelectorAll('#ledList .tx').length") == 13
+          and p4.inner_text("#ledOut").strip() == "243만", p4.inner_text("#ledOut"))
+    p4.screenshot(path=str(OUT / "my_finance_excluded_mobile.png"))
+    print("  ↳ downloads/my_finance_excluded_mobile.png")
+    c4.close()
+
     b.close()
 
 check("콘솔 에러 0", not errs, errs[:4])

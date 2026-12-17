@@ -29,6 +29,8 @@ leaked = [s for s in FORBIDDEN if s in html]
 check("배포 HTML에 금융 데이터 0건", not leaked, leaked)
 check("외부 스크립트는 Pretendard + supabase-js 뿐",
       html.count("<script src=") == 1 and "supabase-js" in html)
+check("카카오 버튼 피드백·명시적 이동 코드 포함",
+      "카카오 로그인 이동 중" in html and "window.location.assign(data.url)" in html)
 
 errs, failed = [], []
 with sync_playwright() as p:
@@ -92,7 +94,13 @@ with sync_playwright() as p:
     c4 = b.new_context(viewport={"width":390,"height":844}, locale="ko-KR")
     p4 = c4.new_page()
     p4.goto(URL, wait_until="load"); p4.wait_for_timeout(1400)
-    p4.click("#kakaoBtn")
+    p4.click("#kakaoBtn", no_wait_after=True)
+    fb = None
+    try:
+        fb = p4.evaluate("() => { const b=document.querySelector('#kakaoBtn'); return b ? {t:(b.textContent||'').trim(), d:!!b.disabled} : null; }")
+    except Exception:
+        fb = None
+    check("카카오 클릭 즉시 '이동 중...' 피드백·버튼 잠금", bool(fb) and "이동 중" in fb["t"] and fb["d"] is True, fb)
     try:
         p4.wait_for_url(lambda u: "kakao" in u, timeout=20000)
         ok = True
