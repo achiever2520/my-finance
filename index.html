@@ -73,6 +73,7 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .view{padding:4px 16px 20px;max-width:760px;margin:0 auto}
 .banner{display:flex;gap:10px;align-items:flex-start;background:#FFF7E6;color:#8A5A00;border:1px solid #FFE4B3;border-radius:var(--r2);padding:11px 13px;font-size:12.5px;line-height:1.45;margin:0 0 14px}
 .banner b{display:block;font-size:13px;margin-bottom:1px}
+.banner .wline b{display:inline;font-size:inherit;margin:0}
 .banner.blue{background:var(--blue-l);color:#1B4A8A;border-color:#CFE4FF}
 
 .card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:14px}
@@ -92,6 +93,24 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .hero .two>div{flex:1;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px}
 .hero .two .k{font-size:11.5px;opacity:.85}
 .hero .two .v{font-size:17px;font-weight:800;margin-top:1px;letter-spacing:-.02em}
+
+/* 홈 상단 한 문장 — 💡 이번 주 인사이트 · 🎯 이번 달 목표 */
+.memo-card{padding:5px}
+.memo-row{display:flex;align-items:flex-start;gap:10px;padding:10px 11px 11px;border-radius:15px;transition:background .15s;cursor:text}
+.memo-row+.memo-row{border-top:1px solid #F2F4F6}
+.memo-row.focus{background:#F6FAFF}
+.memo-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;flex:none;background:#F2F4F6;margin-top:1px}
+.memo-row.wk .memo-ic{background:var(--amber-l)}
+.memo-row.mo .memo-ic{background:var(--blue-l)}
+.memo-body{flex:1;min-width:0}
+.memo-k{font-size:11px;font-weight:800;color:var(--gray);letter-spacing:-.005em}
+.memo-in{display:block;width:100%;border:0;background:none;resize:none;overflow:hidden;padding:2px 0 0;margin:0;
+  font-size:16px;font-weight:700;line-height:1.38;letter-spacing:-.025em;color:var(--ink);min-height:24px;max-height:78px}
+.memo-in::placeholder{font-weight:600;color:#A9B1BC;letter-spacing:-.02em}
+.memo-x{flex:none;width:26px;height:26px;border-radius:9px;color:#B0B8C1;font-size:12px;display:none;place-items:center;margin-top:1px}
+.memo-x:hover{background:#F2F4F6;color:var(--ink2)}
+.memo-row.has .memo-x{display:grid}
+.memo-note{font-size:10.5px;font-weight:700;color:#96610A;margin-top:3px}
 
 /* 목표 */
 .goal{margin-bottom:16px}
@@ -200,6 +219,8 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,14px);z-index:80;background:#191F28;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:650;
   opacity:0;pointer-events:none;transition:.24s;max-width:88vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .undo{margin-left:10px;color:#7FB6FF;font-weight:800;font-size:13px;padding:0 2px}
+.toast.act{pointer-events:auto}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -225,6 +246,7 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .mlegend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:11px;color:var(--gray);font-weight:650;margin:0 0 8px}
 .mlegend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px}
 .mstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 2px}
+.mstats.three{grid-template-columns:repeat(3,1fr)}
 .mstats>div{background:#F2F4F6;border-radius:12px;padding:10px 12px;min-width:0}
 .mstats .k{display:block;font-size:11.5px;color:var(--gray);font-weight:650}
 .mstats .v{display:block;font-size:16px;font-weight:800;letter-spacing:-.03em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -276,6 +298,16 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 .duegrid small{display:block;font-size:10.5px;color:var(--gray);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duegrid b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.03em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duegrid .blue{color:var(--blue-d)} .duegrid .green{color:#00873A} .duegrid .red{color:var(--red)}
+/* 채널별 매출 — 채널 이름 · 금액 · 건수 · 설명 */
+.chrow{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-top:1px solid #F2F4F6}
+.chrow:first-child{border-top:0}
+.chrow .ic{width:32px;height:32px;border-radius:11px;background:#F2F4F6;display:grid;place-items:center;font-size:15px;flex:none}
+.chrow .mid{flex:1;min-width:0}
+.chrow .nm{font-size:13.5px;font-weight:700}
+.chrow .sm{font-size:11.5px;color:var(--gray);margin-top:1px;line-height:1.4}
+.chrow .right{flex:none;text-align:right}
+.chrow .amt{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+.chrow .n{font-size:11px;color:var(--gray);font-weight:650}
 .dep{padding:12px 0;border-top:1px solid #F2F4F6}
 .dep:first-child{border-top:0;padding-top:2px}
 .dep-main{display:flex;align-items:flex-start;gap:11px;cursor:pointer}
@@ -330,6 +362,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 .row .amt.liab{color:var(--red)}
 @media (min-width:1000px){
   .mstats{grid-template-columns:repeat(4,1fr)}
+  .mstats.three{grid-template-columns:repeat(3,1fr)}
   .mrow .mv b{font-size:13.5px}
   .mbars i{width:14px}
   .goal-stats b{font-size:14px}
@@ -428,6 +461,31 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         <div class="exclnote hidden" id="homeDupNote"></div>
       </div>
 
+      <!-- 💡 이번 주 인사이트 · 🎯 이번 달 목표 — 두 줄 한 문장. 눌러서 바로 고치고 Enter·포커스 아웃에 저장 -->
+      <div class="card memo-card" id="memoCard">
+        <div class="memo-row wk" data-memo-row="weekly">
+          <span class="memo-ic" aria-hidden="true">💡</span>
+          <div class="memo-body">
+            <div class="memo-k">이번 주 가장 중요한 돈 인사이트</div>
+            <textarea class="memo-in" id="memoWeekly" data-memo="weekly" rows="1" maxlength="200" enterkeyhint="done"
+              aria-label="이번 주 가장 중요한 돈 인사이트 한 문장"
+              placeholder="예: 단가를 올린 게 제일 컸다"></textarea>
+          </div>
+          <button type="button" class="memo-x" data-memo-clear="weekly" aria-label="이번 주 인사이트 지우기" title="지우기">✕</button>
+        </div>
+        <div class="memo-row mo" data-memo-row="monthly">
+          <span class="memo-ic" aria-hidden="true">🎯</span>
+          <div class="memo-body">
+            <div class="memo-k">이번 달 가장 큰 재정적 목표</div>
+            <textarea class="memo-in" id="memoMonthly" data-memo="monthly" rows="1" maxlength="200" enterkeyhint="done"
+              aria-label="이번 달 가장 큰 재정적 목표 한 문장"
+              placeholder="예: 12월 매출 1,000만원 채우기"></textarea>
+            <div class="memo-note hidden" id="memoMonthNote"></div>
+          </div>
+          <button type="button" class="memo-x" data-memo-clear="monthly" aria-label="이번 달 목표 지우기" title="지우기">✕</button>
+        </div>
+      </div>
+
       <div class="card" id="goalCard">
         <div class="card-h"><h3>🎯 5억 목표 · 현금흐름</h3><button class="more" id="goalEdit">✏️ 목표·현황 수정</button></div>
         <div id="goalAssetBox"></div>
@@ -496,18 +554,18 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
       </div>
     </section>
 
-    <!-- 사업·매출 -->
+    <!-- 사업·매출 — 진짜 사업 입금·입금 목표만. 일반 수입·지출 현금흐름은 홈·가계부에서 본다 -->
     <section class="view hidden" id="view-biz">
       <div class="card" id="bizGoalCard">
-        <div class="card-h"><h3>🎯 이번 달 매출 목표</h3><span class="muted" id="bizGoalMonth" style="flex:none"></span></div>
+        <div class="card-h"><h3>🎯 사업 매출 목표</h3><div class="mnav" id="bizMNav"></div></div>
         <div class="goal-head">
-          <div class="goal-ttl"><span class="k">목표</span><b class="num" id="bizGoalLabel">—</b></div>
+          <div class="goal-ttl"><span class="k">목표</span><b class="num" id="bizGoalLabel">—</b><span class="muted" id="bizGoalMonth"></span></div>
           <span class="pill blue num" id="bizGoalPct">0%</span>
         </div>
         <div class="bar"><i id="bizGoalBar" style="width:0%"></i></div>
         <div class="goal-stats">
-          <div><small>현재 매출 합계</small><b class="num" id="bizGoalNow">—</b></div>
-          <div><small>입금 완료</small><b class="num" id="bizGoalGot">—</b></div>
+          <div><small>실제 입금</small><b class="num" id="bizGoalGot">—</b></div>
+          <div><small>입금 예정·미수금</small><b class="num" id="bizGoalDue">—</b></div>
           <div><small>목표까지 남은 금액</small><b class="num" id="bizGoalRemain">—</b></div>
         </div>
         <div class="inline" style="margin-top:10px;align-items:center">
@@ -516,31 +574,22 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         </div>
         <div class="tiny" id="bizGoalHint" style="margin-top:6px"></div>
       </div>
-      <div class="card" id="bizDueCard">
-        <div class="card-h"><h3>입금 예정·미수금</h3><div class="mnav" id="bizMNav"></div></div>
-        <div class="duegrid" id="bizDueStats"></div>
-        <div class="tiny" id="bizDueHint" style="margin-top:8px"></div>
-      </div>
-      <div class="grid2" id="bizKpis"></div>
       <div id="bizWarn"></div>
+      <div class="card" id="bizDetail">
+        <div class="card-h"><h3>입금 예정·입금 완료<span class="muted" id="bizListSub" style="font-weight:600"></span></h3><button class="more" id="bizAdd" aria-label="매출·입금예정 추가">+ 추가</button></div>
+        <div class="tiny" id="bizSum" style="margin:-8px 0 8px"></div>
+        <div class="list" id="bizList"></div>
+      </div>
       <div class="card" id="bizMonthly">
-        <div class="card-h"><h3>월별 매출·현금흐름</h3><span class="muted" id="bizMonthlySub"></span></div>
-        <div class="mstats" id="bizMStats"></div>
+        <div class="card-h"><h3>월별 사업 매출</h3><span class="muted" id="bizMonthlySub"></span></div>
+        <div class="mstats three" id="bizMStats"></div>
         <div id="bizMChart"></div>
         <div id="bizMList"></div>
       </div>
-      <div class="card" id="bizDetail">
-        <div class="card-h"><h3>입금 현황·매출 기록<span class="muted" id="bizListSub" style="font-weight:600"></span></h3><button class="more" id="bizAdd">+ 매출/입금예정 추가</button></div>
-        <div class="list" id="bizList"></div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h3>채널 안내</h3></div>
-        <div class="muted" style="line-height:1.65">
-          · <b>래피드 정산</b> — S-Flip 스페이스 판매 정산(플랫폼 정산, 세금계산서 없음)<br>
-          · <b>클래스101</b> — 팀매버릭스 경유 판매대행 정산(익월·분기 반영)<br>
-          · <b>B2B 세금계산서</b> — 전자세금계산서 발행분(수정·취소 포함)<br>
-          · <b>계좌 직접입금</b> — 개인·법인 이체. 증빙(현금영수증) 매칭이 필요해요
-        </div>
+      <div class="card" id="bizChannelCard">
+        <div class="card-h"><h3>채널별 매출</h3><span class="muted" id="bizChannelPeriod" style="flex:none;white-space:nowrap"></span></div>
+        <div id="bizChannels"></div>
+        <div class="tiny" id="bizProofNote" style="margin-top:10px">기간은 기록된 매출의 첫 달 ~ 마지막 달이에요 · 증빙이 필요한데 없는 입금은 ⚠️로 표시돼요</div>
       </div>
     </section>
 
@@ -598,15 +647,12 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         <input id="entryPlanClient" placeholder="거래처 (선택)">
       </div>
       <div class="inline" style="margin-top:8px">
-        <input class="num" id="entryPlanUnit" inputmode="numeric" placeholder="단가 (선택)">
-        <input class="num" id="entryPlanHead" inputmode="numeric" placeholder="인원 (선택)">
-      </div>
-      <div class="inline" style="margin-top:8px">
-        <input id="entryPlanDue" type="date" aria-label="입금 예정일">
+        <input id="entryPlanDue" inputmode="numeric" placeholder="입금 예정일 (예: 12/25)" aria-label="입금 예정일 월/일" autocomplete="off">
         <select id="entryPlanTax" aria-label="현금영수증·세금계산서"></select>
       </div>
+      <div class="tiny" id="entryPlanDueHint" style="margin:5px 2px 0">비우면 오늘 날짜로 저장돼요</div>
       <select id="entryPlanChannel" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px" aria-label="채널/구분"></select>
-      <div class="tiny" id="entryPlanHint" style="margin:8px 2px 0;line-height:1.45">예정일을 비우면 오늘 날짜로 저장돼요 · 입금되면 사업·매출 탭에서 <b>✓ 전액 입금</b>만 누르면 돼요</div>
+      <div class="tiny" id="entryPlanHint" style="margin:8px 2px 0;line-height:1.45">입금되면 사업·매출 탭에서 <b>✓ 전액 입금</b>만 누르면 돼요</div>
     </div>
     <input id="entryMemo" placeholder="메모 (선택)" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px">
     <label class="chk" id="entryExclWrap" style="margin-top:10px"><input type="checkbox" id="entryExcluded"><span>🚫 지출·수입 아님 <small>빌려준 돈·보름 돈처럼 내 소비가 아닌 돈은 합계에서 빼요</small></span></label>
@@ -622,22 +668,18 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 <div class="modal" id="bizModal">
   <div class="sheet">
     <h3 id="bizModalTitle">매출·입금예정 추가</h3>
-    <div class="sub">서비스·단가·인원·세금계산서까지 한 번에 기록해요</div>
+    <div class="sub">서비스·거래처·금액·세금계산서까지 한 번에 기록해요</div>
     <label class="fld"><span>서비스 명</span><input id="bizItem" placeholder="예: 인스타 1:1 코칭 · B2B 콘텐츠 대행"></label>
     <div class="inline" style="margin-bottom:8px">
       <label class="fld" style="margin:0"><span>거래처/고객명</span><input id="bizClient" placeholder="예: 거래처명·고객명"></label>
       <label class="fld" style="margin:0"><span>귀속 월</span><input id="bizMonthIn" type="month"></label>
     </div>
+    <label class="fld" style="margin-bottom:12px"><span>총액</span><input class="num" id="bizTarget" inputmode="numeric" placeholder="받을 금액"></label>
     <div class="inline" style="margin-bottom:4px">
-      <label class="fld" style="margin:0"><span>단가</span><input class="num" id="bizUnit" inputmode="numeric" placeholder="0"></label>
-      <label class="fld" style="margin:0"><span>인원수</span><input class="num" id="bizHead" inputmode="numeric" placeholder="1"></label>
-      <label class="fld" style="margin:0"><span>총액수</span><input class="num" id="bizTarget" inputmode="numeric" placeholder="0"></label>
-    </div>
-    <div class="tiny" id="bizCalcHint" style="margin:0 2px 10px;line-height:1.45">단가 × 인원수를 넣으면 총액수가 자동으로 계산돼요 — 직접 고쳐도 OK</div>
-    <div class="inline" style="margin-bottom:8px">
       <label class="fld" style="margin:0"><span>실제 입금액</span><input class="num" id="bizReceived" inputmode="numeric" placeholder="0"></label>
-      <label class="fld" style="margin:0"><span>입금 예정일</span><input id="bizDueDate" type="date"></label>
+      <label class="fld" style="margin:0"><span>입금 예정일 (월/일)</span><input id="bizDueDate" inputmode="numeric" placeholder="예: 12/25" autocomplete="off"></label>
     </div>
+    <div class="tiny" id="bizDueHint" style="margin:0 2px 10px">연도는 지금 연도로 넣어요 · 비우면 미정</div>
     <div class="chips" id="bizStatus" style="margin:2px 0 10px"></div>
     <label class="fld"><span>현금영수증 · 전자세금계산서</span><select id="bizTax"></select></label>
     <label class="fld"><span>채널/구분</span><select id="bizChannel"></select></label>
@@ -863,6 +905,42 @@ const short = n => {
   return wonN(n);
 };
 const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+/* 월/일만 적어도 되는 입금 예정일 — "12/25"·"12-25"·"12월 25일"·"1225"·"2026-12-25" → "YYYY-MM-DD"
+   연도가 없으면 올해로 넣고, 오늘보다 30일 넘게 지난 날짜(예: 1월에 적는 12/25)는 내년으로 본다. */
+function parseMD(v){
+  const raw = String(v == null ? "" : v).trim();
+  if (!raw) return "";
+  const pad = n => String(n).padStart(2, "0");
+  let m = raw.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if (m) return m[1] + "-" + pad(+m[2]) + "-" + pad(+m[3]);
+  m = raw.match(/^(\d{4})$/);
+  if (m) m = [null, m[1].slice(0,2), m[1].slice(2)];
+  else m = raw.match(/(\d{1,2})\D+(\d{1,2})/);
+  if (!m) return "";
+  const mm = +m[1], dd = +m[2];
+  if (!(mm >= 1 && mm <= 12) || !(dd >= 1 && dd <= 31)) return "";
+  let y = new Date().getFullYear();
+  const d = new Date(y, mm - 1, dd);
+  const today = new Date(); today.setHours(0,0,0,0);
+  if ((today - d) / 86400000 > 30) y += 1;
+  return y + "-" + pad(mm) + "-" + pad(dd);
+}
+/* 저장된 날짜 → 입력칸 표기 (올해면 12/25, 다른 해면 2025-11-28 그대로) */
+function dueToMD(due){
+  const t = String(due || "").slice(0,10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return "";
+  return t.slice(0,4) === String(new Date().getFullYear()) ? (+t.slice(5,7)) + "/" + t.slice(8,10) : t;
+}
+function queueDueHint(inputSel, hintSel){
+  const el = $(inputSel), hint = $(hintSel);
+  if (!el || !hint) return;
+  const raw = el.value.trim(), emptyMsg = hint.dataset.empty || "비우면 미정";
+  if (!raw) { hint.textContent = emptyMsg; hint.style.color = ""; return; }
+  const d = parseMD(raw);
+  if (!d) { hint.textContent = "월/일로 적어 주세요 — 예: 12/25"; hint.style.color = "var(--red)"; return; }
+  hint.textContent = "→ " + d.replace(/-/g, ".") + " (" + DOW[new Date(d + "T00:00:00").getDay()] + ")로 저장돼요";
+  hint.style.color = "";
+}
 const ym = s => String(s||"").slice(0,7);
 const DOW = ["일","월","화","수","목","금","토"];
 const dayLabel = s => { const d=new Date(s+"T00:00:00"); return d.getMonth()+1+"월 "+d.getDate()+"일 ("+DOW[d.getDay()]+")"; };
@@ -911,7 +989,9 @@ const wonKo = n => {
 function goalDefaults(){
   return {monthlyRevenue:40000000, monthlyExpense:7000000, monthlySaving:30000000,
           assetGoal:500000000, assetGoalDate:"2027-12", assetStart:null, assetCurrent:null,
-          assetUseAccounts:true, monthOverrides:{}};
+          assetUseAccounts:true, monthOverrides:{},
+          /* 홈 상단 한 문장 — 나중에 생긴 선택 필드. 없던 스냅샷에도 그대로 안전하게 더해진다 */
+          weeklyInsight:"", weeklyInsightAt:null, monthlyFocusGoal:"", monthlyFocusGoalAt:null, monthlyFocusMonth:""};
 }
 function emptyState(){
   return {v:1, accounts:[], transactions:[], fixedCosts:[], subscriptions:[], revenue:[],
@@ -1046,10 +1126,26 @@ function save(quiet){
 }
 
 /* ── 표시 유틸 ────────────────────────────────── */
-let toastTimer = null;
+let toastTimer = null, toastUndoTimer = null, toastUndoFn = null;
 function toast(msg){
-  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on"); t.classList.remove("act");
+  toastUndoFn = null;
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("on"), 2200);
+}
+/* 되돌리기가 있는 토스트 — 지운 한 문장을 그 자리에서 되살린다 */
+function toastUndo(msg, label, fn){
+  const t = $("#toast"); if (!t) return;
+  toastUndoFn = fn;
+  t.innerHTML = `<span>${esc(msg)}</span><button type="button" class="undo" id="toastUndoBtn">${esc(label)}</button>`;
+  t.classList.add("on"); t.classList.add("act");
+  const b = $("#toastUndoBtn");
+  if (b) b.addEventListener("click", () => {
+    const f = toastUndoFn; toastUndoFn = null;
+    t.classList.remove("on"); t.classList.remove("act");
+    if (f) f();
+  });
+  clearTimeout(toastTimer); clearTimeout(toastUndoTimer);
+  toastUndoTimer = setTimeout(() => { t.classList.remove("on"); t.classList.remove("act"); toastUndoFn = null; }, 5200);
 }
 function setSync(kind){
   const el = $("#syncBadge"); if (!el) return;
@@ -1120,8 +1216,9 @@ function monthlySeries(){
   return Object.keys(map).sort().map(m => { map[m].net = map[m].inc - map[m].exp; return map[m]; });
 }
 function dataMonths(){ return monthlySeries().map(x => x.m).reverse(); }
-function emptyMonthlyHTML(){
-  return `<div class="empty" style="padding:20px 10px"><span class="em">📊</span>거래를 기록하면 월별 수입·지출이 여기에 쌓여요</div>`;
+function emptyMonthlyHTML(kind){
+  const msg = kind === "biz" ? "매출·입금 예정을 기록하면 월별 사업 매출이 여기에 쌓여요" : "거래를 기록하면 월별 수입·지출이 여기에 쌓여요";
+  return `<div class="empty" style="padding:20px 10px"><span class="em">📊</span>${msg}</div>`;
 }
 function windowSeries(full, selected){
   let arr = full.slice();
@@ -1139,20 +1236,26 @@ function windowSeries(full, selected){
   return arr;
 }
 const MKEYS_CASH = [{k:"inc", c:"#3182F6", t:"수입"},{k:"exp", c:"#F04452", t:"지출"},{k:"net", c:"#00B84C", t:"순현금흐름"}];
-const MKEYS_BIZ = [{k:"rev", c:"#1B64DA", t:"매출"},{k:"inc", c:"#7DB6FF", t:"수입"},{k:"exp", c:"#F04452", t:"지출"},{k:"net", c:"#00B84C", t:"순현금흐름"}];
-function mnavHTML(ctx, selected){
+/* 사업 탭은 사업 매출만 — 일반 수입·지출은 홈·가계부에서 본다 */
+const MKEYS_BIZ = [{k:"rev", c:"#1B64DA", t:"매출(예정 포함)"},{k:"recv", c:"#00B84C", t:"실제 입금"}];
+function monthShort(k){
+  if (!/^\d{4}-\d{2}$/.test(k || "")) return k || "";
+  return k.slice(0,4) === String(new Date().getFullYear()) ? (+k.slice(5,7)) + "월" : k.slice(2,4) + "." + (+k.slice(5,7));
+}
+function mnavHTML(ctx, selected, opts){
+  opts = opts || {};
   const months = monthOptions();
   const isAll = selected === "all";
   const idx = isAll ? -1 : months.indexOf(selected);
   const older = isAll ? dataMonths().length > 0 : idx >= 0 && idx < months.length - 1;
   const newer = isAll ? false : idx > 0;
-  const label = isAll ? "전체 월" : (months.indexOf(selected) >= 0 ? monthLabel(selected) : monthLabel(selected));
-  return `${ctx !== "home" ? `<button type="button" class="mall${isAll ? " on" : ""}" data-mall="${ctx}">전체</button>` : ""}
+  const label = isAll ? "전체 월" : (opts.short ? monthShort(selected) : monthLabel(selected));
+  return `${(ctx !== "home" && !opts.noAll) ? `<button type="button" class="mall${isAll ? " on" : ""}" data-mall="${ctx}">전체</button>` : ""}
     <button type="button" class="marr" data-mstep="-1" data-mctx="${ctx}"${older ? "" : " disabled"} aria-label="이전 달">‹</button>
     <b class="mlab">${label}</b>
     <button type="button" class="marr" data-mstep="1" data-mctx="${ctx}"${newer ? "" : " disabled"} aria-label="다음 달">›</button>`;
 }
-function monthlyChartHTML(series, selected, ctx, keys){
+function monthlyChartHTML(series, selected, ctx, keys, footFn){
   let max = 1;
   series.forEach(x => keys.forEach(k => { max = Math.max(max, Math.abs(+x[k.k] || 0)); }));
   const years = {}; series.forEach(x => years[x.m.slice(0,4)] = 1);
@@ -1165,11 +1268,12 @@ function monthlyChartHTML(series, selected, ctx, keys){
       return `<i style="height:${h}%;background:${c}"></i>`;
     }).join("");
     const lab = multi ? x.m.slice(2,4) + "." + (+x.m.slice(5,7)) : (+x.m.slice(5,7)) + "월";
+    const foot = footFn ? footFn(x) : {text:(x.net > 0 ? "+" : "") + short(x.net), cls:(x.net > 0 ? "plus" : x.net < 0 ? "minus" : "")};
     const aria = monthLabel(x.m) + " — " + keys.map(k => k.t + " " + wonN(+x[k.k] || 0) + "원").join(", ");
     return `<button type="button" class="mcol${x.m === selected ? " sel" : ""}" data-mpick="${x.m}" data-mctx="${ctx}" aria-label="${esc(aria)}">
       <span class="mbars">${bars}</span>
       <span class="mlbl">${lab}</span>
-      <span class="mnetv ${x.net > 0 ? "plus" : x.net < 0 ? "minus" : ""}">${x.net > 0 ? "+" : ""}${short(x.net)}</span>
+      <span class="mnetv ${foot.cls || ""}">${foot.text}</span>
     </button>`;
   }).join("") + `</div><div class="mlegend">` + keys.map(k => `<span><i style="background:${k.c}"></i>${k.t}</span>`).join("") + `</div>`;
 }
@@ -1185,6 +1289,20 @@ function monthlyRowsHTML(series, selected, ctx, withRev){
       <span class="mv"><small>수입</small><b class="num in">${short(x.inc)}</b></span>
       <span class="mv"><small>지출</small><b class="num">${short(x.exp)}</b></span>
       <span class="mv"><small>순현금흐름</small><b class="num ${netCls}">${x.net > 0 ? "+" : ""}${short(x.net)}</b></span>
+      <span class="chev">›</span>
+    </button>`;
+  }).join("") + `</div>`;
+}
+/* 사업 월별 — 매출(예정 포함) · 실제 입금 · 미수금만 */
+function bizMonthlyRowsHTML(series, selected){
+  if (!series.length) return "";
+  return `<div class="mlist">` + series.slice().reverse().map(x => {
+    const due = Math.max(0, x.rev - x.recv);
+    return `<button type="button" class="mrow${x.m === selected ? " sel" : ""}" data-mpick="${x.m}" data-mctx="biz" data-mscroll="1" aria-label="${esc(monthLabel(x.m) + " 이 달만 보기")}">
+      <span class="mm">${(+x.m.slice(5,7))}월<small>${x.m.slice(0,4)}</small></span>
+      <span class="mv"><small>매출</small><b class="num rev">${short(x.rev)}</b></span>
+      <span class="mv"><small>입금</small><b class="num plus">${short(x.recv)}</b></span>
+      <span class="mv"><small>미수금</small><b class="num ${due > 0 ? "minus" : ""}">${short(due)}</b></span>
       <span class="chev">›</span>
     </button>`;
   }).join("") + `</div>`;
@@ -1229,7 +1347,75 @@ function goalNumbers(m){
   return {g, s, ov, planRev, planExp, planSav, actRev, autoExp, autoSav, actExp, actSav, nw, useAcct, manualAsset, currentAsset, assetGoal, assetStart, expManual, savManual, revManual};
 }
 
+/* ── 홈 상단 한 문장 — 💡 이번 주 인사이트 · 🎯 이번 달 목표 ──
+   goals 안의 선택 필드에만 쓴다. 기존 assetGoal·monthlyRevenue·monthOverrides 등은 건드리지 않고,
+   저장은 save()가 하던 그대로 — 로컬(mf_state_v1)에 쓰고 로그인 상태면 pushState()로 서버까지 보낸다. */
+const MEMO_FIELDS = {
+  weekly:{el:"#memoWeekly", text:"weeklyInsight", at:"weeklyInsightAt", label:"이번 주 인사이트"},
+  monthly:{el:"#memoMonthly", text:"monthlyFocusGoal", at:"monthlyFocusGoalAt", month:"monthlyFocusMonth", label:"이번 달 목표"}
+};
+function memoGoals(){ return Object.assign(goalDefaults(), state.goals || {}); }
+function memoText(kind){
+  const f = MEMO_FIELDS[kind]; if (!f) return "";
+  return String((state.goals || {})[f.text] || "");
+}
+function memoAutoGrow(el){
+  if (!el) return;
+  el.style.height = "auto";
+  const h = Math.min(el.scrollHeight || 0, 78);
+  el.style.height = h + "px";
+  el.style.overflowY = (el.scrollHeight || 0) > 78 ? "auto" : "hidden";
+}
+function renderMemoCard(){
+  const g = memoGoals();
+  Object.keys(MEMO_FIELDS).forEach(kind => {
+    const f = MEMO_FIELDS[kind], el = $(f.el); if (!el) return;
+    const v = String(g[f.text] || "");
+    if (document.activeElement !== el) el.value = v;      // 타이핑 중인 칸은 건드리지 않는다
+    const row = el.closest(".memo-row");
+    if (row) row.classList.toggle("has", !!v);
+    memoAutoGrow(el);
+  });
+  const note = $("#memoMonthNote"), cur = ym(todayStr()), gm = String(g.monthlyFocusMonth || "");
+  if (note){
+    const show = !!String(g.monthlyFocusGoal || "") && !!gm && gm !== cur;
+    note.textContent = show ? `${+gm.slice(5,7)}월에 적은 목표예요 · 이번 달(${+cur.slice(5,7)}월) 기준으로 고쳐 보세요` : "";
+    note.classList.toggle("hidden", !show);
+  }
+}
+/* 한 문장을 goals에 쓰고 저장 — 로컬 저장 + (로그인 상태면) 서버 동기화는 save()가 처리한다 */
+function setMemoText(kind, text){
+  const f = MEMO_FIELDS[kind]; if (!f) return;
+  const g = memoGoals();
+  g[f.text] = text || "";
+  g[f.at] = text ? new Date().toISOString() : null;
+  if (f.month) g[f.month] = text ? ym(todayStr()) : "";
+  state.goals = g;
+  save();
+  renderMemoCard();
+}
+function saveMemo(kind, quiet){
+  const f = MEMO_FIELDS[kind], el = f ? $(f.el) : null; if (!el) return;
+  const prev = memoText(kind);
+  const v = String(el.value || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  el.value = v;
+  memoAutoGrow(el);
+  if (v === prev) { renderMemoCard(); return; }
+  if (!v && prev) { clearMemo(kind, prev); return; }        // 다 지우고 나가면 '지움' + 되돌리기
+  setMemoText(kind, v);
+  if (!quiet) toast(f.label + "를 저장했어요");
+}
+function clearMemo(kind, keep){
+  const f = MEMO_FIELDS[kind]; if (!f) return;
+  const prev = keep != null ? keep : memoText(kind);
+  if (!prev) return;
+  setMemoText(kind, "");
+  const el = $(f.el); if (el) el.value = "";
+  toastUndo(f.label + "를 지웠어요", "되돌리기", () => { setMemoText(kind, prev); toast(f.label + "를 되살렸어요"); });
+}
+
 function renderHome(){
+  renderMemoCard();
   const months = monthOptions();
   if (!homeMonth || months.indexOf(homeMonth) < 0) {
     const withTx = months.filter(m => state.transactions.some(t => ym(t.date) === m));
@@ -1610,15 +1796,19 @@ function bizGoalOf(m){
   return {v: Math.max(0, +g.monthlyRevenue || 0), monthOnly: false};
 }
 function renderBizGoal(){
-  const box = $("#bizGoalCard"); if (!box) return;
-  const m = (bizMonth && bizMonth !== "all") ? bizMonth : ym(todayStr());
+  const card = $("#bizGoalCard"); if (!card) return;
+  const isAll = !bizMonth || bizMonth === "all";
+  const m = isAll ? ym(todayStr()) : bizMonth;
   const goal = bizGoalOf(m);
   const list = state.revenue.filter(r => revMonth(r) === m);
-  const total = list.reduce((s,r)=>s+revTarget(r),0);
-  const got = list.reduce((s,r)=>s+revReceived(r),0);
-  const remain = Math.max(0, goal.v - total);
-  const pct = goal.v > 0 ? Math.round(total / goal.v * 100) : 0;
-  $("#bizGoalMonth").textContent = monthLabel(m) + (bizMonth === "all" ? " · 이번 달" : "") + (goal.monthOnly ? " · 이 달만" : "");
+  const registered = list.reduce((s,r)=>s+revTarget(r),0);        // 등록 매출 합계(예정 포함) — 목표와 다름
+  const got = list.reduce((s,r)=>s+revReceived(r),0);             // 실제 입금
+  const due = Math.max(0, registered - got);                      // 입금 예정·미수금
+  const remain = Math.max(0, goal.v - registered);                // 목표까지 남은 금액(등록 기준)
+  const pct = goal.v > 0 ? Math.round(got / goal.v * 100) : 0;    // 진행률 = 실제 입금 / 목표
+  const payRate = registered > 0 ? Math.round(got / registered * 100) : 0;
+  $("#bizMNav").innerHTML = mnavHTML("biz", bizMonth, {short:true});
+  $("#bizGoalMonth").textContent = isAll ? "이번 달 기준" : (goal.monthOnly ? "이 달만" : "");
   $("#bizGoalLabel").textContent = goal.v ? won(goal.v) : "목표 미설정";
   const pctEl = $("#bizGoalPct");
   pctEl.textContent = pct + "%";
@@ -1626,12 +1816,13 @@ function renderBizGoal(){
   const bar = $("#bizGoalBar");
   bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
   bar.className = pct >= 100 ? "g" : "";
-  $("#bizGoalNow").textContent = wonKo(total);
   $("#bizGoalGot").textContent = wonKo(got);
+  $("#bizGoalDue").textContent = wonKo(due);
   $("#bizGoalRemain").textContent = goal.v ? wonKo(remain) : "—";
   $("#bizGoalInput").value = goal.v ? (+goal.v).toLocaleString("ko-KR") : "";
   $("#bizGoalInput").placeholder = "예: 40,000,000";
-  $("#bizGoalHint").textContent = `${list.length}건 · 목표를 비우고 저장하면 기본 월 목표로 돌아가요`;
+  $("#bizGoalHint").textContent = `등록 매출 합계 ${wonKo(registered)} · ${list.length}건 · 입금률 ${payRate}%`
+    + (goal.v ? " · 진행률은 실제 입금 기준이에요" : " · 목표를 넣고 저장하면 진행률이 보여요");
 }
 function saveBizGoal(){
   const m = (bizMonth && bizMonth !== "all") ? bizMonth : ym(todayStr());
@@ -1647,20 +1838,49 @@ function saveBizGoal(){
   save();
   toast(v > 0 ? monthLabel(m) + " 목표를 저장했어요 · " + money(v) : monthLabel(m) + " 목표를 기본값으로 되돌렸어요");
 }
-function renderBizDue(){
-  $("#bizMNav").innerHTML = mnavHTML("biz", bizMonth);
-  const all = state.revenue;
-  const list = bizMonth === "all" ? all : all.filter(r => revMonth(r) === bizMonth);
-  const tgt = list.reduce((s,r)=>s+revTarget(r),0);
-  const got = list.reduce((s,r)=>s+revReceived(r),0);
-  const rem = Math.max(0, tgt - got);
-  const open = list.filter(r => revPayStatus(r) !== "done");
-  const past = open.filter(r => r.dueDate && r.dueDate < todayStr()).length;
-  $("#bizDueStats").innerHTML = `
-    <div><small>목표(예정) 매출</small><b class="num blue" title="${esc(won(tgt))}">${won(tgt)}</b></div>
-    <div><small>실제 입금</small><b class="num green" title="${esc(won(got))}">${won(got)}</b></div>
-    <div><small>남은 미수금</small><b class="num ${rem > 0 ? "red" : ""}" title="${esc(won(rem))}">${won(rem)}</b></div>`;
-  $("#bizDueHint").textContent = (bizMonth === "all" ? "전체 기간" : monthLabel(bizMonth)) + ` · ${list.length}건 중 ${open.length}건 미입금` + (past ? ` · ⚠️ 예정일 지난 미입금 ${past}건` : "");
+/* ── 채널별 매출 — 기간을 항상 같이 보여 준다(뭉둘그린 '전체 매출' 금지) ── */
+const CHANNEL_INFO = {
+  "래피드 정산":{ic:"🏦", d:"S-Flip 스페이스 판매 플랫폼 정산 · 세금계산서 없음"},
+  "클래스101":{ic:"🎓", d:"팀매버릭스 경유 판매대행 정산 · 익월·분기 반영"},
+  "B2B 세금계산서":{ic:"🧾", d:"전자세금계산서 발행분 · 수정·취소 포함"},
+  "계좌 직접입금":{ic:"🏛️", d:"개인·법인 이체 · 현금영수증 매칭 필요"},
+  "기타 수입":{ic:"•", d:"그 밖의 사업 입금"}
+};
+function revPeriod(){
+  const ms = state.revenue.map(revMonth).filter(m => /^\d{4}-\d{2}$/.test(m)).sort();
+  const fmt = m => m.slice(0,4) + "." + m.slice(5,7);
+  if (!ms.length) return {label:"기록 없음"};
+  const f = ms[0], t = ms[ms.length-1];
+  return {label: f === t ? fmt(f) : fmt(f) + " ~ " + fmt(t)};
+}
+function renderBizChannels(){
+  const period = revPeriod(), all = state.revenue;
+  const per = {};
+  all.forEach(r => {
+    const k = r.channel || "기타 수입";
+    const p = per[k] || (per[k] = {amt:0, n:0});
+    p.amt += revTarget(r); p.n++;
+  });
+  const keys = Object.keys(CHANNEL_INFO).filter(k => per[k])
+    .concat(Object.keys(per).filter(k => !(k in CHANNEL_INFO)));
+  const total = keys.reduce((s,k)=>s+per[k].amt,0);
+  $("#bizChannelPeriod").textContent = "";
+  $("#bizChannels").innerHTML = keys.length ? `
+    <div style="display:flex;align-items:baseline;gap:8px">
+      <b class="num" style="font-size:24px;font-weight:800;letter-spacing:-.03em" title="${esc(won(total))}">${wonKo(total)}</b>
+      <span class="tiny">전체 매출 · ${period.label} · ${all.length}건</span>
+    </div>
+    <div class="tiny" style="margin:2px 0 8px">전체 = 등록된 사업 매출(예정 포함) 합계 — 월 목표와는 다릅니다</div>
+    ` + keys.map(k => {
+      const info = CHANNEL_INFO[k] || {ic:"•", d:"기타 채널"};
+      const p = per[k];
+      return `<div class="chrow">
+        <div class="ic">${info.ic}</div>
+        <div class="mid"><div class="nm">${esc(k)}</div><div class="sm">${esc(info.d)}</div></div>
+        <div class="right"><div class="amt num" title="${esc(won(p.amt))}">${short(p.amt)}</div><div class="n num">${p.n}건</div></div>
+      </div>`;
+    }).join("") : `<div class="empty" style="padding:16px 6px"><span class="em">📈</span>매출을 기록하면 채널별 합계가 기간과 함께 여기에 쌓여요</div>`;
+  $("#bizProofNote").textContent = keys.length ? "증빙이 필요한데 미발행인 입금은 위 ⚠️ 안내로 보여 드려요" : "";
 }
 function depRowHTML(r){
   const t = revTarget(r), rc = revReceived(r), ps = revPayStatus(r);
@@ -1713,19 +1933,20 @@ function depRowHTML(r){
 function renderBizMonthly(){
   const months = monthOptions();
   if (bizMonth !== "all" && months.indexOf(bizMonth) < 0) bizMonth = "all";
-  $("#bizMonthlySub").textContent = bizMonth === "all" ? "전체 기간" : monthLabel(bizMonth);
-  const full = monthlySeries();
-  if (!full.length) { $("#bizMStats").innerHTML = ""; $("#bizMChart").innerHTML = emptyMonthlyHTML(); $("#bizMList").innerHTML = ""; return; }
+  $("#bizMonthlySub").textContent = bizMonth === "all" ? "전체 기간" : monthShort(bizMonth);
+  const full = monthlySeries().filter(x => x.revN > 0 || x.recv > 0);   // 사업 매출이 있는 달만
+  if (!full.length) { $("#bizMStats").innerHTML = ""; $("#bizMChart").innerHTML = emptyMonthlyHTML("biz"); $("#bizMList").innerHTML = ""; return; }
   const series = windowSeries(full, bizMonth);
   const sel = bizMonth === "all" ? null : series.find(x => x.m === bizMonth);
-  const t = sel || series.reduce((a, x) => ({rev:a.rev+x.rev, recv:a.recv+x.recv, inc:a.inc+x.inc, exp:a.exp+x.exp, net:a.net+x.net, revN:a.revN+x.revN, txN:a.txN+x.txN}), {rev:0, recv:0, inc:0, exp:0, net:0, revN:0, txN:0});
+  const t = sel || series.reduce((a, x) => ({rev:a.rev+x.rev, recv:a.recv+x.recv}), {rev:0, recv:0});
+  const due = Math.max(0, t.rev - t.recv);
   $("#bizMStats").innerHTML = `
-    <div><span class="k">매출(사업)</span><span class="v num blue">${won(t.rev)}</span></div>
-    <div><span class="k">수입(가계부)</span><span class="v num">${won(t.inc)}</span></div>
-    <div><span class="k">지출</span><span class="v num">${won(t.exp)}</span></div>
-    <div><span class="k">순현금흐름</span><span class="v num ${t.net > 0 ? "plus" : t.net < 0 ? "minus" : ""}">${t.net > 0 ? "+" : ""}${won(t.net)}</span></div>`;
-  $("#bizMChart").innerHTML = monthlyChartHTML(series, bizMonth, "biz", MKEYS_BIZ);
-  $("#bizMList").innerHTML = monthlyRowsHTML(series, bizMonth, "biz", true);
+    <div><span class="k">등록 매출 합계</span><span class="v num blue" title="${esc(won(t.rev))}">${wonKo(t.rev)}</span></div>
+    <div><span class="k">실제 입금</span><span class="v num plus" title="${esc(won(t.recv))}">${wonKo(t.recv)}</span></div>
+    <div><span class="k">미수금</span><span class="v num ${due > 0 ? "minus" : ""}" title="${esc(won(due))}">${wonKo(due)}</span></div>`;
+  $("#bizMChart").innerHTML = monthlyChartHTML(series, bizMonth, "biz", MKEYS_BIZ,
+    x => { const d = Math.max(0, x.rev - x.recv); return d > 0 ? {text:"미수 " + short(d), cls:"minus"} : {text: x.rev ? "완납" : "—", cls: ""}; });
+  $("#bizMList").innerHTML = bizMonthlyRowsHTML(series, bizMonth);
 }
 function renderBiz(){
   const monthsAll = monthOptions();
@@ -1737,34 +1958,35 @@ function renderBiz(){
   }
   if (bizMonth !== "all" && monthsAll.indexOf(bizMonth) < 0) bizMonth = "all";
 
-  const per = {};
-  state.revenue.forEach(r => { per[r.channel] = (per[r.channel]||0) + (+r.amount||0); });
-  const missing = state.revenue.filter(r => r.status === "missing");
-  const pending = state.revenue.filter(r => r.status === "pending");
-  const total = state.revenue.reduce((s,r)=>s+(+r.amount||0),0);
-
-  const cards = [
-    {k:"전체 매출", v:total, d:state.revenue.length+"건 · 증빙 공백 "+missing.length+"건", ic:"💰"},
-    {k:"래피드 정산", v:per["래피드 정산"]||0, d:"플랫폼 정산(증빙 없음)", ic:"🏦"},
-    {k:"클래스101", v:per["클래스101"]||0, d:"정산 대기 "+(pending.filter(r=>r.channel==="클래스101").length)+"건", ic:"🎓"},
-    {k:"B2B 세금계산서", v:per["B2B 세금계산서"]||0, d:"수정·취소 포함", ic:"🧾"}
-  ];
-  $("#bizKpis").innerHTML = cards.map(c=>`
-    <div class="kpi"><div class="k">${c.ic} ${esc(c.k)}</div><div class="v num">${short(c.v)}</div><div class="d">${esc(c.d)}</div></div>`).join("");
-
-  const warns = [];
-  if (missing.length) warns.push(`<div class="banner"><div>⚠️<b>증빙 공백 ${missing.length}건 · ${money(missing.reduce((s,r)=>s+(+r.amount||0),0))}</b>세금계산서·현금영수증 매칭이 필요한 입금이에요.</div></div>`);
-  if (pending.length) warns.push(`<div class="banner blue"><div>⏳<b>정산 대기 ${pending.length}건 · ${money(pending.reduce((s,r)=>s+(+r.amount||0),0))}</b>입금되면 가계부 수입으로 잡아요.</div></div>`);
-  $("#bizWarn").innerHTML = warns.join("");
-
   renderBizGoal();
-  renderBizDue();
   renderBizMonthly();
+  renderBizChannels();
 
-  const sorted = state.revenue.slice()
-    .filter(r => bizMonth === "all" || revMonth(r) === bizMonth)
+  // 이 달(또는 전체) 입금 상태 — 목표(goal)와 섞이지 않게 '등록 매출'이라는 말로만 쓴다
+  const list = state.revenue.filter(r => bizMonth === "all" || revMonth(r) === bizMonth);
+  const open = list.filter(r => revPayStatus(r) !== "done");
+  const registered = list.reduce((s,r)=>s+revTarget(r),0);
+  const got = list.reduce((s,r)=>s+revReceived(r),0);
+  const due = Math.max(0, registered - got);
+
+  // 미수·증빙은 고른 달과 상관없이 챙겨야 하는 것이라 전체 기간으로 세고, 기준을 문구에 밝힌다
+  const allOpen = state.revenue.filter(r => revPayStatus(r) !== "done");
+  const past = allOpen.filter(r => r.dueDate && r.dueDate < todayStr());
+  const miss = state.revenue.filter(r => revTax(r) === "none");
+  // 두 경고는 한 줄로 묶어 상단을 가볍게 — 둘 다 '전체 기간' 기준임을 밝힌다
+  const warnBits = [];
+  if (past.length) warnBits.push(`<span class="wline">⏰ 예정일 지난 미입금 <b>${past.length}건 · ${money(past.reduce((s,r)=>s+Math.max(0, revTarget(r)-revReceived(r)),0))}</b></span>`);
+  if (miss.length) warnBits.push(`<span class="wline">🧾 증빙 미발행 <b>${miss.length}건 · ${money(miss.reduce((s,r)=>s+revTarget(r),0))}</b></span>`);
+  $("#bizWarn").innerHTML = warnBits.length
+    ? `<div class="banner"><div><div style="display:flex;flex-direction:column;gap:1px">${warnBits.join("")}</div><div class="tiny" style="color:inherit;opacity:.75;margin-top:3px">전체 기간 기준 · 입금·증빙은 고른 달과 상관없이 챙겨요</div></div></div>`
+    : "";
+
+  const sorted = list.slice()
     .sort((a,b) => (revMonth(b) + "|" + (b.date||"")).localeCompare(revMonth(a) + "|" + (a.date||"")));
-  $("#bizListSub").textContent = bizMonth === "all" ? " · 전체" : " · " + monthLabel(bizMonth);
+  $("#bizListSub").textContent = bizMonth === "all" ? " · 전체 기간" : " · " + monthShort(bizMonth);
+  $("#bizSum").textContent = list.length
+    ? `등록 매출 ${wonKo(registered)} · 입금 ${wonKo(got)} · 미수 ${wonKo(due)} · ${list.length}건 중 ${open.length}건 입금 전`
+    : "";
   $("#bizList").innerHTML = sorted.length ? sorted.map(depRowHTML).join("")
     : `<div class="empty"><span class="em">📈</span>${bizMonth === "all" ? "매출 기록이 없어요. + 매출/입금예정 추가로 넣어 주세요." : "이 달의 매출·입금 기록이 없어요."}</div>`;
 }
@@ -1882,18 +2104,10 @@ function renderEntryMode(){
   $("#entryPlan").classList.toggle("hidden", !planned);
   $("#entryExclWrap").classList.toggle("hidden", planned);
   $("#entryDupWrap").classList.toggle("hidden", planned);
-  $("#entryMemo").placeholder = planned ? "입금 예정 메모 (예: 12월 5일 입금 약속)" : "메모 (선택)";
+  $("#entryMemo").placeholder = "메모 (선택)";
   $("#entrySave").textContent = planned ? "입금 예정으로 저장" : "저장";
 }
-function entryPlanCalc(){
-  const unit = +(String($("#entryPlanUnit").value || "").replace(/[^\d]/g, "")) || 0;
-  const head = +(String($("#entryPlanHead").value || "").replace(/[^\d]/g, "")) || 0;
-  const amtEl = $("#entryAmount");
-  if (!unit) return;
-  const total = unit * (head || 1);
-  amtEl.value = total.toLocaleString("ko-KR");
-  $("#entryPlanHint").textContent = `${wonN(unit)}원 × ${head || 1}명 = ${wonN(total)}원 · 입금되면 사업·매출 탭에서 ✓ 전액 입금만 누르면 돼요`;
-}
+/* 입금 예정 모드 — 단가·인원 없이 받을 금액 하나만. 예정일은 월/일만 적어도 된다 */
 function openEntry(type){
   $("#entryAmount").value = ""; $("#entryMemo").value = "";
   $("#entryExcluded").checked = false;
@@ -1903,12 +2117,12 @@ function openEntry(type){
   $("#entryAccount").innerHTML = (accts.length ? accts : ["현금"]).map(a=>`<option>${esc(a)}</option>`).join("") + `<option value="">계좌 미지정</option>`;
   // 입금 예정 폼
   $("#entryPlanItem").value = ""; $("#entryPlanClient").value = "";
-  $("#entryPlanUnit").value = ""; $("#entryPlanHead").value = "";
   $("#entryPlanDue").value = "";
+  $("#entryPlanDueHint").dataset.empty = "비우면 오늘 날짜로 저장돼요";
+  queueDueHint("#entryPlanDue", "#entryPlanDueHint");
   $("#entryPlanTax").innerHTML = Object.keys(TAX_OPTION).map(k => `<option value="${k}">${TAX_OPTION[k]}</option>`).join("");
   $("#entryPlanTax").value = "none";
   $("#entryPlanChannel").innerHTML = CHANNELS.map(c => `<option${c === "계좌 직접입금" ? " selected" : ""}>${c}</option>`).join("");
-  $("#entryPlanHint").textContent = "예정일을 비우면 오늘 날짜로 저장돼요 · 입금되면 사업·매출 탭에서 ✓ 전액 입금만 누르면 돼요";
   entryType = type === "planned" ? "planned" : "expense";
   entryCat = "기타";
   $$("#entryType button").forEach(b=>b.classList.toggle("on", b.dataset.t === entryType));
@@ -1923,11 +2137,7 @@ $("#entryType").addEventListener("click", e => {
   entryCat = entryType === "income" ? "매출" : "식비"; renderEntryCats(); renderEntryMode();
   if (entryType === "planned") setTimeout(()=>$("#entryAmount").focus(), 80);
 });
-["#entryPlanUnit", "#entryPlanHead"].forEach(sel => $(sel).addEventListener("input", e => {
-  const v = e.target.value.replace(/[^\d]/g, "");
-  e.target.value = v && sel === "#entryPlanUnit" ? (+v).toLocaleString("ko-KR") : v;
-  entryPlanCalc();
-}));
+$("#entryPlanDue").addEventListener("input", () => queueDueHint("#entryPlanDue", "#entryPlanDueHint"));
 $("#entryCats").addEventListener("click", e => {
   const b = e.target.closest("button[data-cat]"); if (!b) return;
   entryCat = b.dataset.cat;
@@ -1944,16 +2154,15 @@ $("#entrySave").addEventListener("click", () => {
     const item = $("#entryPlanItem").value.trim();
     const client = $("#entryPlanClient").value.trim();
     if (!item && !client) { toast("서비스명이나 거래처를 적어 주세요"); return; }
-    const unit = +(String($("#entryPlanUnit").value || "").replace(/[^\d]/g, "")) || 0;
-    const head = +(String($("#entryPlanHead").value || "").replace(/[^\d]/g, "")) || 0;
-    const due = $("#entryPlanDue").value || "";
-    const month = ym(due || todayStr());
+    const dueRaw = $("#entryPlanDue").value.trim();
+    if (dueRaw && !parseMD(dueRaw)) { toast("입금 예정일을 월/일로 적어 주세요 — 예: 12/25"); return; }
+    const due = parseMD(dueRaw) || todayStr();
+    const month = ym(due);
     state.revenue.unshift({                              // 기존 revenue 배열에 입금 예정(payStatus:planned)으로 저장
       id:uid("r"), date: due || todayStr(), month, dueDate: due || null,
       item, client, channel: $("#entryPlanChannel").value || "계좌 직접입금",
       taxStatus: $("#entryPlanTax").value || "none",
       target: amt, amount: amt, received: 0,
-      unitPrice: unit || null, headcount: head || 1,
       payStatus: "planned", status: "pending",
       memo: $("#entryMemo").value.trim(), src: "manual"
     });
@@ -1984,14 +2193,6 @@ let bizEditId = null, bizPayStatus = "planned";
 function renderBizStatusChips(){
   $("#bizStatus").innerHTML = Object.keys(PAY_STATUS).map(k => `<button type="button" class="${k === bizPayStatus ? "on" : ""}" data-ps="${k}">${PAY_STATUS[k]}</button>`).join("");
 }
-function bizCalcTotal(){
-  const unit = +(String($("#bizUnit").value || "").replace(/[^\d]/g, "")) || 0;
-  const head = +(String($("#bizHead").value || "").replace(/[^\d]/g, "")) || 0;
-  if (!unit) return;
-  const total = unit * (head || 1);
-  $("#bizTarget").value = total.toLocaleString("ko-KR");
-  $("#bizCalcHint").textContent = `${wonN(unit)}원 × ${head || 1}명 = ${wonN(total)}원`;
-}
 function openBizEdit(id){
   const r = id ? state.revenue.find(x => x.id === id) : null;
   if (id && !r) return;
@@ -2002,9 +2203,9 @@ function openBizEdit(id){
   $("#bizClient").value = r ? (r.client || "") : "";
   const m = r ? revMonth(r) : (bizMonth && bizMonth !== "all" ? bizMonth : ym(todayStr()));
   $("#bizMonthIn").value = /^\d{4}-\d{2}$/.test(m) ? m : ym(todayStr());
-  $("#bizDueDate").value = r && r.dueDate ? r.dueDate : "";
-  $("#bizUnit").value = r && revUnitPrice(r) ? (+revUnitPrice(r)).toLocaleString("ko-KR") : "";
-  $("#bizHead").value = r && +r.headcount > 0 ? String(+r.headcount) : (r ? "" : "1");
+  $("#bizDueDate").value = r && r.dueDate ? dueToMD(r.dueDate) : "";
+  $("#bizDueHint").dataset.empty = "연도는 지금 연도로 넣어요 · 비우면 미정";
+  queueDueHint("#bizDueDate", "#bizDueHint");
   $("#bizTarget").value = r ? (+revTarget(r)).toLocaleString("ko-KR") : "";
   $("#bizReceived").value = r ? (+revReceived(r)).toLocaleString("ko-KR") : "";
   $("#bizTax").innerHTML = Object.keys(TAX_OPTION).map(k => `<option value="${k}">${TAX_OPTION[k]}</option>`).join("");
@@ -2012,9 +2213,9 @@ function openBizEdit(id){
   $("#bizChannel").innerHTML = CHANNELS.map(c => `<option${r && r.channel === c ? " selected" : ""}>${c}</option>`).join("");
   if (!r) $("#bizChannel").value = "계좌 직접입금";
   $("#bizMemo").value = r ? (r.memo || "") : "";
-  $("#bizCalcHint").textContent = (r && revUnitPrice(r))
-    ? `${wonN(revUnitPrice(r))}원 × ${revHead(r)}명 = ${wonN(revTarget(r))}원`
-    : "단가 × 인원수를 넣으면 총액수가 자동으로 계산돼요 — 직접 고쳐도 OK";
+  $("#bizDueHint").textContent = (r && r.dueDate && !parseMD($("#bizDueDate").value))
+    ? "예정일을 월/일로 다시 적어 주세요 — 예: 12/25"
+    : $("#bizDueHint").textContent;
   renderBizStatusChips();
   openModal("#bizModal");
 }
@@ -2023,27 +2224,21 @@ $("#bizStatus").addEventListener("click", e => {
   const b = e.target.closest("button[data-ps]"); if (!b) return;
   bizPayStatus = b.dataset.ps; renderBizStatusChips();
 });
-["#bizTarget", "#bizReceived", "#bizUnit", "#bizGoalInput"].forEach(sel => $(sel).addEventListener("input", e => {
+["#bizTarget", "#bizReceived", "#bizGoalInput"].forEach(sel => $(sel).addEventListener("input", e => {
   const v = e.target.value.replace(/[^\d]/g, "");
   e.target.value = v ? (+v).toLocaleString("ko-KR") : "";
-  if (sel === "#bizUnit") bizCalcTotal();
 }));
-$("#bizHead").addEventListener("input", e => {
-  const v = e.target.value.replace(/[^\d]/g, "");
-  e.target.value = v;
-  bizCalcTotal();
-});
+$("#bizDueDate").addEventListener("input", () => queueDueHint("#bizDueDate", "#bizDueHint"));
 $("#bizGoalSave").addEventListener("click", saveBizGoal);
 $("#bizGoalInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveBizGoal(); } });
 $("#bizSave").addEventListener("click", () => {
-  const unit = +(($("#bizUnit").value || "").replace(/[^\d]/g, "")) || 0;
-  const head = +(($("#bizHead").value || "").replace(/[^\d]/g, "")) || 0;
   let target = +(($("#bizTarget").value || "").replace(/[^\d-]/g, "")) || 0;
   let received = +(($("#bizReceived").value || "").replace(/[^\d-]/g, "")) || 0;
-  if (!target && unit) target = unit * (head || 1);            // 총액수가 비었으면 단가 × 인원으로
-  if (!target && !received) { toast("서비스 금액(총액수)을 입력해 주세요"); return; }
+  if (!target && !received) { toast("총액을 입력해 주세요"); return; }
   const month = /^\d{4}-\d{2}$/.test($("#bizMonthIn").value) ? $("#bizMonthIn").value : ym(todayStr());
-  const dueDate = $("#bizDueDate").value || null;
+  const dueRaw = $("#bizDueDate").value.trim();
+  if (dueRaw && !parseMD(dueRaw)) { toast("입금 예정일을 월/일로 적어 주세요 — 예: 12/25"); return; }
+  const dueDate = parseMD(dueRaw) || (bizEditId ? (state.revenue.find(x => x.id === bizEditId) || {}).dueDate || null : null);
   const item = $("#bizItem").value.trim();
   const client = $("#bizClient").value.trim();
   const channel = $("#bizChannel").value;
@@ -2055,8 +2250,9 @@ $("#bizSave").addEventListener("click", () => {
   else if (rc > 0) ps = "partial";
   else if (ps === "partial") ps = "planned";
   const rec = bizEditId ? state.revenue.find(x => x.id === bizEditId) : null;
+  // unitPrice·headcount는 예전 기록에만 있는 값 — 수정해도 지우지 않고 그대로 둔다
   const fields = {item, client, month, dueDate, target, received: rc, amount: target, channel, memo, payStatus: ps,
-                  unitPrice: unit || null, headcount: head || 1, taxStatus};
+                  taxStatus};
   if (rec) {
     Object.assign(rec, fields);
     if (!rec.date || ym(rec.date) !== month) rec.date = dueDate || (month + "-01");
@@ -2278,6 +2474,31 @@ $("#goalSave").addEventListener("click", () => {
   state.goals = g;
   closeModal($("#goalModal")); save(); toast("목표와 현황을 저장했어요");
 });
+
+/* ── 홈 상단 한 문장 입력 ─────────────────────── */
+$$(".memo-in").forEach(el => {
+  const kind = el.dataset.memo;
+  el.addEventListener("input", () => memoAutoGrow(el));
+  el.addEventListener("focus", () => { const r = el.closest(".memo-row"); if (r) r.classList.add("focus"); });
+  el.addEventListener("blur", () => {
+    const r = el.closest(".memo-row"); if (r) r.classList.remove("focus");
+    saveMemo(kind, true);
+  });
+  el.addEventListener("keydown", e => {
+    if (e.isComposing || e.keyCode === 229) return;      // 한글 조합 중 Enter는 조합 확정이지 저장이 아니다
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveMemo(kind); el.blur(); }
+    else if (e.key === "Escape") { renderMemoCard(); el.blur(); }
+  });
+});
+$$("[data-memo-row]").forEach(row => row.addEventListener("click", e => {
+  if (e.target.closest(".memo-x")) return;
+  const el = $(".memo-in", row);
+  if (el && document.activeElement !== el) el.focus();
+}));
+$$("[data-memo-clear]").forEach(b => b.addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  clearMemo(b.dataset.memoClear);
+}));
 
 /* ── 필터 ─────────────────────────────────────── */
 $("#homeMonth").addEventListener("change", e => { homeMonth = e.target.value; renderHome(); });

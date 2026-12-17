@@ -132,22 +132,28 @@ with sync_playwright() as p:
     # ── 매출 탭
     page.click(".tabbar button[data-view='biz']")
     page.wait_for_timeout(300)
-    check("사업 KPI 4개", page.evaluate("document.querySelectorAll('#bizKpis .kpi').length")==4)
-    check("증빙 공백 경고", page.evaluate("document.querySelectorAll('#bizWarn .banner').length")>=1)
+    bch = page.inner_text("#bizChannels")
+    check("채널별 매출 — 전체 매출·기간 표기", "전체 매출" in bch and "2026.11 ~ 2026.12" in bch, bch.replace("\n"," / ")[:120])
+    check("채널 설명 4종", all(x in bch for x in ["래피드 정산","클래스101","B2B 세금계산서","계좌 직접입금"]))
+    check("증빙 미발행·미수 경고", page.evaluate("document.querySelectorAll('#bizWarn .banner').length")>=1)
 
     # ── 이번 달 목표 카드 + 서비스·단가·인원·세금 메모 구조
-    check("이번 달 매출 목표 카드", page.is_visible("#bizGoalCard") and "이번 달 매출 목표" in page.inner_text("#bizGoalCard"))
+    check("사업 매출 목표 카드", page.is_visible("#bizGoalCard") and "사업 매출 목표" in page.inner_text("#bizGoalCard"))
+    check("사업 탭에 가계부 수입·순현금흐름 없음", "수입(가계부)" not in page.inner_text("#view-biz") and "순현금흐름" not in page.inner_text("#view-biz"))
     check("목표 카드에 달성률·남은 금액", page.is_visible("#bizGoalPct") and page.is_visible("#bizGoalRemain"))
     page.click("#bizAdd"); page.wait_for_timeout(320)
-    check("매출 모달: 서비스명·단가·인원·총액·세금 항목",
-          page.is_visible("#bizItem") and page.is_visible("#bizUnit") and page.is_visible("#bizHead")
-          and page.is_visible("#bizTarget") and page.is_visible("#bizTax"))
+    check("매출 모달: 서비스명·총액·세금·예정일(월/일)",
+          page.is_visible("#bizItem") and page.is_visible("#bizTarget") and page.is_visible("#bizTax")
+          and page.get_attribute("#bizDueDate", "type") != "date" and page.locator("#bizUnit").count() == 0
+          and page.locator("#bizHead").count() == 0)
     check("세금 항목 선택지 4종",
           ["미발행", "현금영수증 발행", "전자세금계산서 발행", "플랫폼·카드정산(해당없음)"]
           == page.eval_on_selector_all("#bizTax option", "els => els.map(e => e.textContent)"))
-    page.fill("#bizUnit", "100000"); page.fill("#bizHead", "2"); page.wait_for_timeout(260)
-    check("단가×인원 → 총액 자동계산", page.eval_on_selector("#bizTarget", "e => e.value") == "200,000",
+    page.fill("#bizTarget", "200000"); page.wait_for_timeout(200)
+    check("총액 입력 그대로", page.eval_on_selector("#bizTarget", "e => e.value") == "200,000",
           page.eval_on_selector("#bizTarget", "e => e.value"))
+    page.fill("#bizDueDate", "12/25"); page.wait_for_timeout(250)
+    check("월/일 예정일 해석 안내", "2026.12.25" in page.inner_text("#bizDueHint"), page.inner_text("#bizDueHint"))
     page.click("#bizModal [data-close]"); page.wait_for_timeout(220)
 
     # ── 설정 모달

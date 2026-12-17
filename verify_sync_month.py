@@ -76,10 +76,13 @@ with sync_playwright() as p:
     # 사업·매출 탭: 이번 달 매출 0건이어도 이번 달로 열림
     pg.click(".tabbar button[data-view='biz']"); pg.wait_for_timeout(450)
     check("사업 탭 기본 월 = 이번 달", pg.evaluate("bizMonth") == cur, pg.evaluate("bizMonth"))
-    check("사업 탭 월 레이블 이번 달", pg.inner_text("#bizMNav .mlab").strip() == cur_label, pg.inner_text("#bizMNav .mlab"))
+    short_label = f"{int(cur[5:7])}월"
+    check("사업 탭 월 레이블 이번 달(짧은 표기)", pg.inner_text("#bizMNav .mlab").strip() == short_label, pg.inner_text("#bizMNav .mlab"))
     check("사업 탭 목록: 이 달 기록 없음 안내", "이 달의 매출·입금 기록이 없어요" in pg.inner_text("#bizList"),
           pg.inner_text("#bizList")[:60].replace("\n", " "))
-    check("이번 달 목표 카드 = 이번 달 기준", cur_label in pg.inner_text("#bizGoalMonth"), pg.inner_text("#bizGoalMonth"))
+    check("이번 달 목표 카드 = 이번 달 목표값",
+          pg.evaluate(f"bizGoalOf(ym(todayStr())).v") == 40000000 and "이 달만" not in pg.inner_text("#bizGoalMonth"),
+          pg.inner_text("#bizGoalMonth"))
     check("이번 달 목표 카드 금액(기본 40,000,000원)", "40,000,000원" in pg.inner_text("#bizGoalCard"),
           pg.inner_text("#bizGoalCard")[:80].replace("\n", " "))
     pg.screenshot(path=str(OUT / "my_finance_default_month_biz.png"))
@@ -88,7 +91,7 @@ with sync_playwright() as p:
     # '전체' 상태에서도 목표 카드는 이번 달
     pg.click("#bizMNav [data-mall='biz']"); pg.wait_for_timeout(400)
     check("전체 기간 상태: 목표 카드는 이번 달 기준", pg.evaluate("bizMonth") == "all"
-          and cur_label in pg.inner_text("#bizGoalMonth") and "이번 달" in pg.inner_text("#bizGoalMonth"),
+          and "이번 달" in pg.inner_text("#bizGoalMonth"),
           pg.inner_text("#bizGoalMonth"))
     # 목표 저장도 같은 달(이번 달)에 저장되는지
     pg.fill("#bizGoalInput", "12340000"); pg.click("#bizGoalSave"); pg.wait_for_timeout(500)
