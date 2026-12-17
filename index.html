@@ -578,21 +578,39 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 <!-- ══════════ 모달: 빠른 입력 ══════════ -->
 <div class="modal" id="entryModal">
   <div class="sheet">
-    <h3>빠른 입력</h3>
-    <div class="sub">금액만 넣으면 3초 안에 저장돼요</div>
+    <h3 id="entryTitle">빠른 입력</h3>
+    <div class="sub" id="entrySub">금액만 넣으면 3초 안에 저장돼요</div>
     <div class="seg" id="entryType">
       <button type="button" data-t="expense" class="on">지출</button>
       <button type="button" data-t="income">수입</button>
+      <button type="button" data-t="planned">💸 입금 예정</button>
     </div>
+    <div class="tiny hidden" id="entryPlanAmtLabel" style="margin:0 2px 2px;font-weight:700;color:var(--ink2)">받을 예정 금액</div>
     <input class="amtin num" id="entryAmount" inputmode="numeric" placeholder="0" autocomplete="off">
     <div class="chips" id="entryCats"></div>
-    <div class="inline" style="margin-top:4px">
+    <div class="inline" id="entryDateRow" style="margin-top:4px">
       <input id="entryDate" type="date">
       <select id="entryAccount"></select>
     </div>
+    <div id="entryPlan" class="hidden">
+      <div class="inline">
+        <input id="entryPlanItem" placeholder="서비스명 (예: 12월 코칭)">
+        <input id="entryPlanClient" placeholder="거래처 (선택)">
+      </div>
+      <div class="inline" style="margin-top:8px">
+        <input class="num" id="entryPlanUnit" inputmode="numeric" placeholder="단가 (선택)">
+        <input class="num" id="entryPlanHead" inputmode="numeric" placeholder="인원 (선택)">
+      </div>
+      <div class="inline" style="margin-top:8px">
+        <input id="entryPlanDue" type="date" aria-label="입금 예정일">
+        <select id="entryPlanTax" aria-label="현금영수증·세금계산서"></select>
+      </div>
+      <select id="entryPlanChannel" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px" aria-label="채널/구분"></select>
+      <div class="tiny" id="entryPlanHint" style="margin:8px 2px 0;line-height:1.45">예정일을 비우면 오늘 날짜로 저장돼요 · 입금되면 사업·매출 탭에서 <b>✓ 전액 입금</b>만 누르면 돼요</div>
+    </div>
     <input id="entryMemo" placeholder="메모 (선택)" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px">
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="entryExcluded"><span>🚫 지출·수입 아님 <small>빌려준 돈·보름 돈처럼 내 소비가 아닌 돈은 합계에서 빼요</small></span></label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="entryDuplicate"><span>🔁 중복 거래 <small>같은 거래가 두 번 들어간 경우 — 목록엔 남고 합계에서는 빠져요</small></span></label>
+    <label class="chk" id="entryExclWrap" style="margin-top:10px"><input type="checkbox" id="entryExcluded"><span>🚫 지출·수입 아님 <small>빌려준 돈·보름 돈처럼 내 소비가 아닌 돈은 합계에서 빼요</small></span></label>
+    <label class="chk" id="entryDupWrap" style="margin-top:6px"><input type="checkbox" id="entryDuplicate"><span>🔁 중복 거래 <small>같은 거래가 두 번 들어간 경우 — 목록엔 남고 합계에서는 빠져요</small></span></label>
     <div class="actions">
       <button class="btn ghost" data-close>취소</button>
       <button class="btn primary" id="entrySave">저장</button>
@@ -1853,25 +1871,63 @@ function renderEntryCats(){
   if (cats.indexOf(entryCat) < 0) entryCat = cats[0];
   $("#entryCats").innerHTML = cats.map(c => `<button type="button" class="${c===entryCat?"on":""}" data-cat="${c}">${c}</button>`).join("");
 }
-function openEntry(){
+/* 💸 입금 예정 모드: 기존 항목(지출·수입)은 숨기고 예정일·거래처·예정 금액만 받는다 */
+function renderEntryMode(){
+  const planned = entryType === "planned";
+  $("#entryTitle").textContent = planned ? "입금 예정 기록" : "빠른 입력";
+  $("#entrySub").textContent = planned ? "예정 금액·예정일·거래처만 넣으면 입금 예정으로 쌓여요" : "금액만 넣으면 3초 안에 저장돼요";
+  $("#entryPlanAmtLabel").classList.toggle("hidden", !planned);
+  $("#entryCats").classList.toggle("hidden", planned);
+  $("#entryDateRow").classList.toggle("hidden", planned);
+  $("#entryPlan").classList.toggle("hidden", !planned);
+  $("#entryExclWrap").classList.toggle("hidden", planned);
+  $("#entryDupWrap").classList.toggle("hidden", planned);
+  $("#entryMemo").placeholder = planned ? "입금 예정 메모 (예: 12월 5일 입금 약속)" : "메모 (선택)";
+  $("#entrySave").textContent = planned ? "입금 예정으로 저장" : "저장";
+}
+function entryPlanCalc(){
+  const unit = +(String($("#entryPlanUnit").value || "").replace(/[^\d]/g, "")) || 0;
+  const head = +(String($("#entryPlanHead").value || "").replace(/[^\d]/g, "")) || 0;
+  const amtEl = $("#entryAmount");
+  if (!unit) return;
+  const total = unit * (head || 1);
+  amtEl.value = total.toLocaleString("ko-KR");
+  $("#entryPlanHint").textContent = `${wonN(unit)}원 × ${head || 1}명 = ${wonN(total)}원 · 입금되면 사업·매출 탭에서 ✓ 전액 입금만 누르면 돼요`;
+}
+function openEntry(type){
   $("#entryAmount").value = ""; $("#entryMemo").value = "";
   $("#entryExcluded").checked = false;
   if ($("#entryDuplicate")) $("#entryDuplicate").checked = false;
   $("#entryDate").value = todayStr();
   const accts = state.accounts.map(a=>a.name).filter(Boolean);
   $("#entryAccount").innerHTML = (accts.length ? accts : ["현금"]).map(a=>`<option>${esc(a)}</option>`).join("") + `<option value="">계좌 미지정</option>`;
-  entryType = "expense"; entryCat = "기타";
-  $$("#entryType button").forEach(b=>b.classList.toggle("on", b.dataset.t === "expense"));
-  renderEntryCats(); openModal("#entryModal");
+  // 입금 예정 폼
+  $("#entryPlanItem").value = ""; $("#entryPlanClient").value = "";
+  $("#entryPlanUnit").value = ""; $("#entryPlanHead").value = "";
+  $("#entryPlanDue").value = "";
+  $("#entryPlanTax").innerHTML = Object.keys(TAX_OPTION).map(k => `<option value="${k}">${TAX_OPTION[k]}</option>`).join("");
+  $("#entryPlanTax").value = "none";
+  $("#entryPlanChannel").innerHTML = CHANNELS.map(c => `<option${c === "계좌 직접입금" ? " selected" : ""}>${c}</option>`).join("");
+  $("#entryPlanHint").textContent = "예정일을 비우면 오늘 날짜로 저장돼요 · 입금되면 사업·매출 탭에서 ✓ 전액 입금만 누르면 돼요";
+  entryType = type === "planned" ? "planned" : "expense";
+  entryCat = "기타";
+  $$("#entryType button").forEach(b=>b.classList.toggle("on", b.dataset.t === entryType));
+  renderEntryCats(); renderEntryMode(); openModal("#entryModal");
   setTimeout(()=>$("#entryAmount").focus(), 120);
 }
-$("#fab").addEventListener("click", openEntry);
+$("#fab").addEventListener("click", () => openEntry(view === "biz" ? "planned" : "expense"));
 $("#entryType").addEventListener("click", e => {
   const b = e.target.closest("button[data-t]"); if (!b) return;
   entryType = b.dataset.t;
   $$("#entryType button").forEach(x=>x.classList.toggle("on", x === b));
-  entryCat = entryType === "income" ? "매출" : "식비"; renderEntryCats();
+  entryCat = entryType === "income" ? "매출" : "식비"; renderEntryCats(); renderEntryMode();
+  if (entryType === "planned") setTimeout(()=>$("#entryAmount").focus(), 80);
 });
+["#entryPlanUnit", "#entryPlanHead"].forEach(sel => $(sel).addEventListener("input", e => {
+  const v = e.target.value.replace(/[^\d]/g, "");
+  e.target.value = v && sel === "#entryPlanUnit" ? (+v).toLocaleString("ko-KR") : v;
+  entryPlanCalc();
+}));
 $("#entryCats").addEventListener("click", e => {
   const b = e.target.closest("button[data-cat]"); if (!b) return;
   entryCat = b.dataset.cat;
@@ -1883,6 +1939,30 @@ $("#entryAmount").addEventListener("input", e => {
 });
 $("#entrySave").addEventListener("click", () => {
   const amt = +(($("#entryAmount").value||"").replace(/[^\d]/g,""));
+  if (entryType === "planned") {
+    if (!amt) { toast("받을 예정 금액을 입력해 주세요"); return; }
+    const item = $("#entryPlanItem").value.trim();
+    const client = $("#entryPlanClient").value.trim();
+    if (!item && !client) { toast("서비스명이나 거래처를 적어 주세요"); return; }
+    const unit = +(String($("#entryPlanUnit").value || "").replace(/[^\d]/g, "")) || 0;
+    const head = +(String($("#entryPlanHead").value || "").replace(/[^\d]/g, "")) || 0;
+    const due = $("#entryPlanDue").value || "";
+    const month = ym(due || todayStr());
+    state.revenue.unshift({                              // 기존 revenue 배열에 입금 예정(payStatus:planned)으로 저장
+      id:uid("r"), date: due || todayStr(), month, dueDate: due || null,
+      item, client, channel: $("#entryPlanChannel").value || "계좌 직접입금",
+      taxStatus: $("#entryPlanTax").value || "none",
+      target: amt, amount: amt, received: 0,
+      unitPrice: unit || null, headcount: head || 1,
+      payStatus: "planned", status: "pending",
+      memo: $("#entryMemo").value.trim(), src: "manual"
+    });
+    closeModal($("#entryModal"));
+    if (view === "biz") bizMonth = month;
+    save();
+    toast("입금 예정으로 저장했어요 · " + money(amt));
+    return;
+  }
   if (!amt) { toast("금액을 입력해 주세요"); return; }
   const excl = !!($("#entryExcluded") && $("#entryExcluded").checked);
   const dup = !!($("#entryDuplicate") && $("#entryDuplicate").checked);

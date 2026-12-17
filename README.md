@@ -100,6 +100,16 @@
 - Pretendard static 웹폰트, 화이트 카드 + 토스 블루 `#3182F6`.
 - 비로그인: 잠금 화면(이메일 로그인/회원가입 + 카카오)과 **가상 샘플 모드**(더미 숫자, 저장 안 됨).
 
+### 2026-12-17 추가 기능 5 — 💸 ＋기록에서 바로 '입금 예정' 기록
+
+`＋ 기록`(플로팅 버튼) 모달에 **지출·수입과 나란히 `💸 입금 예정` 탭**을 넣어, 복잡한 매출 입력 폼을 열지 않고도 입금 예정을 간단히 남길 수 있게 했다.
+
+- **입력 항목(간단형)**: 받을 예정 금액(필수) · 서비스명 / 거래처(둘 중 하나는 필수) · 입금 예정일(비우면 오늘) · 현금영수증·전자세금계산서(기본 `미발행`) · 채널/구분(기본 `계좌 직접입금`) · 입금 예정 메모. **단가·인원은 선택** — 넣으면 `단가 × 인원`으로 예정 금액이 자동 계산된다.
+- **지출·수입 필드 자동 정리**: 입금 예정 모드에서는 카테고리 칩·계좌·날짜·`집계 제외`/`🔁 중복` 체크박스가 숨고, 제목이 `입금 예정 기록`, 저장 버튼이 `입금 예정으로 저장`으로 바뀐다. 모드를 되돌리면 원래 빠른 입력 그대로다.
+- **저장 위치**: 기존 `revenue` 배열에 `payStatus:'planned'`·`status:'pending'`·`received:0`으로 1건 추가(스키마·로컬 키·Supabase 동기화 변경 없음). 저장만 하면 **사업·매출 탭의 입금 예정·미수금(목표(예정) 매출·남은 미수금)과 거래처별 입금 현황, 월별 매출·현금흐름에 즉시 반영**되고, 입금되면 기존 `✓ 전액 입금` 버튼으로 `입금 완료`로 넘어간다.
+- **맥락 기본값**: 사업·매출 탭에서 `＋ 기록`을 누르면 입금 예정 탭이 먼저 열리고, 가계부·홈에서는 기존처럼 지출이 기본이다. 저장한 달로 사업·매출 탭의 선택 월도 맞춰 준다.
+- 검증: `verify_plan_entry.py`(모바일 390×844·데스크톱 1280×900) — 36/36 PASS. 기존 `verify_local.py` 45/45, `verify_monthly.py` 187/187, `verify_sync_month.py` 37/37 그대로 통과.
+
 ## 보안 모델
 
 1. **정적 페이지에는 데이터가 없다.** 이 저장소의 HTML/JS/CSS/JSON에는 계좌번호·잔액·거래내역·사업자번호가 0건.
@@ -133,6 +143,7 @@
 | `verify_live.py` | 라이브 검증(HTTP 200·데이터 0건·샘플 동작·로그인 응답·카카오 피드백/리다이렉트·콘솔 에러·스크린샷) |
 | `verify_monthly.py` | 월별·목표·자산·입금·큰지출·집계 제외·중복 거래 검증(187개, 모바일 390×844·데스크톱 1280×900, `--live`로 라이브 대상) |
 | `verify_sync_month.py` | 기본 월(이번 달) + 동기화 안전장치·오류 배너·OAuth 해시 검증(37개 — 이번 달 0건일 때 홈·사업 기본 월, 빈 로컬 vs 서버, `finance_state`만 저장·메타데이터 폴백, select 오류 배너, `access_token` 해시 정리, `--live`로 라이브 대상) |
+| `verify_plan_entry.py` | ＋기록 → 💸 입금 예정 검증(36개 — 탭 노출·폼 전환·단가×인원 자동계산·빈 값 가드·`revenue` 저장 필드·목록/미수금 반영·기존 지출 입력 회귀, 모바일·데스크톱, `--live`로 라이브 대상) |
 | `README.md` | 이 문서 |
 
 ## 배포
@@ -209,13 +220,24 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 | 라이브 `verify_sync_month.py --live` | **37/37 PASS** — 배포 URL에서 동기화 오류 배너·OAuth 해시 정리 포함 |
 | 라이브 HTML = 로컬 HTML | md5 `7fe649c111b83cbfcfd764d932964a4d` 일치 (기능 커밋 `ef33ee4`, main·gh-pages 동일, Pages 빌드 `built`) |
 
+**2026-12-17 (💸 ＋기록 입금 예정)**
+
+| 항목 | 결과 |
+| --- | --- |
+| 로컬 `verify_plan_entry.py` (신규 36개) | **36/36 PASS** — ＋기록 모달에 지출·수입·`💸 입금 예정` 3탭, 사업 탭에서 열면 입금 예정이 기본 선택, 모드 전환 시 지출 필드 숨김·예정일/세금계산서/채널 노출, 세금계산서 기본 미발행, 빈 금액·빈 거래처 저장 가드, 단가 600,000×2명→1,200,000 자동계산, `revenue` 1건 추가·`payStatus:planned`/`status:pending`/`item`·`client`·`dueDate`·`taxStatus`·`amount`·`received:0` 저장, 기존 샘플 6건 필드 보존, 사업·매출 목록·미수금 집계 반영, 가계부 탭 지출 입력 회귀, 모바일 390×844·데스크톱 1280×900, 콘솔 에러 0 |
+| 로컬 `verify_local.py` | **45/45 PASS** — 기존 항목 그대로 |
+| 로컬 `verify_monthly.py` | **187/187 PASS** — 기존 항목 그대로 |
+| 로컬 `verify_sync_month.py` | **37/37 PASS** — 기존 항목 그대로 |
+| 데이터 보존 | `accounts`·`transactions`·`fixed_costs`·`subscriptions`·`revenue`·`goals`·`mf_state_v1`·Supabase `pullState`/`pushState` 변경 없음. 새 레코드는 `revenue`의 선택 필드만 사용(필드 없는 기존 매출은 기존 규칙으로 그대로 읽힘) |
+
 스크린샷: `downloads/my_finance_login.png`(모바일 잠금), `downloads/my_finance_sample_dashboard.png`(가상 샘플 홈), `downloads/my_finance_desktop.png`(데스크톱),
 `downloads/my_finance_monthly_mobile.png`(모바일 월별 비교), `downloads/my_finance_monthly_desktop.png`(데스크톱 월별 비교),
 `downloads/my_finance_biz_mobile.png`·`downloads/my_finance_biz_desktop.png`(입금 예정·미수금), `downloads/my_finance_ledger_detail_mobile.png`(지출 상세·큰 지출),
 `downloads/my_finance_excluded_mobile.png`(가계부 집계 제외 행), `downloads/my_finance_excluded_home.png`(홈 히어로 제외 안내), `downloads/my_finance_excluded_modal.png`(상세 모달 집계 제외 체크),
 `downloads/my_finance_biz_fields_mobile.png`(사업·매출 목표 카드), `downloads/my_finance_kakao_feedback.png`(카카오 이동 실패 안내),
 `downloads/my_finance_duplicate_mobile.png`(가계부 🔁 중복 거래 행·합계줄), `downloads/my_finance_duplicate_suspect_mobile.png`(🔁 중복 의심 배지·필터 칩), `downloads/my_finance_duplicate_modal.png`(상세 모달 🔁 중복 체크),
-`downloads/my_finance_duplicate_entry.png`(빠른 입력 🔁 중복 체크), `downloads/my_finance_duplicate_desktop.png`(데스크톱 가계부 중복 행·필터).
+`downloads/my_finance_duplicate_entry.png`(빠른 입력 🔁 중복 체크), `downloads/my_finance_duplicate_desktop.png`(데스크톱 가계부 중복 행·필터),
+`downloads/my_finance_plan_entry_mobile.png`·`downloads/my_finance_plan_entry_desktop.png`(＋기록 · 💸 입금 예정 폼), `downloads/my_finance_plan_row_mobile.png`(사업·매출 입금 예정 행), `downloads/my_finance_plan_biz_mobile.png`(입금 예정·미수금 반영).
 
 ## 알려진 한계
 
