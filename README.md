@@ -280,7 +280,7 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 
 ## 검증 결과
 
-**2026-12-18 (🎨 B2C 블루 · B2B 앰버 오렌지 · 🔹 상품별 옵션 · 💎 5억 금고)** — 기능 커밋 `f3577e2` (main·gh-pages 동일)
+**2026-12-18 (🎨 B2C 블루 · B2B 앰버 오렌지 · 🔹 상품별 옵션 · 💎 5억 금고)** — 기능 커밋 `f3577e2` + 빌드 표시 `2fffac8` (main·gh-pages 동일)
 
 | 항목 | 결과 |
 | --- | --- |
@@ -295,7 +295,8 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 | 라이브 `verify_biz_design.py --live` | **142/142 PASS** — 배포 URL에서 B2C 블루/B2B 오렌지 분리 전수 재검사 |
 | 라이브 `verify_live.py` | **32/32 PASS** — `<title>5억 금고</title>`·`manifest` 링크·`apple-mobile-web-app-title`·`<h1>5억 금고</h1>`(옛 `my finance` 없음)·**`manifest.json` name/short_name = `5억 금고`·아이콘 192/512**, HTTP 200, 배포 HTML·DOM 금융 문자열 0건, 로그인·카카오 피드백 |
 | 라이브 `verify_top_memo.py --live` / `verify_due_month.py --live` | **113/113 · 81/81 PASS** |
-| 라이브 HTML = 로컬 HTML | md5 `a278a65efbb75cdda1544546437f2beb` 일치 (기능 커밋 `f3577e2`, main·gh-pages 동일) · `manifest.json`·`icon-192.png` HTTP 200 |
+| 라이브 HTML = 로컬 HTML | md5 `3fd71db0f346dbebb06bb347ce367ae0` 일치 (커밋 `2fffac8`, main·gh-pages 동일) · `manifest.json`·`icon-192.png` HTTP 200 |
+| 캐시 버전 | 이 앱은 서비스 워커가 없다(정적 HTML + Supabase 직접 호출) — 대신 **`<meta name="mf-build" content="2026-12-18.1">` + 설정 화면 `빌드 2026-12-18.1 · 💎 5억 금고 · B2C 블루 / B2B 오렌지 · 상품 옵션`** 으로 "새 버전이 떴는지"를 눈으로 확인할 수 있게 했고, `main`·`gh-pages` 동시 푸시 + 배포 HTML md5 일치로 확인했다. 이미 열어 둔 화면은 새로고침(아이폰: 아래로 당겨 새로고침 / 맥: `Cmd+Shift+R`)이면 새 버전이 뜬다 |
 | 데이터 보존 | `mf_state_v1`·`mf_sample_v1`·`mf_mode_v1`·Supabase `finance_state` 스키마·`supabase_setup.sql`(미커밋 변경분 포함) 손대지 않음. `revenuePlans`에 `options` **선택 필드 하나만** 추가, `accounts`·`transactions`·`revenue`·`fixedCosts`·`subscriptions`·`goals` 다른 필드 그대로 |
 | 알려진 것 | `verify_plan_entry.py`는 커밋 `136b3de` 때의 `#entryPlanUnit`을 보는 **이미 오래된 스위트**(`55f46ea`에서 그 칸이 없어짐)라 이번에도 검증 대상에서 뺐다 — `verify_monthly.py`와 같은 이유. |
 
