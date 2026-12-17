@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="5억 금고">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2563EB">
+<meta name="mf-build" content="2026-12-18.1">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Helvetica,Arial' font-weight='700' fill='white' text-anchor='middle'%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E">
@@ -1172,6 +1173,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
     <div class="kv"><span class="k">계정</span><span class="v" id="setAccount">—</span></div>
     <div class="kv"><span class="k">저장 위치</span><span class="v" id="setStorage">—</span></div>
     <div class="kv"><span class="k">마지막 저장</span><span class="v" id="setSaved">—</span></div>
+    <div class="kv"><span class="k">빌드</span><span class="v" id="setBuild">—</span></div>
 
     <div style="margin-top:16px">
       <div style="font-size:13.5px;font-weight:750;margin-bottom:4px">데이터 불러오기</div>
@@ -1217,6 +1219,8 @@ const SB_URL = "https://bdppkxapsetbbjjpqmah.supabase.co";
 const SB_KEY = "sb_publishable_LlQofBnccSfardEgnlTrPA_I3TK2415";
 const TABLE  = "finance_state";
 const LS_STATE = "mf_state_v1", LS_SAMPLE = "mf_sample_v1", LS_MODE = "mf_mode_v1";
+/* 캐시 확인용 빌드 표시 — 설정 화면에 보인다(2026-12-18 B2C 블루/B2B 오렌지·상품별 옵션·5억 금고) */
+const MF_BUILD = "2026-12-18.1 · 💎 5억 금고 · B2C 블루 / B2B 오렌지 · 상품 옵션";
 const KINDS = ["식비","카페","교통","쇼핑","의료","주거","통신","보험","세금","구독","모임·회비","카드값","교육","여가","인건비","이체","기타"];
 const INCOME_CATS = ["매출","정산","용돈","이자","기타"];
 const CHANNELS = ["래피드 정산","클래스101","B2B 세금계산서","계좌 직접입금","기타 수입"];
@@ -3748,6 +3752,7 @@ function openSettings(){
     : mode === "live" ? (tableState === "ok" ? "내 계정 · finance_state(RLS)" : "내 계정 · user metadata")
     : "—";
   $("#setSaved").textContent = lastSaved ? fmtTime(lastSaved.toISOString()) : (state.meta.updatedAt ? fmtTime(state.meta.updatedAt) : "—");
+  if ($("#setBuild")) $("#setBuild").textContent = MF_BUILD;
   $("#setLogout").textContent = mode === "sample" ? "샘플 끝내기" : "로그아웃";
   openModal("#setModal");
 }
