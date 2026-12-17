@@ -248,7 +248,7 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 
 ## 검증 결과
 
-**2026-12-17 (🎨 사업·매출 컬러·위계 리디자인 · 🎯 다음 달 목표 · 📅 오픈 달력)** — 기능 커밋 `(이 커밋)` (main·gh-pages 동일)
+**2026-12-17 (🎨 사업·매출 컬러·위계 리디자인 · 🎯 다음 달 목표 · 📅 오픈 달력)** — 기능 커밋 `3fbc3e7` + 다듬기 `9237da2` (main·gh-pages 동일)
 
 | 항목 | 결과 |
 | --- | --- |
@@ -258,6 +258,15 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 | 로컬 `verify_local.py` | **49/49 PASS** |
 | 로컬 `verify_top_memo.py` | **113/113 PASS** |
 | 로컬 `verify_sync_month.py` | **37/37 PASS** |
+| 라이브 `verify_biz_design.py --live` | **128/128 PASS** — 배포 URL(https://achiever2520.github.io/my-finance/)에서 같은 전수 검사(모바일 390×844·데스크톱 1280×900 · 네이비 히어로·`›`로 2027-01 이동·1월 목표 저장·달력 막대/클릭·`↳` 이어짐), 콘솔 에러 0 |
+| 라이브 `verify_plan_dashboard.py --live` | **117/117 PASS** |
+| 라이브 `verify_due_month.py --live` | **81/81 PASS** |
+| 라이브 `verify_local.py --live` | **49/49 PASS** |
+| 라이브 `verify_top_memo.py --live` | **113/113 PASS** |
+| 라이브 `verify_sync_month.py --live` | **37/37 PASS** |
+| 라이브 HTML = 로컬 HTML | md5 `d28af77910efa4124e0edb6bca6ef6ec` 일치 (기능 커밋 `9237da2`, main·gh-pages 동일) |
+| 스크린샷 검수 | 링크드 `downloads/mf_design_*_live.png` — 휴대폰 390 목표 히어로(네이비+흰 숫자·블루/그린 바)·수익구조(블루 틴트+흰 KPI+B2C/B2B 컬러 바)·달력(기간 막대·오픈 날 점·상시 칩), 데스크톱 1280 같은 화면 직접 확인 |
+| 데이터 보존 | `mf_state_v1`·`mf_sample_v1`·Supabase `finance_state` 스키마·`supabase_setup.sql`(미커밋 변경분 포함) 그대로. 새 데이터는 **`goals.revenuePlans`의 `openStart`·`openEnd` 선택 필드 + `goals.monthOverrides`(기존 필드)** 뿐 |
 
 **2026-12-17 (📊 성취자 수익구조 대시보드)** — 기능 커밋 `50b10ed` (main·gh-pages 동일)
 
