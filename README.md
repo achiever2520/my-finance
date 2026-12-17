@@ -142,6 +142,9 @@ Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs
 | 로컬 `verify_monthly.py` | **138/138 PASS** — 기존 74개 전부 유지 + 집계 제외 40개 + 사업 메모 구조 24개(목표 카드 4개·단가×인원 총액 자동 3개·직접수정 유지·서비스명/배지/비고 표시·레거시 행 호환·목표 수정→홈 반영→리로드 유지→기본값 복귀·데이터 보존) |
 | 로컬 `verify_live.py --local` | **28/28 PASS** — 배포 전 로컬 빌드에서 HTTP·금융 문자열 0건·샘플·로그인·카카오 피드백 3단계 |
 | 데이터 보존 | 시드·샼플 12건·기존 목표·계좌 값 그대로. `excluded`·`item`·`unitPrice`·`headcount`·`taxStatus` 없는 기존 거래·매출은 기존 값 그대로 표시·집계(레거시 행 모달·합계·리로드 확인) |
+| 라이브 `verify_live.py` | **28/28 PASS** — HTTP 200, 배포 HTML·DOM 금융 문자열 0건, 샘플 동작, 로그인 응답, 카카오 이동 중 피드백·리다이렉트·실패 복구 안내, 콘솔 에러 0·실패 요청 0 |
+| 라이브 `verify_monthly.py --live` | **138/138 PASS** — 배포 URL에서 월별·목표·자산·입금·큰지출 + 집계 제외 + 사업 메모 구조 전체 흐름 |
+| 라이브 HTML = 로컬 HTML | md5 `09ebcbe46a6d7331b29720bd820518e5` 일치 (기능 커밋 `039fe9f`, main·gh-pages 동일, Pages 빌드 `built`) |
 
 스크린샷: `downloads/my_finance_login.png`(모바일 잠금), `downloads/my_finance_sample_dashboard.png`(가상 샘플 홈), `downloads/my_finance_desktop.png`(데스크톱),
 `downloads/my_finance_monthly_mobile.png`(모바일 월별 비교), `downloads/my_finance_monthly_desktop.png`(데스크톱 월별 비교),
