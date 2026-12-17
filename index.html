@@ -9,23 +9,26 @@
 <meta name="application-name" content="5억 금고">
 <meta name="apple-mobile-web-app-title" content="5억 금고">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#2563EB">
-<meta name="mf-build" content="2026-12-18.1">
+<meta name="theme-color" content="#111318">
+<meta name="mf-build" content="2026-12-18.2">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Helvetica,Arial' font-weight='700' fill='white' text-anchor='middle'%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Helvetica,Arial' font-weight='700' fill='%23E8C96D' text-anchor='middle'%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 :root{
-  --blue:#3182F6; --blue-d:#1B64DA; --blue-l:#E8F3FF;
-  --bg:#E9EFF7; --card:#FFFFFF; --ink:#191F28; --ink2:#4E5968; --gray:#8B95A1; --line:#E2E8F0;
-  --red:#F04452; --red-l:#FFF0F1; --green:#00B84C; --green-l:#E9FAF0; --amber:#F59E0B; --amber-l:#FFF7E6;
-  --navy:#191F28; --navy2:#1B2436; --violet:#6E56CF;
-  /* 2026-12-18 B2C(성취자)=블루 / B2B(에스플립)=앰버 오렌지 — 완전히 반대 계열로 확실히 분리 */
-  --b2c:#2563EB; --b2c-ink:#1D4ED8; --b2c-soft:#EFF6FF; --b2c-line:#DBEAFE;
-  --b2b:#EA580C; --b2b-ink:#C2410C; --b2b-soft:#FFF7ED; --b2b-line:#FED7AA;
-  --r:20px; --r2:14px; --sh:0 1px 2px rgba(15,23,42,.05), 0 8px 22px rgba(15,23,42,.07);
+  /* 2026-12-18.2 크림 스톤 × 블랙카드 × 샴페인 골드 — 에르메스 라운지 톤 */
+  --gold:#D4AF37; --gold-l:#E8C96D; --gold-d:#8C6A1E; --gold-soft:#F7EFD9; --gold-line:#E5D6A8;
+  --black:#111318; --black2:#1C1F26;
+  --blue:#223A56; --blue-d:#17293E; --blue-l:#EFF3F8;
+  --bg:#F5F2EB; --card:#FFFFFF; --ink:#191611; --ink2:#4E493F; --gray:#8C877C; --line:#E7E2D8;
+  --red:#B3261E; --red-l:#FBEDEC; --green:#1F7A4D; --green-l:#EAF4EE; --amber:#A9720E; --amber-l:#FBF1DC;
+  --navy:#14161A; --navy2:#1C1F26; --violet:#6E56CF;
+  /* 2026-12-18 B2C(성취자)=블루 / B2B(에스플립)=앰버 오렌지 — 크림 스톤 위에서 톤만 정돈해 유지 */
+  --b2c:#2563EB; --b2c-ink:#1D4ED8; --b2c-soft:#EFF3FA; --b2c-line:#D9E2F3;
+  --b2b:#EA580C; --b2b-ink:#B4460A; --b2b-soft:#FBF1E7; --b2b-line:#F2D9C2;
+  --r:20px; --r2:14px; --sh:0 1px 2px rgba(70,58,38,.04), 0 10px 24px rgba(70,58,38,.06);
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 html,body{margin:0;padding:0}
@@ -42,7 +45,7 @@ input,select{border:0;outline:0;background:none}
 
 /* ── 로그인(잠금) 화면 ───────────────────────────── */
 .lock{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px;
-  background:radial-gradient(120% 90% at 50% -10%, #DCE9FF 0%, var(--bg) 52%)}
+  background:radial-gradient(120% 90% at 50% -10%, #F4EDDE 0%, var(--bg) 52%)}
 .lock-card{width:100%;max-width:420px;background:var(--card);border-radius:26px;padding:28px 22px 22px;box-shadow:0 12px 40px rgba(17,24,39,.10)}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .logo{width:44px;height:44px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;box-shadow:0 6px 16px rgba(49,130,246,.32)}
@@ -50,19 +53,19 @@ input,select{border:0;outline:0;background:none}
 .brand p{margin:1px 0 0;font-size:13px;color:var(--gray)}
 .lock-note{background:var(--blue-l);color:#1B4A8A;border-radius:var(--r2);padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:16px}
 .lock-note b{font-weight:700}
-.seg{display:flex;background:#F2F4F6;border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg{display:flex;background:#F5F1E8;border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
 .seg button{flex:1;height:38px;border-radius:9px;font-weight:700;font-size:14px;color:var(--gray);transition:.15s}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 label.fld{display:block;margin-bottom:10px}
 label.fld span{display:block;font-size:12.5px;color:var(--ink2);font-weight:600;margin:0 0 6px 2px}
-label.fld input{width:100%;height:48px;border-radius:12px;background:#F2F4F6;padding:0 14px;font-size:15px;border:1px solid transparent;transition:.15s}
+label.fld input{width:100%;height:48px;border-radius:12px;background:#F5F1E8;padding:0 14px;font-size:15px;border:1px solid transparent;transition:.15s}
 label.fld input:focus{background:#fff;border-color:var(--blue)}
 .btn{width:100%;height:50px;border-radius:13px;font-weight:700;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
 .btn.primary{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(49,130,246,.24)}
 .btn.primary:active{transform:translateY(1px)}
 .btn.primary[disabled]{opacity:.55;box-shadow:none}
 .btn.kakao{background:#FEE500;color:#191600;margin-top:10px}
-.btn.ghost{background:#F2F4F6;color:var(--ink2)}
+.btn.ghost{background:#F5F1E8;color:var(--ink2)}
 .btn.ghost2{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.sm{height:40px;font-size:14px;border-radius:11px;width:auto;padding:0 16px}
 .msg{min-height:18px;font-size:12.5px;color:var(--red);margin:8px 2px 0;line-height:1.4}
@@ -120,13 +123,13 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 /* 입금 예정 '월'만 고르는 칸 */
 .mpick{display:flex;align-items:center;gap:8px;margin-top:4px}
 .mpick .lb{flex:none;font-size:11px;font-weight:650;color:var(--gray)}
-.mpick input,.mpick select{flex:1;min-width:0;height:38px;border-radius:10px;background:#F2F4F6;padding:0 10px;font-size:13px}
+.mpick input,.mpick select{flex:1;min-width:0;height:38px;border-radius:10px;background:#F5F1E8;padding:0 10px;font-size:13px}
 
 .card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:16px;border:1px solid rgba(15,23,42,.055)}
 .card-h{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .card-h h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em;flex:1}
 .card-h .more{font-size:12.5px;color:var(--gray);font-weight:600}
-.card-h select{background:#F2F4F6;border-radius:9px;height:30px;padding:0 8px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.card-h select{background:#F5F1E8;border-radius:9px;height:30px;padding:0 8px;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .muted{color:var(--gray);font-size:12.5px}
 .tiny{font-size:11.5px;color:var(--gray)}
 
@@ -143,18 +146,18 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 /* 홈 상단 한 문장 — 💡 이번 주 인사이트 · 🎯 이번 달 목표 */
 .memo-card{padding:5px}
 .memo-row{display:flex;align-items:flex-start;gap:10px;padding:10px 11px 11px;border-radius:15px;transition:background .15s;cursor:text}
-.memo-row+.memo-row{border-top:1px solid #F2F4F6}
-.memo-row.focus{background:#F6FAFF}
-.memo-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;flex:none;background:#F2F4F6;margin-top:1px}
+.memo-row+.memo-row{border-top:1px solid #F5F1E8}
+.memo-row.focus{background:#FBF7EC}
+.memo-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;flex:none;background:#F5F1E8;margin-top:1px}
 .memo-row.wk .memo-ic{background:var(--amber-l)}
 .memo-row.mo .memo-ic{background:var(--blue-l)}
 .memo-body{flex:1;min-width:0}
 .memo-k{font-size:11px;font-weight:800;color:var(--gray);letter-spacing:-.005em}
 .memo-in{display:block;width:100%;border:0;background:none;resize:none;overflow:hidden;padding:2px 0 0;margin:0;
   font-size:16px;font-weight:700;line-height:1.38;letter-spacing:-.025em;color:var(--ink);min-height:24px;max-height:78px}
-.memo-in::placeholder{font-weight:600;color:#A9B1BC;letter-spacing:-.02em}
-.memo-x{flex:none;width:26px;height:26px;border-radius:9px;color:#B0B8C1;font-size:12px;display:none;place-items:center;margin-top:1px}
-.memo-x:hover{background:#F2F4F6;color:var(--ink2)}
+.memo-in::placeholder{font-weight:600;color:#ADA79A;letter-spacing:-.02em}
+.memo-x{flex:none;width:26px;height:26px;border-radius:9px;color:#A9A296;font-size:12px;display:none;place-items:center;margin-top:1px}
+.memo-x:hover{background:#F5F1E8;color:var(--ink2)}
 .memo-row.has .memo-x{display:grid}
 .memo-note{font-size:10.5px;font-weight:700;color:#96610A;margin-top:3px}
 
@@ -164,15 +167,15 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .goal .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:7px}
 .goal .top b{font-weight:700}
 .goal .top span{color:var(--gray);font-size:12px}
-.bar{height:9px;background:#EDF0F3;border-radius:99px;overflow:hidden}
+.bar{height:9px;background:#EAE4D7;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .bar i.g{background:var(--green)}
 
 /* 리스트 공통 */
 .list{display:flex;flex-direction:column}
-.row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #F2F4F6}
+.row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #F5F1E8}
 .row:first-child{border-top:0}
-.row .ic{width:38px;height:38px;border-radius:12px;background:#F2F4F6;display:grid;place-items:center;font-size:17px;flex:none}
+.row .ic{width:38px;height:38px;border-radius:12px;background:#F5F1E8;display:grid;place-items:center;font-size:17px;flex:none}
 .row .mid{flex:1;min-width:0}
 .row .nm{font-weight:650;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .sm{font-size:12px;color:var(--gray);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -181,12 +184,12 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .row .amt.in{color:var(--blue)}
 .row .amt.out{color:var(--ink)}
 .row .right .sm{text-align:right}
-.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;background:#F2F4F6;color:var(--gray);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;background:#F5F1E8;color:var(--gray);white-space:nowrap}
 .pill.blue{background:var(--blue-l);color:var(--blue-d)}
 .pill.green{background:var(--green-l);color:#00873A}
 .pill.red{background:var(--red-l);color:var(--red)}
 .pill.amber{background:var(--amber-l);color:#96610A}
-.pill.gray{background:#F2F4F6;color:var(--gray)}
+.pill.gray{background:#F5F1E8;color:var(--gray)}
 .empty{text-align:center;padding:26px 10px;color:var(--gray);font-size:13px}
 .empty .em{font-size:26px;display:block;margin-bottom:6px}
 
@@ -199,7 +202,7 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .search-wrap input{width:100%;height:44px;border-radius:13px;background:#fff;border:1px solid var(--line);padding:0 14px 0 40px;font-size:14px}
 .search-wrap::before{content:"🔍";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.6}
 .day-h{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);font-weight:700;padding:14px 4px 6px}
-.tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #F2F4F6}
+.tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #F5F1E8}
 .tx:last-child{border-bottom:0}
 .tx .mid{flex:1;min-width:0}
 .tx .nm{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -219,7 +222,7 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .tog.active{background:var(--green-l);color:#00873A;border-color:#C6F0D8}
 .tog.check{background:var(--amber-l);color:#96610A;border-color:#FFE4B3}
 .tog.cancel{background:var(--red-l);color:var(--red);border-color:#FFD3D7}
-.tog.done{background:#F2F4F6;color:var(--gray)}
+.tog.done{background:#F5F1E8;color:var(--gray)}
 .tot{display:flex;justify-content:space-between;align-items:center;padding:14px 4px 4px;border-top:1px dashed var(--line);margin-top:10px}
 .tot .k{font-size:13px;color:var(--ink2);font-weight:700}
 .tot .v{font-size:19px;font-weight:800;letter-spacing:-.03em}
@@ -249,38 +252,38 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .amtin{width:100%;font-size:28px;font-weight:800;letter-spacing:-.03em;padding:10px 2px;border-bottom:2px solid var(--line);border-radius:0}
 .amtin:focus{border-color:var(--blue)}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
-.chips button{height:34px;padding:0 12px;border-radius:999px;background:#F2F4F6;font-size:12.5px;font-weight:650;color:var(--ink2)}
+.chips button{height:34px;padding:0 12px;border-radius:999px;background:#F5F1E8;font-size:12.5px;font-weight:650;color:var(--ink2)}
 .chips button.on{background:var(--blue);color:#fff}
 .inline{display:flex;gap:8px}
 .inline>*{flex:1}
-.inline input,.inline select{height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;width:100%}
+.inline input,.inline select{height:44px;border-radius:11px;background:#F5F1E8;padding:0 12px;font-size:13.5px;width:100%}
 .sheet .actions{display:flex;gap:8px;margin-top:16px}
 .sheet .actions .btn{flex:1}
-.drop{border:2px dashed #CFD6DE;border-radius:16px;padding:22px 14px;text-align:center;color:var(--gray);font-size:13px;background:#FAFBFC;transition:.15s}
+.drop{border:2px dashed #D6CFBF;border-radius:16px;padding:22px 14px;text-align:center;color:var(--gray);font-size:13px;background:#FBF9F3;transition:.15s}
 .drop.over{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
-.kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #F2F4F6;font-size:13.5px;gap:12px}
+.kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #F5F1E8;font-size:13.5px;gap:12px}
 .kv:last-child{border-bottom:0}
 .kv .k{color:var(--ink2);flex:none}
 .kv .v{font-weight:700;text-align:right;word-break:break-all}
 .toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,14px);z-index:80;background:#191F28;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:650;
   opacity:0;pointer-events:none;transition:.24s;max-width:88vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.toast .undo{margin-left:10px;color:#7FB6FF;font-weight:800;font-size:13px;padding:0 2px}
+.toast .undo{margin-left:10px;color:#E8C96D;font-weight:800;font-size:13px;padding:0 2px}
 .toast.act{pointer-events:auto}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* 월별 수입·지출 */
 .mnav{display:flex;align-items:center;gap:5px;flex:none}
-.mnav .marr{width:28px;height:28px;border-radius:9px;background:#F2F4F6;color:var(--ink2);font-size:16px;font-weight:800;display:grid;place-items:center;line-height:1;padding:0 0 2px}
+.mnav .marr{width:28px;height:28px;border-radius:9px;background:#F5F1E8;color:var(--ink2);font-size:16px;font-weight:800;display:grid;place-items:center;line-height:1;padding:0 0 2px}
 .mnav .marr:disabled{opacity:.32}
 .mnav .mlab{font-size:13px;font-weight:800;letter-spacing:-.02em;min-width:84px;text-align:center;white-space:nowrap}
-.mnav .mall{height:28px;padding:0 9px;border-radius:9px;background:#F2F4F6;font-size:11.5px;font-weight:750;color:var(--ink2);white-space:nowrap}
+.mnav .mall{height:28px;padding:0 9px;border-radius:9px;background:#F5F1E8;font-size:11.5px;font-weight:750;color:var(--ink2);white-space:nowrap}
 .mnav .mall.on{background:var(--blue);color:#fff}
 .mchart{display:flex;align-items:stretch;gap:2px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .mchart::-webkit-scrollbar{display:none}
 .mcol{flex:1 1 0;min-width:56px;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 6px;border-radius:12px;transition:background .15s}
-.mcol:hover{background:#F7F9FB}
+.mcol:hover{background:#FAF7F0}
 .mcol.sel{background:var(--blue-l)}
 .mbars{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:92px;width:100%}
 .mbars i{display:block;width:11px;border-radius:4px 4px 2px 2px;transition:height .35s cubic-bezier(.2,.8,.2,1)}
@@ -293,14 +296,14 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .mlegend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px}
 .mstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 2px}
 .mstats.three{grid-template-columns:repeat(3,1fr)}
-.mstats>div{background:#F2F4F6;border-radius:12px;padding:10px 12px;min-width:0}
+.mstats>div{background:#F5F1E8;border-radius:12px;padding:10px 12px;min-width:0}
 .mstats .k{display:block;font-size:11.5px;color:var(--gray);font-weight:650}
 .mstats .v{display:block;font-size:16px;font-weight:800;letter-spacing:-.03em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mstats .v.blue{color:var(--blue-d)} .mstats .v.plus{color:#00873A} .mstats .v.minus{color:var(--red)}
-.mlist{display:flex;flex-direction:column;border-top:1px solid #F2F4F6;margin-top:4px}
-.mrow{display:flex;align-items:center;gap:4px;width:100%;padding:10px 4px;border-bottom:1px solid #F2F4F6;text-align:left;border-radius:10px;transition:background .12s}
+.mlist{display:flex;flex-direction:column;border-top:1px solid #F5F1E8;margin-top:4px}
+.mrow{display:flex;align-items:center;gap:4px;width:100%;padding:10px 4px;border-bottom:1px solid #F5F1E8;text-align:left;border-radius:10px;transition:background .12s}
 .mrow:last-child{border-bottom:0}
-.mrow:hover{background:#F7F9FB}
+.mrow:hover{background:#FAF7F0}
 .mrow.sel{background:var(--blue-l)}
 .mrow .mm{flex:none;width:34px;font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .mrow .mm small{display:block;font-size:10px;color:var(--gray);font-weight:650}
@@ -310,7 +313,7 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .mrow .mv b.in,.mrow .mv b.rev{color:var(--blue-d)}
 .mrow .mv b.plus{color:#00873A}
 .mrow .mv b.minus{color:var(--red)}
-.mrow .chev{flex:none;color:#B0B8C1;font-size:15px;font-weight:700;margin-left:1px}
+.mrow .chev{flex:none;color:#A9A296;font-size:15px;font-weight:700;margin-left:1px}
 
 /* 목표·현황 대시보드 */
 .goal-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -318,46 +321,46 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .goal-ttl .k{font-size:12.5px;color:var(--gray);font-weight:700}
 .goal-ttl b{font-size:21px;font-weight:800;letter-spacing:-.03em}
 .goal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.goal-stats>div{background:#F2F4F6;border-radius:12px;padding:9px 10px;min-width:0}
+.goal-stats>div{background:#F5F1E8;border-radius:12px;padding:9px 10px;min-width:0}
 .goal-stats small{display:block;font-size:10.5px;color:var(--gray);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .goal-stats b{display:block;font-size:12.5px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
 .goal-note{font-size:11.5px;color:var(--ink2);margin-top:8px}
-.goal-sep{height:1px;background:#F2F4F6;margin:16px 0 14px}
+.goal-sep{height:1px;background:#F5F1E8;margin:16px 0 14px}
 .goal .top em{font-style:normal;font-weight:800;color:var(--ink)}
 .goal .top em.over{color:var(--red)}
 .goal .top em.ok{color:var(--blue-d)}
 .bar i.red{background:var(--red)}
-.fsec{font-size:12.5px;font-weight:800;color:var(--ink2);margin:16px 0 8px;padding-top:12px;border-top:1px solid #F2F4F6}
+.fsec{font-size:12.5px;font-weight:800;color:var(--ink2);margin:16px 0 8px;padding-top:12px;border-top:1px solid #F5F1E8}
 .fsec:first-of-type{border-top:0;padding-top:0;margin-top:8px}
 .fsec small{font-weight:600;color:var(--gray);margin-left:4px}
 label.chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--ink2);margin:2px 0 4px;cursor:pointer}
 label.chk input{width:18px;height:18px;accent-color:var(--blue);flex:none}
-label.chk small{font-size:11px;color:var(--gray);font-weight:600}
+label.chk small{font-size:11px;color:var(--gray);font-weight:600;margin-left:6px}
 label.fld input:disabled{opacity:.5}
-label.fld select{width:100%;height:48px;border-radius:12px;background:#F2F4F6;padding:0 12px;font-size:15px;border:1px solid transparent}
-textarea.txa{width:100%;min-height:84px;border-radius:12px;background:#F2F4F6;border:1px solid transparent;padding:11px 12px;font-size:13.5px;font-family:inherit;line-height:1.5;resize:vertical;outline:0}
+label.fld select{width:100%;height:48px;border-radius:12px;background:#F5F1E8;padding:0 12px;font-size:15px;border:1px solid transparent}
+textarea.txa{width:100%;min-height:84px;border-radius:12px;background:#F5F1E8;border:1px solid transparent;padding:11px 12px;font-size:13.5px;font-family:inherit;line-height:1.5;resize:vertical;outline:0}
 textarea.txa:focus{background:#fff;border-color:var(--blue)}
 
 /* 입금 예정·미수금 */
 .duegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.duegrid>div{background:#F2F4F6;border-radius:12px;padding:10px 9px;min-width:0}
+.duegrid>div{background:#F5F1E8;border-radius:12px;padding:10px 9px;min-width:0}
 .duegrid small{display:block;font-size:10.5px;color:var(--gray);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duegrid b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.03em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duegrid .blue{color:var(--blue-d)} .duegrid .green{color:#00873A} .duegrid .red{color:var(--red)}
 /* 채널별 매출 — 채널 이름 · 금액 · 건수 · 설명 */
-.chrow{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-top:1px solid #F2F4F6}
+.chrow{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-top:1px solid #F5F1E8}
 .chrow:first-child{border-top:0}
-.chrow .ic{width:32px;height:32px;border-radius:11px;background:#F2F4F6;display:grid;place-items:center;font-size:15px;flex:none}
+.chrow .ic{width:32px;height:32px;border-radius:11px;background:#F5F1E8;display:grid;place-items:center;font-size:15px;flex:none}
 .chrow .mid{flex:1;min-width:0}
 .chrow .nm{font-size:13.5px;font-weight:700}
 .chrow .sm{font-size:11.5px;color:var(--gray);margin-top:1px;line-height:1.4}
 .chrow .right{flex:none;text-align:right}
 .chrow .amt{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .chrow .n{font-size:11px;color:var(--gray);font-weight:650}
-.dep{padding:12px 0;border-top:1px solid #F2F4F6}
+.dep{padding:12px 0;border-top:1px solid #F5F1E8}
 .dep:first-child{border-top:0;padding-top:2px}
 .dep-main{display:flex;align-items:flex-start;gap:11px;cursor:pointer}
-.dep-main .ic{width:38px;height:38px;border-radius:12px;background:#F2F4F6;display:grid;place-items:center;font-size:17px;flex:none}
+.dep-main .ic{width:38px;height:38px;border-radius:12px;background:#F5F1E8;display:grid;place-items:center;font-size:17px;flex:none}
 .dep-main .mid{flex:1;min-width:0}
 .dep-main .nm{font-weight:750;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .dep-main .sm{font-size:11.5px;color:var(--gray);margin-top:2px;line-height:1.4}
@@ -369,42 +372,42 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 .dep-act .bar{flex:1;height:7px}
 .dep-act .tog{height:28px;padding:0 9px;font-size:11px}
 .dep-quick{display:flex;gap:6px;align-items:center;margin-top:8px;padding-left:49px}
-.dep-quick input{flex:1;min-width:0;height:36px;border-radius:10px;background:#F2F4F6;padding:0 10px;font-size:13px;font-weight:700;text-align:right}
+.dep-quick input{flex:1;min-width:0;height:36px;border-radius:10px;background:#F5F1E8;padding:0 10px;font-size:13px;font-weight:700;text-align:right}
 .dep-quick .btn.sm{height:36px;padding:0 12px;flex:none}
 
 /* 📊 성취자 수익구조 — 월별 프로젝트 로드맵(오픈 월·객단가·인원·전환율 → 매출·필요 유입) */
 .pmonths{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 3px;margin:0 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pmonths::-webkit-scrollbar{display:none}
-.pmonths button{flex:none;height:32px;padding:0 11px;border-radius:999px;background:#F2F4F6;font-size:12.5px;font-weight:750;color:var(--ink2);white-space:nowrap}
+.pmonths button{flex:none;height:32px;padding:0 11px;border-radius:999px;background:#F5F1E8;font-size:12.5px;font-weight:750;color:var(--ink2);white-space:nowrap}
 .pmonths button.on{background:var(--blue);color:#fff}
 .pmonths button .pmv{margin-left:5px;font-size:10.5px;font-weight:800;color:var(--gray)}
-.pmonths button.on .pmv{color:#D7E8FF}
+.pmonths button.on .pmv{color:#EDE3CF}
 .psum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
-.psum>div{background:#F2F4F6;border-radius:12px;padding:9px 11px;min-width:0}
+.psum>div{background:#F5F1E8;border-radius:12px;padding:9px 11px;min-width:0}
 .psum .k{display:block;font-size:10.5px;color:var(--gray);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .psum .v{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.03em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .psum .v.blue{color:var(--blue-d)} .psum .v.green{color:#00873A} .psum .v.amber{color:#96610A}
 .psum .s{display:block;font-size:10.5px;color:var(--gray);font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgoal{margin:0 0 12px}
 .pgroup{display:block}
-.pgroup-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:14px 0 2px;padding-top:12px;border-top:1px solid #F2F4F6}
+.pgroup-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:14px 0 2px;padding-top:12px;border-top:1px solid #F5F1E8}
 .pgroup-h:first-child{border-top:0;padding-top:0;margin-top:2px}
 .pgroup-h b{font-size:13px;font-weight:800;letter-spacing:-.02em}
 .pgroup-h span{font-size:11px;color:var(--gray);font-weight:650}
-.pitem{padding:10px 0;border-top:1px solid #F2F4F6}
+.pitem{padding:10px 0;border-top:1px solid #F5F1E8}
 .pgroup-h+.pitem{border-top:0;padding-top:4px}
 .pitem .ptop{display:flex;align-items:flex-start;gap:8px}
 .pitem .pnm{flex:1;min-width:0;font-size:14px;font-weight:750;line-height:1.35;word-break:break-word}
 .pitem .pnm .pill{margin-left:4px;vertical-align:1px}
 .pitem .pamt{flex:none;text-align:right;font-size:14px;font-weight:800;letter-spacing:-.02em}
 .pitem .pmeta{font-size:11.5px;color:var(--gray);margin-top:3px;line-height:1.45}
-.pitem .pcalc{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:6px;background:#F7F9FB;border-radius:10px;padding:7px 10px}
+.pitem .pcalc{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:6px;background:#FAF7F0;border-radius:10px;padding:7px 10px}
 .pitem .pcalc span{font-size:11.5px;color:var(--ink2);font-weight:650}
 .pitem .pcalc b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
 .pitem .pcalc b.blue{color:var(--blue-d)}
 .pitem .pcalc small{font-size:10.5px;color:var(--gray);font-weight:650;margin-left:3px}
 .pitem .pact{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
-.pitem .pact button{height:28px;padding:0 10px;border-radius:8px;background:#F2F4F6;font-size:11px;font-weight:750;color:var(--ink2)}
+.pitem .pact button{height:28px;padding:0 10px;border-radius:8px;background:#F5F1E8;font-size:11px;font-weight:750;color:var(--ink2)}
 .pitem .pact button.del{color:var(--red)}
 .ptot{background:var(--blue-l);border-radius:12px;padding:10px 12px;margin:2px 0 12px}
 .ptot .k{display:block;font-size:10.5px;color:#1B4A8A;font-weight:700}
@@ -417,9 +420,9 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 .tx{cursor:pointer}
 /* 집계 제외(지출·수입 아님) */
 .tx.excluded{opacity:.55}
-.tx.excluded .nm{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#B0B8C1}
+.tx.excluded .nm{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#A9A296}
 .tx.excluded .amt,.tx.excluded .amt.in{color:var(--gray)}
-.pill.xgray{background:#EFF1F4;color:#6B7684;border:1px solid #E3E6EA}
+.pill.xgray{background:#F1EDE4;color:#6B7684;border:1px solid #E4DED1}
 .pill.xgray.act{cursor:pointer}
 /* 🔁 중복 거래(집계 제외) — 🚫 지출·수입 아님(회색)과 구분되는 호박색 계열 */
 .tx.dup{opacity:.55;background:linear-gradient(90deg,rgba(245,158,11,.09),rgba(245,158,11,0) 72%)}
@@ -438,9 +441,9 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 .tx-tags{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
 .fchip{height:36px;border-radius:10px;background:#fff;border:1px solid var(--line);padding:0 11px;font-size:12.5px;font-weight:700;color:var(--ink2);flex:none;white-space:nowrap}
 .fchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.bigrow{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-top:1px solid #F2F4F6;cursor:pointer}
+.bigrow{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-top:1px solid #F5F1E8;cursor:pointer}
 .bigrow:first-child{border-top:0}
-.bigrow .ic{width:36px;height:36px;border-radius:11px;background:#F2F4F6;display:grid;place-items:center;font-size:16px;flex:none}
+.bigrow .ic{width:36px;height:36px;border-radius:11px;background:#F5F1E8;display:grid;place-items:center;font-size:16px;flex:none}
 .bigrow .mid{flex:1;min-width:0}
 .bigrow .nm{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .bigrow .memo{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
@@ -465,10 +468,10 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 
 /* 섹션 타이틀 배지 · 카드 구분 */
 .secb{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:8px;font-size:12px;
-  margin-right:7px;vertical-align:-4px;background:#EEF3FB;border:1px solid #E1EAF7}
-.secb.b-blue{background:#E8F1FF;border-color:#CFE0FF}
-.secb.b-green{background:#E7F8EF;border-color:#C6EED8}
-.secb.b-slate{background:#EEF1F5;border-color:#DFE5EC}
+  margin-right:7px;vertical-align:-4px;background:#F2EEE4;border:1px solid #E7E0D0}
+.secb.b-blue{background:#EDF2FC;border-color:#D8E2F6}
+.secb.b-green{background:#EAF4EE;border-color:#C6EED8}
+.secb.b-slate{background:#EFEBE1;border-color:#E0DACC}
 #bizDetail,#bizMonthly,#bizChannelCard{padding-top:16px}
 #bizDetail .card-h h3,#bizMonthly .card-h h3,#bizChannelCard .card-h h3{display:flex;align-items:center;flex-wrap:wrap}
 #bizDetail{border-top:3px solid #3182F6}
@@ -491,42 +494,42 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 #bizGoalCard .mnav .mlab{color:#fff}
 #bizGoalCard .mnav .mall{background:rgba(255,255,255,.13);color:#DCE4F0}
 #bizGoalCard .mnav .mall.on{background:#3182F6;color:#fff}
-#bizGoalCard .goal-ttl .k{color:#93A1B5}
+#bizGoalCard .goal-ttl .k{color:#8F897C}
 #bizGoalCard .goal-ttl b{color:#fff;font-size:25px;letter-spacing:-.035em}
-#bizGoalCard .muted{color:#93A1B5}
+#bizGoalCard .muted{color:#8F897C}
 #bizGoalCard #bizGoalPct{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#fff;font-weight:800}
-#bizGoalCard #bizGoalPct.blue{background:rgba(49,130,246,.3);color:#BBD8FF;border-color:rgba(49,130,246,.5)}
-#bizGoalCard #bizGoalPct.green{background:rgba(0,184,76,.26);color:#9BF2C0;border-color:rgba(0,184,76,.46)}
-#bizGoalCard #bizGoalPct.amber{background:rgba(245,158,11,.24);color:#FFD79A;border-color:rgba(245,158,11,.44)}
+#bizGoalCard #bizGoalPct.blue{background:rgba(49,130,246,.3);color:#EBD9AC;border-color:rgba(49,130,246,.5)}
+#bizGoalCard #bizGoalPct.green{background:rgba(0,184,76,.26);color:#A7E3C2;border-color:rgba(0,184,76,.46)}
+#bizGoalCard #bizGoalPct.amber{background:rgba(245,158,11,.24);color:#F0D88C;border-color:rgba(245,158,11,.44)}
 #bizGoalCard #bizGoalPct.gray{background:rgba(255,255,255,.1);color:#C7D1DF}
 #bizGoalCard .bar{height:12px;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 #bizGoalCard .bar i{background:linear-gradient(90deg,#3182F6 0%,#3FA9F5 52%,#22D3A5 100%);box-shadow:0 0 14px rgba(49,130,246,.55)}
 #bizGoalCard .bar i.g{background:linear-gradient(90deg,#12B76A,#22D3A5)}
 #bizGoalCard .goal-stats>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
-#bizGoalCard .goal-stats small{color:#93A1B5}
+#bizGoalCard .goal-stats small{color:#8F897C}
 #bizGoalCard .goal-stats b{color:#fff;font-size:14px}
-#bizGoalCard .goal-stats>div:nth-child(2) b{color:#7FB6FF}
+#bizGoalCard .goal-stats>div:nth-child(2) b{color:#E8C96D}
 #bizGoalCard #bizGoalInput{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font-weight:750}
-#bizGoalCard #bizGoalInput::placeholder{color:#8B99AE;font-weight:600}
+#bizGoalCard #bizGoalInput::placeholder{color:#918B7E;font-weight:600}
 #bizGoalCard #bizGoalInput:focus{background:rgba(255,255,255,.16);border-color:#5A9BFF}
-#bizGoalCard .tiny{color:#93A1B5}
+#bizGoalCard .tiny{color:#8F897C}
 #bizGoalCard .btn.primary{background:#3182F6;box-shadow:0 6px 16px rgba(49,130,246,.42)}
 
 /* ② 📊 성취자 수익구조 — 중립 카드 + 안쪽 KPI는 화이트, 항목은 B2C(블루)/B2B(오렌지) 틴트로 갈라 보이게 */
-#bizPlanCard{background:linear-gradient(180deg,#FCFDFF 0%,#F3F5F9 100%);border:1.5px solid #E4E9F1;
+#bizPlanCard{background:linear-gradient(180deg,#FDFBF6 0%,#F7F3EA 100%);border:1.5px solid #E7E1D4;
   box-shadow:0 10px 26px rgba(23,50,90,.09)}
-#bizPlanCard .card-h h3{color:#17325A}
-#bizPlanCard #bizPlanSub{color:#5E7899}
-#bizPlanCard .psum>div{background:#fff;border:1px solid #E7ECF3;box-shadow:0 2px 6px rgba(23,50,90,.06)}
-#bizPlanCard .psum .k{color:#6B87A8}
-#bizPlanCard .psum .s{color:#7E94AE}
-#bizPlanCard .psum .v.blue{color:#17325A}
-#bizPlanCard .pgoal .bar{background:#E3E8F0}
-#bizPlanCard .ptot{background:#fff;border:1px solid #E4E9F1;box-shadow:0 2px 6px rgba(23,50,90,.06)}
-#bizPlanCard .pgroup-h{border-top:1px dashed #DCE2EC;padding-top:10px;margin-top:12px}
+#bizPlanCard .card-h h3{color:#1E1B16}
+#bizPlanCard #bizPlanSub{color:#6B655A}
+#bizPlanCard .psum>div{background:#fff;border:1px solid #EAE5D8;box-shadow:0 2px 6px rgba(23,50,90,.06)}
+#bizPlanCard .psum .k{color:#7A7367}
+#bizPlanCard .psum .s{color:#857E71}
+#bizPlanCard .psum .v.blue{color:#1E1B16}
+#bizPlanCard .pgoal .bar{background:#E5DED0}
+#bizPlanCard .ptot{background:#fff;border:1px solid #E7E1D4;box-shadow:0 2px 6px rgba(23,50,90,.06)}
+#bizPlanCard .pgroup-h{border-top:1px dashed #DED7C7;padding-top:10px;margin-top:12px}
 #bizPlanCard .pgroup-h:first-child{border-top:0;padding-top:0;margin-top:2px}
-#bizPlanCard .pgroup-h b{color:#17325A}
-#bizPlanCard .pitem{background:#fff;border:1px solid #E4E9F1;border-radius:14px;padding:10px 12px 10px 17px;
+#bizPlanCard .pgroup-h b{color:#1E1B16}
+#bizPlanCard .pitem{background:#fff;border:1px solid #E7E1D4;border-radius:14px;padding:10px 12px 10px 17px;
   margin:8px 0;box-shadow:0 2px 6px rgba(23,50,90,.055);position:relative;overflow:hidden}
 /* B2C = 블루 #2563EB · B2B = 앰버 오렌지 #EA580C — 틴트·테두리·왼쪽 바를 한 세트로 */
 #bizPlanCard .pitem.k-b2c{background:var(--b2c-soft);border-color:var(--b2c-line)}
@@ -534,77 +537,77 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 #bizPlanCard .pitem::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:5px;border-radius:0 4px 4px 0;background:var(--b2c)}
 #bizPlanCard .pitem.k-b2c::before{background:var(--b2c)}
 #bizPlanCard .pitem.k-b2b::before{background:var(--b2b)}
-#bizPlanCard .pgroup-h+.pitem{border-top:1px solid #E4E9F1;padding-top:10px}
+#bizPlanCard .pgroup-h+.pitem{border-top:1px solid #E7E1D4;padding-top:10px}
 #bizPlanCard .pitem .pcalc{background:#fff;border:1px solid rgba(15,23,42,.07)}
 #bizPlanCard .pitem.k-b2c .pcalc b.blue,#bizPlanCard .pitem.k-b2c .pamt{color:var(--b2c-ink)}
 #bizPlanCard .pitem.k-b2b .pcalc b.blue,#bizPlanCard .pitem.k-b2b .pamt{color:var(--b2b-ink)}
 #bizPlanCard .pitem.k-b2c .pact button{background:#E1EDFF;color:var(--b2c-ink);border:1px solid var(--b2c-line)}
 #bizPlanCard .pitem.k-b2b .pact button{background:#FFEDD5;color:var(--b2b-ink);border:1px solid var(--b2b-line)}
 #bizPlanCard .pitem .pact button.del{background:#FFF0F1;color:var(--red);border-color:#FFD9DD}
-#bizPlanCard .tiny{color:#6B87A8}
+#bizPlanCard .tiny{color:#7A7367}
 /* 🔹 상품별 옵션 — 옵션명 · 금액 × 인원 = 합계 */
 .popts{margin-top:7px;border-top:1px dashed rgba(15,23,42,.12);padding-top:6px}
 .popts .popt{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline;padding:2px 0}
-.popts .popt .onm{font-size:11.5px;font-weight:800;color:#33415C;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.popts .popt .onm em{font-style:normal;font-weight:700;color:#7E94AE;font-size:10.5px}
+.popts .popt .onm{font-size:11.5px;font-weight:800;color:#2B2721;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popts .popt .onm em{font-style:normal;font-weight:700;color:#857E71;font-size:10.5px}
 .popts .popt .osum{font-size:11.5px;font-weight:800;text-align:right;white-space:nowrap}
-.popts .popt .ope{grid-column:1 / -1;font-size:10.5px;font-weight:650;color:#7E94AE}
+.popts .popt .ope{grid-column:1 / -1;font-size:10.5px;font-weight:650;color:#857E71}
 #bizPlanCard .pitem.k-b2c .popts .osum{color:var(--b2c-ink)}
 #bizPlanCard .pitem.k-b2b .popts .osum{color:var(--b2b-ink)}
 .popts .popt.sum{border-top:1px solid rgba(15,23,42,.08);margin-top:3px;padding-top:4px}
-.popts .popt.sum .onm{font-size:10.5px;font-weight:800;color:#5E7899}
+.popts .popt.sum .onm{font-size:10.5px;font-weight:800;color:#6B655A}
 /* 옵션 편집(모달) */
-.optbox{margin:12px 0 0;border:1.5px solid #E4E9F1;border-radius:14px;padding:10px 11px;background:#FBFCFE}
+.optbox{margin:12px 0 0;border:1.5px solid #E7E1D4;border-radius:14px;padding:10px 11px;background:#FCFAF5}
 .optbox-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.optbox-h b{flex:1;font-size:12.5px;font-weight:800;color:#17325A;letter-spacing:-.02em}
+.optbox-h b{flex:1;font-size:12.5px;font-weight:800;color:#1E1B16;letter-spacing:-.02em}
 .optbox-h .add{height:30px;padding:0 11px;border-radius:9px;background:var(--blue);color:#fff;flex:none;
   font-size:11.5px;font-weight:800;box-shadow:0 4px 10px rgba(49,130,246,.3)}
-.optbox .none{font-size:11.5px;color:#7E94AE;font-weight:650;padding:6px 2px 4px;line-height:1.5}
-.optrow{background:#fff;border:1px solid #E7ECF3;border-radius:12px;padding:9px 10px;margin:7px 0}
+.optbox .none{font-size:11.5px;color:#857E71;font-weight:650;padding:6px 2px 4px;line-height:1.5}
+.optrow{background:#fff;border:1px solid #EAE5D8;border-radius:12px;padding:9px 10px;margin:7px 0}
 .optrow .row1{display:flex;align-items:center;gap:8px}
-.optrow .row1 input{flex:1;min-width:0;height:38px;border-radius:10px;background:#F4F6F9;padding:0 11px;font-size:13.5px;font-weight:700}
+.optrow .row1 input{flex:1;min-width:0;height:38px;border-radius:10px;background:#F5F1E8;padding:0 11px;font-size:13.5px;font-weight:700}
 .optrow .row1 .del{flex:none;width:34px;height:34px;border-radius:10px;background:#FFF0F1;color:var(--red);
   font-size:14px;font-weight:800;line-height:1}
 .optrow .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
-.optrow .row2 .f span{display:block;font-size:10.5px;font-weight:750;color:#6B87A8;margin:0 0 3px 2px}
-.optrow .row2 .f input{width:100%;height:38px;border-radius:10px;background:#F4F6F9;padding:0 11px;font-size:13.5px;font-weight:750}
+.optrow .row2 .f span{display:block;font-size:10.5px;font-weight:750;color:#7A7367;margin:0 0 3px 2px}
+.optrow .row2 .f input{width:100%;height:38px;border-radius:10px;background:#F5F1E8;padding:0 11px;font-size:13.5px;font-weight:750}
 .optrow .osum{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:7px;
-  background:#F5F8FC;border-radius:9px;padding:6px 10px}
-.optrow .osum .k{font-size:10.5px;font-weight:750;color:#6B87A8}
-.optrow .osum b{font-size:13px;font-weight:800;color:#17325A}
+  background:#F8F4EA;border-radius:9px;padding:6px 10px}
+.optrow .osum .k{font-size:10.5px;font-weight:750;color:#7A7367}
+.optrow .osum b{font-size:13px;font-weight:800;color:#1E1B16}
 /* 성취자 B2C / 에스플립 B2B 컬러 칩 · 기간 배지 */
 .kchip{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:-.01em;
   border-radius:6px;padding:2px 6px;margin-right:5px;vertical-align:1px;white-space:nowrap}
 .kchip.b2c{background:#fff;color:var(--b2c-ink);border:1px solid var(--b2c-line)}
 .kchip.b2b{background:#fff;color:var(--b2b-ink);border:1px solid var(--b2b-line)}
-.pitem .pper{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#4E6A8F}
-.pill.per{background:#F1F4F9;color:#3F5568;border:1px solid #E3E8F0}
-.pill.ongoing{background:#F3F5F9;color:#6B87A8;border:1px solid #E8ECF2}
+.pitem .pper{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#6B655A}
+.pill.per{background:#F2EEE4;color:#4A453C;border:1px solid #E5DED0}
+.pill.ongoing{background:#F7F3EA;color:#7A7367;border:1px solid #EBE6DA}
 
 /* 📋 목록 | 📅 오픈 달력 전환 */
-.pview{display:flex;gap:4px;background:#E8EDF4;border-radius:12px;padding:3px;margin:0 0 12px}
-.pview button{flex:1;height:33px;border-radius:9px;font-size:12.5px;font-weight:800;color:#5E7899}
-.pview button.on{background:#fff;color:#17325A;box-shadow:0 1px 4px rgba(23,50,90,.14)}
+.pview{display:flex;gap:4px;background:#ECE7DB;border-radius:12px;padding:3px;margin:0 0 12px}
+.pview button{flex:1;height:33px;border-radius:9px;font-size:12.5px;font-weight:800;color:#6B655A}
+.pview button.on{background:#fff;color:#1E1B16;box-shadow:0 1px 4px rgba(23,50,90,.14)}
 /* 📅 오픈 달력 */
-.cal{background:#fff;border:1px solid #E7ECF3;border-radius:16px;padding:12px;box-shadow:0 2px 8px rgba(23,50,90,.06)}
+.cal{background:#fff;border:1px solid #EAE5D8;border-radius:16px;padding:12px;box-shadow:0 2px 8px rgba(23,50,90,.06)}
 .cal-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.cal-h .mlab{flex:1;text-align:center;font-size:14px;font-weight:800;letter-spacing:-.02em;color:#17325A}
-.cal-h .marr{width:30px;height:30px;border-radius:9px;background:#E9EEF5;color:#1F2937;font-size:16px;font-weight:800;
-  display:grid;place-items:center;padding:0 0 2px;flex:none;border:1px solid #DCE3EC}
-.cal-h .marr:hover:not([disabled]){background:#DEE5EE}
+.cal-h .mlab{flex:1;text-align:center;font-size:14px;font-weight:800;letter-spacing:-.02em;color:#1E1B16}
+.cal-h .marr{width:30px;height:30px;border-radius:9px;background:#ECE7DB;color:#1E1B16;font-size:16px;font-weight:800;
+  display:grid;place-items:center;padding:0 0 2px;flex:none;border:1px solid #DED8C9}
+.cal-h .marr:hover:not([disabled]){background:#E2DCCC}
 .cal-h .marr:disabled{opacity:.32}
 .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:2px}
-.cal-dow i{font-style:normal;font-size:10.5px;font-weight:800;color:#8B99AE;text-align:center;padding:2px 0}
+.cal-dow i{font-style:normal;font-size:10.5px;font-weight:800;color:#918B7E;text-align:center;padding:2px 0}
 .cal-dow i:first-child{color:#E0505E} .cal-dow i:last-child{color:#2563EB}
-.cal-week{padding:2px 0 3px;border-top:1px solid #F1F5FB}
+.cal-week{padding:2px 0 3px;border-top:1px solid #F1EBDD}
 .cal-week:first-of-type{border-top:0}
 .cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal-d{height:36px;border-radius:9px;font-size:12px;font-weight:700;color:#2B3A4F;display:flex;align-items:flex-start;
+.cal-d{height:36px;border-radius:9px;font-size:12px;font-weight:700;color:#2B2721;display:flex;align-items:flex-start;
   justify-content:center;padding-top:4px;position:relative}
-.cal-d.out{color:#C3CCD8;font-weight:600}
-.cal-d.act{background:#EEF1F6;color:#33415C;font-weight:800}
-.cal-d.act.out{background:#F7F8FA;color:#A9B3C2}
-.cal-d.today{background:#E2E8F0;color:#0F172A;font-weight:900;box-shadow:inset 0 0 0 1.5px #94A3B8}
+.cal-d.out{color:#C9C2B4;font-weight:600}
+.cal-d.act{background:#EFEBE2;color:#2B2721;font-weight:800}
+.cal-d.act.out{background:#F9F6EF;color:#A9B3C2}
+.cal-d.today{background:#E7E2D8;color:#17140F;font-weight:900;box-shadow:inset 0 0 0 1.5px #94A3B8}
 .cal-d.sel{outline:2px solid #475569;outline-offset:-2px}
 .cal-d .dot{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--b2c)}
 .cal-d .dot.v{background:var(--b2b)}
@@ -616,21 +619,21 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 .cal-bar.b2b{background:linear-gradient(90deg,#EA580C,#F97316);box-shadow:0 2px 6px rgba(234,88,12,.3)}
 .cal-bar .cb-n{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .cal-bar .cb-d{opacity:.86;font-weight:750;flex:none}
-.cal-note{font-size:10.5px;color:#7E94AE;font-weight:700;text-align:center;padding:10px 4px}
-.cal-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:10.5px;color:#6B87A8;font-weight:700;margin-top:9px}
+.cal-note{font-size:10.5px;color:#857E71;font-weight:700;text-align:center;padding:10px 4px}
+.cal-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:10.5px;color:#7A7367;font-weight:700;margin-top:9px}
 .cal-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
-.cal-ongoing,.cal-daylist{margin-top:10px;border-top:1px dashed #E4E9F1;padding-top:9px}
-.cal-ongoing .co-k,.cal-daylist .co-k{font-size:11px;font-weight:800;color:#6B87A8;margin-bottom:6px}
+.cal-ongoing,.cal-daylist{margin-top:10px;border-top:1px dashed #E7E1D4;padding-top:9px}
+.cal-ongoing .co-k,.cal-daylist .co-k{font-size:11px;font-weight:800;color:#7A7367;margin-bottom:6px}
 .cal-chips{display:flex;flex-wrap:wrap;gap:5px}
 .cal-chip{display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 9px;border-radius:999px;
   background:var(--b2c-soft);border:1px solid var(--b2c-line);font-size:11.5px;font-weight:750;color:var(--b2c-ink)}
 .cal-chip.b2b{background:var(--b2b-soft);border-color:var(--b2b-line);color:var(--b2b-ink)}
 .cal-dl{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 9px;border-radius:11px;
-  border:1px solid #E9EEF5;margin-bottom:5px;background:#FCFDFF}
+  border:1px solid #ECE7DB;margin-bottom:5px;background:#FDFBF6}
 .cal-dl:last-child{margin-bottom:0}
-.cal-dl .nm{font-size:12.5px;font-weight:750;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#17325A}
-.cal-dl .meta{font-size:10.5px;color:#6B87A8;font-weight:700;flex:none}
-.cal-dl .amt{font-size:12px;font-weight:800;color:#0F172A;flex:none}
+.cal-dl .nm{font-size:12.5px;font-weight:750;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1E1B16}
+.cal-dl .meta{font-size:10.5px;color:#7A7367;font-weight:700;flex:none}
+.cal-dl .amt{font-size:12px;font-weight:800;color:#17140F;flex:none}
 @media (min-width:1000px){
   #bizGoalCard{padding:24px 22px}
   #bizGoalCard .goal-ttl b{font-size:30px}
@@ -662,6 +665,272 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
   .lock-card{padding:34px 30px 26px}
 }
 @media (max-width:380px){ .hero .big{font-size:29px} .topbar h2{font-size:19px} }
+
+/* ═══════════════════════════════════════════════════════════════
+   2026-12-18.2 — 크림 스톤 × 블랙카드 × 샴페인 골드 럭셔리 레이어
+   (기존 규칙 위에 덮어쓰기만 한다 — 기능·데이터는 그대로)
+   ═══════════════════════════════════════════════════════════════ */
+body{
+  background:
+    radial-gradient(130% 80% at 50% -22%, #FCF9F1 0%, rgba(252,249,241,0) 58%),
+    linear-gradient(180deg,#F6F3EC 0%,#F1EDE3 100%);
+  background-attachment:fixed;
+}
+.topbar{background:linear-gradient(180deg,rgba(245,242,235,.97) 0%,rgba(245,242,235,.78) 100%)}
+.brandline{color:#A2926F;font-size:11px;letter-spacing:.02em;font-weight:800}
+.card{border:1px solid #E7E2D8;box-shadow:0 1px 2px rgba(70,58,38,.035), 0 10px 24px rgba(70,58,38,.055)}
+.card-h h3{letter-spacing:-.028em}
+.card-h .more{color:#8C877C}
+.card-h .more.gold{color:var(--gold-d);font-weight:800}
+.muted,.tiny{color:#8C877C}
+.sync{background:rgba(255,255,255,.8);border-color:#E7E2D8}
+.avatar{background:rgba(255,255,255,.9);border-color:#E7E2D8}
+
+/* --- 버튼·탭·플로팅: 매트 블랙 × 샴페인 골드 --- */
+.btn.primary{background:linear-gradient(150deg,#1E2026,#0E1013);color:#E8C96D;
+  box-shadow:0 8px 20px rgba(17,19,24,.26), inset 0 0 0 1px rgba(212,175,55,.3)}
+.btn.primary:active{transform:translateY(1px)}
+.btn.ghost{background:#F2EDE2;color:#4E493F}
+.btn.ghost2{background:#fff;border-color:#E7E2D8}
+.fab{background:linear-gradient(150deg,#1E2026,#0E1013);color:#E8C96D;
+  box-shadow:0 10px 26px rgba(17,19,24,.34), inset 0 0 0 1px rgba(212,175,55,.32)}
+.tabbar{background:rgba(251,248,242,.95);border-top:1px solid #E7E2D8;padding:5px 3px calc(6px + var(--safe-b))}
+.tabbar button{position:relative;font-size:10.5px;font-weight:700;color:#9C9585;gap:2px}
+.tabbar button .ti{font-size:19px}
+.tabbar button.on{color:#111318}
+.tabbar button.on::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:20px;height:2.5px;
+  border-radius:0 0 3px 3px;background:linear-gradient(90deg,#B9962F,#E8C96D)}
+.tabbar button.on .ti{filter:none;opacity:1}
+@media (max-width:380px){ .tabbar button{font-size:9.5px} .tabbar button .ti{font-size:17px} }
+.side nav button.on{background:#F6F1E5;color:#111318;font-weight:800;box-shadow:inset 2.5px 0 0 var(--gold)}
+.side nav button .ti{filter:grayscale(1);opacity:.6}
+.side .brand .logo{background:linear-gradient(150deg,#1E2026,#0E1013);box-shadow:0 6px 16px rgba(17,19,24,.28)}
+.logo{background:linear-gradient(150deg,#1E2026,#0E1013);color:#E8C96D;box-shadow:0 6px 16px rgba(17,19,24,.28)}
+.lock{background:radial-gradient(120% 90% at 50% -10%, #FBF6E9 0%, #F5F2EB 52%)}
+.lock-card{box-shadow:0 16px 48px rgba(70,58,38,.12);border:1px solid #EFE9DC}
+.lock-note{background:#F7F1E1;color:#6B5A2E;border:1px solid #EBDCA8}
+.seg{background:#F0EBDF}
+.seg button.on{color:#191611}
+
+/* --- 입력·칩·표면 --- */
+label.fld input,label.fld select,.inline input,.inline select,.mpick input,.mpick select,textarea.txa,
+.filters select,.filters input,.search-wrap input,.dep-quick input,.optrow .row1 input,.optrow .row2 .f input,.amtin{background:#F5F1E8;border-color:transparent}
+label.fld input:focus,.inline input:focus,textarea.txa:focus,.amtin:focus{background:#fff;border-color:var(--gold-line)}
+.chips button{background:#F2EDE2;color:#4E493F}
+.chips button.on{background:linear-gradient(150deg,#1E2026,#0E1013);color:#E8C96D}
+.fchip{background:#fff;border-color:#E7E2D8}
+.fchip.on{background:linear-gradient(150deg,#1E2026,#0E1013);border-color:#111318;color:#E8C96D}
+.tog{background:#fff;border-color:#E7E2D8}
+.mnav .marr,.mnav .mall{background:#F2EDE2;color:#4E493F}
+.mnav .mall.on{background:linear-gradient(150deg,#1E2026,#0E1013);color:#E8C96D}
+.pmonths button{background:#F2EDE2}
+.pmonths button.on{background:linear-gradient(150deg,#1E2026,#0E1013);color:#E8C96D}
+.pmonths button.on .pmv{color:#D9C58F}
+.mstats>div,.goal-stats>div,.psum>div,.duegrid>div,.ptot,.pitem .pcalc,.osum{background:#F7F3E9}
+.pview{background:#EEE8DB}
+.pview button{color:#6B655A}
+.pview button.on{color:#191611}
+.cal{box-shadow:0 2px 10px rgba(70,58,38,.06)}
+.cal-h .marr{background:#F1EBDE;border-color:#E4DCCB;color:#2B2721}
+.cal-d{color:#2B2721}
+.cal-d.act{background:#F2EDE2}
+.pill{background:#F2EDE2;color:#8C877C}
+.pill.blue{background:#EFF3FA;color:#1D3E6B}
+.pill.green{background:#EAF4EE;color:#1F7A4D}
+.pill.red{background:#FBEDEC;color:#A6231C}
+.pill.amber{background:#FBF1DC;color:#8A5A00}
+.pill.xgray{background:#F1EDE4;color:#6B655A;border-color:#E4DED1}
+.bar{background:#EAE4D7}
+.bar i{background:linear-gradient(90deg,#B9962F 0%,#D4AF37 55%,#E8C96D 100%)}
+.bar i.g{background:linear-gradient(90deg,#1F7A4D,#5FA37F)}
+.bar i.red{background:linear-gradient(90deg,#A6231C,#D9615A)}
+.row .ic,.bigrow .ic,.chrow .ic,.dep-main .ic,.tx .amt.tr{color:inherit}
+.row .ic,.bigrow .ic,.chrow .ic,.dep-main .ic,.vcheck,.memo-ic{background:#F4EFE4}
+.memo-row.focus{background:#FBF7EC}
+.search-wrap::before{opacity:.45}
+.drop{background:#FBF9F3;border-color:#DCD3C1}
+.mcol.sel,.mrow.sel{background:#F8F1DF}
+.mcol.sel .mlbl,.mcol.sel .mnetv{color:#8C6A1E}
+.mrow.sel .mm{color:#6B5312}
+.banner.blue{background:#F7F1E3;color:#6B5A2E;border-color:#EBDCA8}
+.secb.b-blue{background:#EFF2FA;border-color:#DDE5F3}
+
+/* --- 홈 현금흐름: 크림 스톤 위 에디토리얼 명세서 카드 --- */
+.hero{background:linear-gradient(150deg,#FFFFFF 0%,#FBF7ED 100%);color:var(--ink);border:1px solid #E7E2D8;
+  box-shadow:0 2px 4px rgba(70,58,38,.04), 0 12px 28px rgba(70,58,38,.07);border-radius:22px;padding:20px}
+.hero::after{background:radial-gradient(circle at 50% 50%,rgba(212,175,55,.16),rgba(212,175,55,0) 70%);right:-50px;top:-50px;width:200px;height:200px}
+.hero .lbl{display:flex;align-items:center;gap:6px;color:#8C877C;font-size:12px;font-weight:700;letter-spacing:.02em}
+.hero .heromonth{background:#F5F1E8;color:#191611;border-radius:8px;height:27px;padding:0 7px;font-size:12.5px;font-weight:800;border:1px solid #EAE2D1}
+.hero .big{color:#111318;font-size:34px;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:3px 0 15px}
+.hero .two>div{background:#F7F3E9;border:1px solid #EFE9DB;border-radius:14px;padding:10px 12px}
+.hero .two .k{color:#8C877C}
+.hero .two .v{color:#191611}
+.hero .exclnote{background:#FBF7EC;color:#6B5A2E;border:1px solid #EEE4CB}
+.hero .exclnote b{color:#4E3F1D}
+
+/* --- #goalCard = 매트 블랙카드 금고 --- */
+#goalCard{position:relative;overflow:hidden;color:#EDEAE3;border:1px solid rgba(212,175,55,.22);padding:20px 18px;
+  background:linear-gradient(145deg,#111318 0%,#1A1D23 52%,#1C1F26 100%);
+  box-shadow:0 20px 44px rgba(17,19,24,.36), inset 0 1px 0 rgba(255,255,255,.06)}
+#goalCard::before{content:"";position:absolute;right:-70px;top:-90px;width:240px;height:240px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 40% 40%,rgba(212,175,55,.22),rgba(212,175,55,0) 68%)}
+#goalCard::after{content:"";position:absolute;inset:7px;border-radius:15px;border:1px solid rgba(212,175,55,.13);pointer-events:none}
+#goalCard>*{position:relative;z-index:1}
+#goalCard .card-h{margin-bottom:12px}
+#goalCard .card-h h3{color:#FFF9EC;font-size:13px;font-weight:800;letter-spacing:.02em}
+#goalCard .card-h .more{color:rgba(232,201,109,.9);font-weight:750}
+#goalCard .goal-head .goal-ttl .k,#goalCard .goal-ttl .k{color:rgba(237,234,227,.5)}
+#goalCard .goal-ttl b{color:#FFF9EC;font-size:20px;font-variant-numeric:tabular-nums}
+#goalCard .goal-ttl .muted{color:rgba(237,234,227,.5)}
+#goalCard .goal-head .pill{background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.4);color:#F0D88C;font-weight:800}
+#goalCard .goal-stats>div{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)}
+#goalCard .goal-stats small{color:rgba(237,234,227,.5)}
+#goalCard .goal-stats b{color:#FFF9EC;font-size:13px}
+#goalCard .goal-stats>div:first-child b{color:#F0D88C}
+#goalCard .goal-note{color:rgba(237,234,227,.6)}
+#goalCard .goal-note b{color:#F0D88C}
+#goalCard .goal-note .more{color:#E8C96D!important}
+#goalCard .goal-sep{background:linear-gradient(90deg,rgba(212,175,55,.34) 0%,rgba(212,175,55,.06) 70%,rgba(212,175,55,0) 100%);margin:16px 0 14px}
+#goalCard .goal-cashh{font-size:11px;font-weight:800;letter-spacing:.05em;color:rgba(232,201,109,.72);margin-bottom:12px}
+#goalCard .goal .top{color:#EDEAE3}
+#goalCard .goal .top b{color:#FFF9EC;font-size:13px}
+#goalCard .goal .top span{color:rgba(237,234,227,.55)}
+#goalCard .goal .top em{color:#F0D88C}
+#goalCard .goal .top em.over{color:#FF9AA2}
+#goalCard .goal .top em.ok{color:#9BE3BC}
+#goalCard .goal .tiny{color:rgba(237,234,227,.4)}
+#goalCard .bar{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);height:8px}
+#goalCard .bar i{background:linear-gradient(90deg,#8C6A1E 0%,#D4AF37 58%,#F2DC9B 100%);box-shadow:0 0 12px rgba(212,175,55,.35)}
+#goalCard .bar i.g{background:linear-gradient(90deg,#1F7A4D,#5FA37F);box-shadow:none}
+#goalCard .bar i.red{background:linear-gradient(90deg,#A6231C,#E06A62);box-shadow:none}
+#goalCard .pill.amber{background:rgba(245,158,11,.22);border:1px solid rgba(245,158,11,.4);color:#FFD79A}
+
+/* --- 금고 안: 비전 한 줄 + 5억 마일스톤 --- */
+.vault-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px}
+.vault-eyebrow{flex:1;min-width:0;font-size:9.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:rgba(232,201,109,.62)}
+.vault-eyebrow span{font-family:Georgia,'Times New Roman',serif;font-size:9px;letter-spacing:.26em;color:rgba(232,201,109,.34);margin-left:8px}
+.vault-motto-btn{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.26);
+  color:#E8C96D;font-size:11px;display:grid;place-items:center;line-height:1}
+.vault-motto{font-size:14px;line-height:1.5;font-weight:700;letter-spacing:-.025em;color:#F1EDE3;margin:8px 0 17px;
+  padding-left:12px;border-left:2px solid rgba(212,175,55,.55);word-break:keep-all}
+.vault-motto.empty{color:#8F897C;font-weight:600;border-left-color:rgba(212,175,55,.25)}
+.vault-lbl{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,234,227,.48);font-weight:800}
+.vault-big{font-size:35px;font-weight:800;letter-spacing:-.05em;color:#FFF9EC;line-height:1.08;margin:3px 0 7px;font-variant-numeric:tabular-nums}
+.vault-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:rgba(237,234,227,.6);font-weight:650}
+.vpill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:800;
+  background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.42);color:#F0D88C}
+.msbar{margin:17px 0 2px}
+.mstrack{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.mstrack i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8C6A1E 0%,#D4AF37 55%,#F2DC9B 100%);
+  box-shadow:0 0 14px rgba(212,175,55,.45);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.mspin{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1A1D23;
+  border:2px solid rgba(212,175,55,.5);display:grid;place-items:center;font-size:7px;font-weight:900;color:#E8C96D;line-height:1}
+.mspin.reached{background:linear-gradient(150deg,#E8C96D,#C9A227);border-color:#F6E6B4;color:#1A1409;box-shadow:0 0 12px rgba(232,201,109,.6)}
+.mspin.next{border-color:#F2DC9B;box-shadow:0 0 0 3px rgba(232,201,109,.14)}
+.msrow{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:11px}
+.mscell{text-align:center;min-width:0}
+.mscell b{display:block;font-size:10.5px;font-weight:800;color:rgba(237,234,227,.5);white-space:nowrap;letter-spacing:-.02em}
+.mscell small{display:block;font-size:8.5px;font-weight:800;letter-spacing:.06em;color:rgba(237,234,227,.3);margin-top:1px;white-space:nowrap}
+.mscell.reached b{color:#F0D88C}
+.mscell.next b{color:#FFF9EC}
+.mscell.next small{color:#E8C96D}
+
+/* --- 사업 매출 목표 히어로도 매트 블랙 × 골드로 --- */
+#bizGoalCard{background:linear-gradient(145deg,#111318 0%,#1A1D23 50%,#1C1F26 100%);border:1px solid rgba(212,175,55,.2);
+  box-shadow:0 18px 40px rgba(17,19,24,.34), inset 0 1px 0 rgba(255,255,255,.05)}
+#bizGoalCard::before{background:radial-gradient(circle at 40% 40%,rgba(212,175,55,.26),rgba(212,175,55,0) 68%)}
+#bizGoalCard::after{background:radial-gradient(circle at 50% 50%,rgba(212,175,55,.12),rgba(212,175,55,0) 70%)}
+#bizGoalCard .bar i{background:linear-gradient(90deg,#8C6A1E 0%,#D4AF37 55%,#F2DC9B 100%);box-shadow:0 0 14px rgba(212,175,55,.45)}
+#bizGoalCard .bar i.g{background:linear-gradient(90deg,#1F7A4D,#5FA37F);box-shadow:none}
+#bizGoalCard .mnav .mall.on{background:rgba(212,175,55,.2);color:#F6E6B4;border:1px solid rgba(212,175,55,.36)}
+#bizGoalCard .btn.primary{background:linear-gradient(150deg,#E8C96D,#C9A227);color:#1A1409;box-shadow:0 6px 16px rgba(212,175,55,.28)}
+#bizGoalCard #bizGoalPct{border:1px solid rgba(212,175,55,.36);background:rgba(212,175,55,.16);color:#F6E6B4}
+#bizGoalCard .goal-stats>div:nth-child(2) b{color:#F0D88C}
+#bizDetail{border-top:3px solid var(--gold)}
+#bizMonthly{border-top:3px solid #2E6B4F}
+#bizChannelCard{border-top:3px solid #8C877C}
+#bizPlanCard{background:linear-gradient(180deg,#FFFDF8 0%,#F7F3EA 100%);border:1.5px solid #EAE3D3;box-shadow:0 10px 26px rgba(70,58,38,.07)}
+#bizPlanCard .pitem{box-shadow:0 2px 6px rgba(70,58,38,.05)}
+.secb.b-gold{background:#F8EFD7;border-color:#EBDCA8}
+.kchip.b2c{border-color:var(--b2c-line)}
+.kchip.b2b{border-color:var(--b2b-line)}
+
+/* ═════ 목표·일기 탭 ═════ */
+.vhero{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px;margin-bottom:16px;color:#EDEAE3;
+  background:linear-gradient(145deg,#111318 0%,#1A1D23 50%,#1C1F26 100%);border:1px solid rgba(212,175,55,.22);
+  box-shadow:0 18px 40px rgba(17,19,24,.32), inset 0 1px 0 rgba(255,255,255,.05)}
+.vhero::before{content:"";position:absolute;right:-64px;top:-84px;width:220px;height:220px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 45% 45%,rgba(212,175,55,.24),rgba(212,175,55,0) 68%)}
+.vhero::after{content:"";position:absolute;inset:7px;border-radius:15px;border:1px solid rgba(212,175,55,.12);pointer-events:none}
+.vhero>*{position:relative;z-index:1}
+.vhero-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.vhero-k{flex:1;min-width:0;font-size:9.5px;font-weight:800;letter-spacing:.24em;color:rgba(232,201,109,.72)}
+.vhero-edit{flex:none;height:27px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.055);
+  border:1px solid rgba(212,175,55,.28);color:#E8C96D;font-size:11px;font-weight:750}
+.vhero-quote{font-size:19px;line-height:1.46;font-weight:700;letter-spacing:-.03em;color:#FFF9EC;word-break:keep-all}
+.vhero-quote.empty{color:rgba(237,234,227,.42);font-weight:600;font-size:15px}
+.vhero-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;font-weight:700;color:rgba(237,234,227,.55)}
+.vhero-foot b{color:#F0D88C;font-weight:800}
+.vdot{width:3px;height:3px;border-radius:50%;background:rgba(232,201,109,.6)}
+.vsub{margin:-8px 0 10px}
+.vlist{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.vitem{display:flex;gap:10px;align-items:flex-start;background:#FCFAF4;border:1px solid #EDE6D7;border-radius:16px;
+  padding:13px 12px 12px 14px;position:relative;overflow:hidden}
+.vitem::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;
+  background:linear-gradient(180deg,#D4AF37,#E8C96D);opacity:.45}
+.vitem.done{background:#FBF6E6;border-color:#EBDCA8}
+.vitem.done::before{opacity:1}
+.vcheck{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #DCD2BD;background:#fff;color:#C9C2B2;
+  font-size:12px;font-weight:900;display:grid;place-items:center;margin-top:1px;line-height:1;transition:.15s}
+.vitem.done .vcheck{background:linear-gradient(150deg,#E8C96D,#C9A227);border-color:#C9A227;color:#1A1409;box-shadow:0 3px 10px rgba(201,162,39,.32)}
+.vbody{flex:1;min-width:0}
+.vtitle{font-size:14.5px;font-weight:800;letter-spacing:-.025em;color:#191611;line-height:1.35;word-break:keep-all}
+.vitem.done .vtitle{color:#7A7059}
+.vwhy{font-size:12px;color:#6B655A;line-height:1.52;margin-top:4px;word-break:keep-all;white-space:pre-wrap}
+.vamt{display:inline-flex;align-items:baseline;gap:4px;margin-top:5px;font-size:13px;font-weight:800;color:#8C6A1E;letter-spacing:-.02em}
+.vamt small{font-size:10.5px;color:#A7966F;font-weight:700}
+.vtag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;margin-left:5px;
+  background:#F8EFD7;border:1px solid #EBDCA8;font-size:9.5px;font-weight:800;color:#8C6A1E;vertical-align:1px}
+.vprog{margin-top:9px}
+.vprog .bar{height:6px}
+.vprog .meta{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:700;color:#8C877C;margin-top:5px}
+.vprog .meta b{color:#8C6A1E;font-weight:800}
+.vacts{flex:none;display:flex;flex-direction:column;gap:5px}
+.vacts button{height:26px;min-width:34px;padding:0 8px;border-radius:8px;background:#F5F1E8;font-size:10.5px;font-weight:750;color:#6B655A}
+.vacts button.del{color:#A6231C;background:#FBEDEC}
+.vempty{text-align:center;padding:24px 16px;border:1px dashed #E0D6C0;border-radius:16px;background:#FBF7EE;color:#8C877C;font-size:12.5px;line-height:1.6}
+.vempty b{display:block;font-size:13.5px;color:#191611;margin-bottom:4px;font-weight:800}
+.vempty button{margin-top:11px;height:34px;padding:0 15px;border-radius:999px;background:linear-gradient(150deg,#1E2026,#0E1013);
+  color:#E8C96D;font-size:12px;font-weight:800;border:1px solid rgba(212,175,55,.3)}
+.dlist{display:flex;flex-direction:column;gap:12px;margin-top:2px}
+.ditem{position:relative;background:linear-gradient(180deg,#FFFDF8 0%,#FCF8EF 100%);border:1px solid #E9E1CE;
+  border-radius:16px;padding:15px 15px 12px;box-shadow:0 2px 8px rgba(90,75,45,.05);cursor:pointer}
+.ditem::before{content:"";position:absolute;left:15px;right:15px;top:0;height:2px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,rgba(212,175,55,.75),rgba(232,201,109,0))}
+.ddate{font-family:Georgia,'Times New Roman',serif;font-size:10.5px;letter-spacing:.14em;color:#A98530;font-weight:700}
+.dtitle{display:block;margin:4px 0 0;font-size:16px;font-weight:800;letter-spacing:-.028em;color:#191611;word-break:keep-all;line-height:1.35}
+.dbody{margin-top:7px;font-size:13.5px;line-height:1.72;color:#4E493F;white-space:pre-wrap;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.ditem.open .dbody{display:block;overflow:visible;-webkit-line-clamp:unset}
+.dmore{margin-top:7px;font-size:10.5px;font-weight:800;color:#A98530;letter-spacing:.02em}
+.ditem.open .dmore{display:none}
+.dacts{display:none;gap:6px;justify-content:flex-end;margin-top:10px;border-top:1px dashed #EDE5D2;padding-top:8px}
+.ditem.open .dacts{display:flex}
+.dacts button{height:26px;padding:0 9px;border-radius:8px;background:#F5F1E8;font-size:10.5px;font-weight:750;color:#6B655A}
+.dacts button.del{color:#A6231C;background:#FBEDEC}
+.pchips{margin:0 0 4px}
+.pchips button{font-size:11.5px}
+
+/* 목표 모달: 돈 목표일 때만 금액칸 */
+#visionAmtWrap.hidden{display:none}
+
+@media (min-width:1000px){
+  .vault-big{font-size:42px}
+  .mscell b{font-size:12px}
+  .mscell small{font-size:9.5px}
+  .vhero-quote{font-size:23px}
+  .vitem .vtitle{font-size:15.5px}
+}
 </style>
 </head>
 <body>
@@ -702,6 +971,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
       <button data-view="ledger"><span class="ti">🧾</span>가계부</button>
       <button data-view="biz"><span class="ti">📈</span>사업·매출</button>
       <button data-view="fixed"><span class="ti">🔁</span>고정비·구독</button>
+      <button data-view="goals"><span class="ti">💎</span>목표·일기</button>
     </nav>
     <div class="who" id="sideWho"></div>
   </aside>
@@ -748,8 +1018,16 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 
     <!-- 홈 -->
     <section class="view" id="view-home">
+      <!-- 💎 5억 금고 — 홈 맨 위 블랙카드 금고(비전 한 줄 + 순자산 + 5억 마일스톤 + 이 달 현금흐름) -->
+      <div class="card" id="goalCard">
+        <div class="card-h"><h3>💎 5억 금고</h3><button class="more" id="goalEdit">✏️ 목표·현황</button></div>
+        <div id="goalAssetBox"></div>
+        <div class="goal-sep"></div>
+        <div id="goalCashBox"></div>
+      </div>
+
       <div class="hero">
-        <div class="lbl"><select id="homeMonth" style="background:rgba(255,255,255,.18);color:#fff;border-radius:8px;height:26px;padding:0 6px;font-size:12.5px;font-weight:700"></select>의 현금흐름</div>
+        <div class="lbl"><select id="homeMonth" class="heromonth"></select>의 현금흐름</div>
         <div class="big num" id="homeNet">0원</div>
         <div class="two">
           <div><div class="k">수입</div><div class="v num" id="homeIn">0원</div></div>
@@ -757,14 +1035,6 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         </div>
         <div class="exclnote hidden" id="homeExclNote"></div>
         <div class="exclnote hidden" id="homeDupNote"></div>
-      </div>
-
-
-      <div class="card" id="goalCard">
-        <div class="card-h"><h3>🎯 5억 목표 · 현금흐름</h3><button class="more" id="goalEdit">✏️ 목표·현황 수정</button></div>
-        <div id="goalAssetBox"></div>
-        <div class="goal-sep"></div>
-        <div id="goalCashBox"></div>
       </div>
 
       <div class="card" id="homeMonthly">
@@ -900,6 +1170,34 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         <div class="list" id="cardList"></div>
       </div>
     </section>
+
+    <!-- 목표·일기 — 나의 비전 보드 + 미래 일기 -->
+    <section class="view hidden" id="view-goals">
+      <div class="vhero">
+        <div class="vhero-top">
+          <span class="vhero-k">MY VISION</span>
+          <button type="button" class="vhero-edit" id="visionMottoEdit">✏️ 비전 수정</button>
+        </div>
+        <div class="vhero-quote" id="visionMottoText"></div>
+        <div class="vhero-foot">
+          <span id="visionStat"></span>
+          <span class="vdot" aria-hidden="true"></span>
+          <span id="visionNext"></span>
+        </div>
+      </div>
+
+      <div class="card" id="visionCard">
+        <div class="card-h"><h3><span class="secb b-gold" aria-hidden="true">🎯</span>나의 재정 목표</h3><button class="more gold" id="visionAdd">+ 목표</button></div>
+        <div class="tiny vsub" id="visionSub">이루고 싶은 것을 적어 두면, 이룰 때마다 금빛으로 바뀌어요</div>
+        <div class="vlist" id="visionList"></div>
+      </div>
+
+      <div class="card" id="diaryCard">
+        <div class="card-h"><h3><span class="secb b-gold" aria-hidden="true">🖋️</span>미래 일기</h3><button class="more gold" id="diaryAdd">+ 일기</button></div>
+        <div class="tiny vsub" id="diarySub">이미 이룬 것처럼 현재형으로 써요 · 2027년 12월의 나</div>
+        <div class="dlist" id="diaryList"></div>
+      </div>
+    </section>
   </div>
 
   <nav class="tabbar">
@@ -907,6 +1205,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
     <button data-view="ledger"><span class="ti">🧾</span>가계부</button>
     <button data-view="biz"><span class="ti">📈</span>사업·매출</button>
     <button data-view="fixed"><span class="ti">🔁</span>고정비·구독</button>
+    <button data-view="goals"><span class="ti">💎</span>목표·일기</button>
   </nav>
 </div>
 
@@ -944,10 +1243,10 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         <select id="entryPlanTax" aria-label="현금영수증·세금계산서"></select>
       </div>
       <div class="tiny" id="entryPlanDueHint" style="margin:5px 2px 0">날짜는 몰라도 돼요 · 월만 고르면 그 달 입금 예정으로 쌓여요</div>
-      <select id="entryPlanChannel" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px" aria-label="채널/구분"></select>
+      <select id="entryPlanChannel" style="width:100%;height:44px;border-radius:11px;background:#F5F1E8;padding:0 12px;font-size:13.5px;margin-top:8px" aria-label="채널/구분"></select>
       <div class="tiny" id="entryPlanHint" style="margin:8px 2px 0;line-height:1.45">입금되면 사업·매출 탭에서 <b>✓ 전액 입금</b>만 누르면 돼요</div>
     </div>
-    <input id="entryMemo" placeholder="메모 (선택)" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px">
+    <input id="entryMemo" placeholder="메모 (선택)" style="width:100%;height:44px;border-radius:11px;background:#F5F1E8;padding:0 12px;font-size:13.5px;margin-top:8px">
     <label class="chk" id="entryExclWrap" style="margin-top:10px"><input type="checkbox" id="entryExcluded"><span>🚫 지출·수입 아님 <small>빌려준 돈·보름 돈처럼 내 소비가 아닌 돈은 합계에서 빼요</small></span></label>
     <label class="chk" id="entryDupWrap" style="margin-top:6px"><input type="checkbox" id="entryDuplicate"><span>🔁 중복 거래 <small>같은 거래가 두 번 들어간 경우 — 목록엔 남고 합계에서는 빠져요</small></span></label>
     <div class="actions">
@@ -1040,7 +1339,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
     <div class="inline" style="margin-top:8px">
       <select id="txAccount"></select>
     </div>
-    <input id="txMemo" placeholder="짧은 메모 (예: 월세)" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px">
+    <input id="txMemo" placeholder="짧은 메모 (예: 월세)" style="width:100%;height:44px;border-radius:11px;background:#F5F1E8;padding:0 12px;font-size:13.5px;margin-top:8px">
     <textarea class="txa" id="txDetail" placeholder="상세 메모 — 큰 지출이면 왜·무엇을 냈는지 길게 적어 두세요" style="margin-top:8px"></textarea>
     <div id="txExpOpts">
       <div class="chips" id="txStatusCh" style="margin:12px 0 8px">
@@ -1091,7 +1390,7 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
   <div class="sheet">
     <h3>구독 추가</h3>
     <div class="sub">다음 결제일을 넣으면 타임라인에 떠요</div>
-    <input id="subName" placeholder="서비스 이름" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-bottom:8px">
+    <input id="subName" placeholder="서비스 이름" style="width:100%;height:44px;border-radius:11px;background:#F5F1E8;padding:0 12px;font-size:13.5px;margin-bottom:8px">
     <input class="amtin num" id="subAmount" inputmode="numeric" placeholder="0">
     <div class="inline" style="margin-top:10px">
       <input id="subPay" placeholder="결제수단">
@@ -1164,6 +1463,61 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
   </div>
 </div>
 
+<!-- ══════════ 모달: 나의 비전 한 줄 ══════════ -->
+<div class="modal" id="mottoModal">
+  <div class="sheet">
+    <h3>나의 비전 한 줄</h3>
+    <div class="sub">돈이 데려다줄 삶을 한 문장으로 적어 두세요. 홈 금고에 매일 보여요.</div>
+    <textarea class="txa" id="mottoInput" maxlength="180" style="min-height:96px" placeholder="포르쉐 오너십, 승마, 럭셔리 자기관리, 원하는 모든 경험 — 전부 내 SNS가 사준다"></textarea>
+    <div class="tiny" style="margin:8px 2px 0">예: 911을 몰고 승마장에 가는 아침, 호텔 라운지에서 노트북 여는 하루</div>
+    <div class="actions">
+      <button class="btn ghost" data-close>취소</button>
+      <button class="btn primary" id="mottoSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 모달: 재정 목표 추가/수정 ══════════ -->
+<div class="modal" id="visionModal">
+  <div class="sheet">
+    <h3 id="visionModalTitle">재정 목표 추가</h3>
+    <div class="sub">이루고 싶은 것과, 그게 이뤄지면 어떤 삶인지 적어 두세요</div>
+    <label class="fld"><span>목표 제목</span><input id="visionTitle" maxlength="70" placeholder="예: 2027.12 순자산 5억 달성"></label>
+    <div class="seg" id="visionKind">
+      <button type="button" data-k="money" class="on">💰 돈 목표</button>
+      <button type="button" data-k="life">🌏 경험·라이프</button>
+    </div>
+    <label class="fld" id="visionAmtWrap"><span>목표 금액 (선택)</span><input class="num" id="visionAmount" inputmode="numeric" placeholder="500,000,000"></label>
+    <label class="fld"><span>이루고 싶은 이유 / 그때의 경험</span><textarea class="txa" id="visionWhy" maxlength="400" placeholder="예: 911을 몰고 승마장에 가는 아침, 호텔 라운지에서 노트북 여는 하루"></textarea></label>
+    <label class="chk"><input type="checkbox" id="visionDone"><span>이미 달성했어요 <small>달성한 목표는 금빛으로 바뀝니다</small></span></label>
+    <div class="actions">
+      <button class="btn ghost" data-close>취소</button>
+      <button class="btn primary" id="visionSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 모달: 미래 일기 작성/수정 ══════════ -->
+<div class="modal" id="diaryModal">
+  <div class="sheet">
+    <h3 id="diaryModalTitle">미래 일기 쓰기</h3>
+    <div class="sub">이미 이룬 것처럼, 현재형으로 써요 · 2027년 12월 통장에 5억이 찍혀 있는 오늘 아침의 나</div>
+    <label class="fld"><span>그날의 날짜</span><input id="diaryDate" type="date"></label>
+    <label class="fld"><span>제목</span><input id="diaryTitle" maxlength="70" placeholder="예: 5억이 찍힌 아침, 나는 승마장에 있었다"></label>
+    <label class="fld"><span>일기</span><textarea class="txa" id="diaryBody" maxlength="6000" style="min-height:190px" placeholder="2027년 12월 31일 아침. 통장을 열었더니 500,000,000원이 찍혀 있다. 나는 …"></textarea></label>
+    <div class="tiny" style="margin:2px 2px 6px">이렇게 시작해 보세요</div>
+    <div class="chips pchips" id="diaryHints">
+      <button type="button" data-hint="bank">🕯️ 5억이 찍힌 아침</button>
+      <button type="button" data-hint="porsche">🏎️ 포르쉐 키를 받던 날</button>
+      <button type="button" data-hint="horse">🐎 승마장에서의 오후</button>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" data-close>취소</button>
+      <button class="btn primary" id="diarySave">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════ 모달: 설정·데이터 ══════════ -->
 <div class="modal" id="setModal">
   <div class="sheet">
@@ -1220,7 +1574,7 @@ const SB_KEY = "sb_publishable_LlQofBnccSfardEgnlTrPA_I3TK2415";
 const TABLE  = "finance_state";
 const LS_STATE = "mf_state_v1", LS_SAMPLE = "mf_sample_v1", LS_MODE = "mf_mode_v1";
 /* 캐시 확인용 빌드 표시 — 설정 화면에 보인다(2026-12-18 B2C 블루/B2B 오렌지·상품별 옵션·5억 금고) */
-const MF_BUILD = "2026-12-18.1 · 💎 5억 금고 · B2C 블루 / B2B 오렌지 · 상품 옵션";
+const MF_BUILD = "2026-12-18.2 · 💎 5억 금고 럭셔리 · 목표·일기 · 미래 일기";
 const KINDS = ["식비","카페","교통","쇼핑","의료","주거","통신","보험","세금","구독","모임·회비","카드값","교육","여가","인건비","이체","기타"];
 const INCOME_CATS = ["매출","정산","용돈","이자","기타"];
 const CHANNELS = ["래피드 정산","클래스101","B2B 세금계산서","계좌 직접입금","기타 수입"];
@@ -1388,7 +1742,9 @@ function goalDefaults(){
           assetGoal:500000000, assetGoalDate:"2027-12", assetStart:null, assetCurrent:null,
           assetUseAccounts:true, monthOverrides:{},
           /* 홈 상단 한 문장 — 나중에 생긴 선택 필드. 없던 스냅샷에도 그대로 안전하게 더해진다 */
-          weeklyInsight:"", weeklyInsightAt:null, monthlyFocusGoal:"", monthlyFocusGoalAt:null, monthlyFocusMonth:""};
+          weeklyInsight:"", weeklyInsightAt:null, monthlyFocusGoal:"", monthlyFocusGoalAt:null, monthlyFocusMonth:"",
+          /* 2026-12-18.2 목표·일기 — null이면 아직 안 생긴 필드(첫 렌더에서 기본 예시 세팅) */
+          visionMotto:null, visionGoals:null, futureDiaries:null, visionSeeded:false};
 }
 function emptyState(){
   return {v:1, accounts:[], transactions:[], fixedCosts:[], subscriptions:[], revenue:[],
@@ -1635,9 +1991,9 @@ function windowSeries(full, selected){
   }
   return arr;
 }
-const MKEYS_CASH = [{k:"inc", c:"#3182F6", t:"수입"},{k:"exp", c:"#F04452", t:"지출"},{k:"net", c:"#00B84C", t:"순현금흐름"}];
+const MKEYS_CASH = [{k:"inc", c:"#C0982F", t:"수입"},{k:"exp", c:"#B3453C", t:"지출"},{k:"net", c:"#2E6B4F", t:"순현금흐름"}];
 /* 사업 탭은 사업 매출만 — 일반 수입·지출은 홈·가계부에서 본다 */
-const MKEYS_BIZ = [{k:"rev", c:"#1B64DA", t:"매출(예정 포함)"},{k:"recv", c:"#00B84C", t:"실제 입금"}];
+const MKEYS_BIZ = [{k:"rev", c:"#A98530", t:"매출(예정 포함)"},{k:"recv", c:"#2E6B4F", t:"실제 입금"}];
 function monthShort(k){
   if (!/^\d{4}-\d{2}$/.test(k || "")) return k || "";
   return k.slice(0,4) === String(new Date().getFullYear()) ? (+k.slice(5,7)) + "월" : k.slice(2,4) + "." + (+k.slice(5,7));
@@ -1664,7 +2020,7 @@ function monthlyChartHTML(series, selected, ctx, keys, footFn){
     const bars = keys.map(k => {
       const v = +x[k.k] || 0;
       const h = v > 0 ? Math.max(3, Math.round(v / max * 100)) : 0;
-      const c = (k.k === "net" && v < 0) ? "#F59E0B" : k.c;
+      const c = (k.k === "net" && v < 0) ? "#B3453C" : k.c;
       return `<i style="height:${h}%;background:${c}"></i>`;
     }).join("");
     const lab = multi ? x.m.slice(2,4) + "." + (+x.m.slice(5,7)) : (+x.m.slice(5,7)) + "월";
@@ -1832,7 +2188,7 @@ function renderHome(){
   const exp = counted.filter(t => t.type === "expense" && t.status !== "planned").reduce((s,t)=>s+(+t.amount||0),0);
   const net = inc - exp;
   $("#homeNet").textContent = (net>0?"+":"") + money(net);
-  $("#homeNet").style.color = net < 0 ? "#FFE0E3" : "#fff";
+  $("#homeNet").style.color = net < 0 ? "#B3261E" : "#111318";
   $("#homeIn").textContent = money(inc);
   $("#homeOut").textContent = money(exp);
   const exclTx = txs.filter(isExcluded);
@@ -1886,6 +2242,42 @@ function renderHome(){
     : `<div class="empty"><span class="em">🗓️</span>예정된 결제가 없어요</div>`;
 }
 
+/* ── 💎 5억 금고 (홈 블랙카드) — 비전 한 줄 · 순자산 · 5억 마일스톤 · 이 달 현금흐름 ── */
+const MILE = [
+  {v:100000000, ic:"💎", lb:"1억"},
+  {v:200000000, ic:"🐎", lb:"2억"},
+  {v:350000000, ic:"🏎️", lb:"3.5억"},
+  {v:500000000, ic:"👑", lb:"5억"}
+];
+/* 마일스톤 핀 위치 — 5억(또는 그 이상 목표)을 100%로 본다. 좌우 끝은 잘리지 않게 살짝 안으로 */
+function milestoneList(cur, goal){
+  const base = Math.max(+goal || 0, 500000000);
+  return MILE.map(m => ({
+    v:m.v, ic:m.ic, lb:m.lb,
+    at: Math.max(3, Math.min(97, m.v / base * 100)),
+    reached: cur != null && cur >= m.v
+  }));
+}
+function milestoneHTML(cur, goal){
+  const base = Math.max(+goal || 0, 500000000);
+  const fill = cur == null ? 0 : Math.max(0, Math.min(100, cur / base * 100));
+  const list = milestoneList(cur, goal);
+  const nextIdx = list.findIndex(m => !m.reached);
+  return `<div class="msbar" role="img" aria-label="5억 마일스톤 — 1억·2억·3.5억·5억">
+    <div class="mstrack"><i style="width:${fill.toFixed(1)}%"></i>
+      ${list.map((m, i) => `<span class="mspin ${m.reached ? "reached" : (i === nextIdx ? "next" : "")}" style="left:${m.at.toFixed(1)}%">${m.reached ? "✓" : ""}</span>`).join("")}
+    </div>
+    <div class="msrow">${list.map((m, i) => `<div class="mscell ${m.reached ? "reached" : (i === nextIdx ? "next" : "")}">
+      <b>${m.ic} ${m.lb}</b><small>${m.reached ? "달성" : (i === nextIdx ? "다음 목표" : "")}</small>
+    </div>`).join("")}</div>
+  </div>`;
+}
+/* 비전 한 줄 (한 번도 안 적었으면 기본 문장, 지우면 빈 상태로 둔다) */
+function visionMottoText(){
+  const g = ensureVision();
+  return g.visionMotto == null ? VISION_MOTTO_DEFAULT : String(g.visionMotto);
+}
+
 function renderGoalCard(){
   const box = $("#goalAssetBox"); if (!box) return;
   const m = homeMonth || monthOptions()[0];
@@ -1899,26 +2291,37 @@ function renderGoalCard(){
   let leftM = (gy - now.getFullYear()) * 12 + (gm - (now.getMonth() + 1)) + 1;
   if (leftM < 0) leftM = 0;
   const perM = (remain != null && remain > 0 && leftM > 0) ? Math.ceil(remain / leftM) : null;
+  const motto = visionMottoText();
+  const list = milestoneList(cur, goal);
+  const next = list.find(x => !x.reached);
+
   box.innerHTML = `
-    <div class="goal-head">
-      <div class="goal-ttl"><span class="k">자산 목표</span><b class="num">${won(goal)}</b><span class="muted"> · ${gy}년 ${gm}월까지</span></div>
-      <span class="pill blue num">${cur == null ? "미입력" : pct + "%"}</span>
+    <div class="vault-top">
+      <div class="vault-eyebrow">PRIVATE VAULT <span>MY VISION</span></div>
+      <button type="button" class="vault-motto-btn" id="vaultMottoEdit" aria-label="비전 한 줄 수정" title="비전 한 줄 수정">✏️</button>
     </div>
-    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="vault-motto${motto ? "" : " empty"}" id="vaultMotto">${motto ? esc(motto) : "비전을 한 줄로 적어 두면 매일 여기서 보여요"}</div>
+    <div class="vault-lbl">현재 순자산</div>
+    <div class="vault-big">${cur == null ? "입력 필요" : won(cur)}</div>
+    <div class="vault-meta">
+      <span class="vpill num">${cur == null ? "미입력" : pct + "%"}</span>
+      <span>목표 <b class="num" style="color:#F0D88C;font-weight:800">${wonKo(goal)}</b> · ${gy}.${String(gm).padStart(2, "0")}</span>
+    </div>
+    ${milestoneHTML(cur, goal)}
     <div class="goal-stats">
-      <div><small>실제 현 자산${n.useAcct ? " · 순자산" : " · 수동"}</small><b class="num" title="${cur == null ? "" : esc(won(cur))}">${cur == null ? "입력 필요" : wonKo(cur)}</b></div>
-      <div><small>남은 금액</small><b class="num" title="${remain == null ? "" : esc(won(remain))}">${remain == null ? "—" : wonKo(remain)}</b></div>
+      <div><small>남은 금액${next ? ` · 다음 ${next.lb}` : ""}</small><b class="num" title="${remain == null ? "" : esc(won(remain))}">${next ? wonKo(Math.max(0, next.v - (cur || 0))) : (remain == null ? "—" : wonKo(remain))}</b></div>
       <div><small>${leftM > 0 ? "남은 " + leftM + "개월" : "목표 시점 경과"}</small><b class="num">${perM == null ? "—" : "월 " + short(perM) + "원"}</b></div>
+      <div><small>${next ? "다음 마일스톤" : "목표"}</small><b class="num">${next ? `${next.ic} ${next.lb}` : "👑 달성"}</b></div>
     </div>
     ${n.assetStart != null ? `<div class="goal-note">시작 자산 ${won(n.assetStart)}${cur != null ? ` → 현재 ${won(cur)} <b>(${cur - n.assetStart >= 0 ? "+" : ""}${wonN(cur - n.assetStart)}원)</b>` : ""}</div>` : ""}
-    ${n.useAcct && n.nw.unknown ? `<div class="goal-note">계좌·보증금·부채 중 <b>${n.nw.unknown}개</b>는 금액이 비어 있어요. <button type="button" class="more" data-goto="assets" style="color:var(--blue-d);font-weight:700">자산·부채에서 입력 ›</button></div>` : ""}`;
+    ${n.useAcct && n.nw.unknown ? `<div class="goal-note">계좌·보증금·부채 중 <b>${n.nw.unknown}개</b>는 금액이 비어 있어요. <button type="button" class="more" data-goto="assets" style="color:#E8C96D;font-weight:800">자산·부채에서 입력 ›</button></div>` : ""}`;
 
   const rows = [
     {id:"rev", k:"매출", act:n.actRev, plan:n.planRev, kind:"rev", manual:n.revManual, note:n.revManual ? "이 달 목표 사용 중 — 사업·매출 탭에서 정한 이 달 목표" : "사업·매출 기록(목표·예정 금액) 합계"},
     {id:"exp", k:"지출", act:n.actExp, plan:n.planExp, kind:"exp", manual:n.expManual, note:n.expManual ? "수동 보정값 사용 중" : "가계부 지출(완료) 합계 — 집계 제외·중복 건은 빼고"},
     {id:"sav", k:"저축", act:n.actSav, plan:n.planSav, kind:"sav", manual:n.savManual, note:n.savManual ? "수동 보정값 사용 중" : `수입 ${short(n.s.inc)} − 지출 ${short(n.actExp)}`}
   ];
-  $("#goalCashBox").innerHTML = `<div class="tiny" style="margin-bottom:10px;font-weight:700;color:var(--ink2)">${monthLabel(m)} 현금흐름</div>` + rows.map(r => {
+  $("#goalCashBox").innerHTML = `<div class="goal-cashh">${monthLabel(m)} 현금흐름</div>` + rows.map(r => {
     const raw = r.plan > 0 ? Math.round(r.act / r.plan * 100) : 0;
     const w = Math.max(0, Math.min(100, raw));
     let pctCls = "";
@@ -2124,7 +2527,7 @@ function renderLedger(){
         if (suspect) tags.push(`<span class="pill dash" title="같은 날(±1일)·같은 금액·같은 구분 거래가 또 있어요">🔁 중복 의심</span>`);
         return `
         <div class="tx${excluded ? " excluded" : ""}${dup ? " dup" : ""}" data-tx="${t.id}">
-          <div class="ic" style="width:34px;height:34px;border-radius:10px;background:#F2F4F6;display:grid;place-items:center;font-size:15px">${ICONS[t.cat]||"•"}</div>
+          <div class="ic" style="width:34px;height:34px;border-radius:10px;background:#F5F1E8;display:grid;place-items:center;font-size:15px">${ICONS[t.cat]||"•"}</div>
           <div class="mid">
             <div class="nm">${esc(t.memo || t.cat || "(메모 없음)")}</div>
             <div class="sm">${esc(t.cat||"기타")} · ${esc(t.account||"계좌 미지정")}${t.src==="import"?" · 가져옴":""}</div>
@@ -3127,7 +3530,260 @@ function renderFixed(){
 }
 
 /* ── 전체 렌더 ────────────────────────────────── */
-const TITLES = {home:"홈", ledger:"가계부", biz:"사업·매출", fixed:"고정비·구독"};
+const TITLES = {home:"홈", ledger:"가계부", biz:"사업·매출", fixed:"고정비·구독", goals:"목표·일기"};
+/* ══════════ 💎 목표·일기 — 나의 재정 목표(비전 보드) · 미래 일기 ══════════
+   저장은 기존과 똑같이 goals 안의 선택 필드만 쓴다:
+   goals.visionMotto(한 줄) · goals.visionGoals[] · goals.futureDiaries[] · goals.visionSeeded
+   → mf_state_v1 · Supabase finance_state 스키마·기존 goals 필드는 그대로. */
+const VISION_MOTTO_DEFAULT = "포르쉐 오너십, 승마, 럭셔리 자기관리, 원하는 모든 경험 — 전부 내 SNS가 사준다";
+
+function visionSeedGoals(){
+  const now = new Date().toISOString();
+  return [
+    {id:"vg_seed_1", title:"2027.12 순자산 5억 달성", amount:500000000, kind:"money",
+     why:"5억이 생기면 선택지가 생긴다 — 일도, 시간도, 사는 곳도 내가 고른다", done:false, createdAt:now},
+    {id:"vg_seed_2", title:"포르쉐 오너십", amount:null, kind:"life",
+     why:"911을 직접 몰고 승마장에 가는 아침", done:false, createdAt:now},
+    {id:"vg_seed_3", title:"주 2회 승마 & 프리미엄 자기관리", amount:null, kind:"life",
+     why:"몸과 컨디션에 돈과 시간을 아끼지 않는 삶", done:false, createdAt:now},
+    {id:"vg_seed_4", title:"원하는 나라·호텔 자유롭게 경험하기", amount:null, kind:"life",
+     why:"일정에 쫓기지 않고, 마음에 드는 도시에 한 달쯤 머무는 연습", done:false, createdAt:now}
+  ];
+}
+/* 새 필드는 null(없음)로 두고, 처음 한 번만 기본 예시를 채운다.
+   기존 goals 객체에는 새 키만 더한다 — 매출·자산 목표 같은 원래 값을 덮어쓰지 않는다.
+   사용자가 다 지워도 visionSeeded=true 라 예시가 되살아나지 않는다. */
+function ensureVision(){
+  if (!state.goals || typeof state.goals !== "object") state.goals = {};
+  const g = state.goals;
+  if (g.visionMotto == null) g.visionMotto = VISION_MOTTO_DEFAULT;
+  if (!Array.isArray(g.visionGoals)) g.visionGoals = g.visionSeeded ? [] : visionSeedGoals();
+  if (!g.visionSeeded) g.visionSeeded = true;
+  if (!Array.isArray(g.futureDiaries)) g.futureDiaries = [];
+  return g;
+}
+function visionAssetNow(){
+  return goalNumbers(homeMonth || monthOptions()[0]).currentAsset;
+}
+function monthEndOf(ymStr){
+  const t = String(ymStr || "");
+  if (!/^\d{4}-\d{2}$/.test(t)) return "";
+  const y = +t.slice(0,4), m = +t.slice(5,7);
+  return t + "-" + String(new Date(y, m, 0).getDate()).padStart(2, "0");
+}
+function diaryDateLabel(d){
+  const t = String(d || "").slice(0,10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return "날짜 미정";
+  return t.slice(0,4) + "." + t.slice(5,7) + "." + t.slice(8,10);
+}
+function visionGoalHTML(go, cur){
+  const amount = +go.amount || 0;
+  const isMoney = go.kind === "money" || amount > 0;
+  let prog = "";
+  if (amount > 0) {
+    const p = cur == null ? 0 : Math.max(0, Math.min(100, Math.round(cur / amount * 100)));
+    prog = `<div class="vprog"><div class="bar"><i style="width:${p}%"></i></div>
+      <div class="meta"><span>현재 <b>${cur == null ? "미입력" : short(cur)}</b> / ${short(amount)}</span><span><b>${p}%</b></span></div></div>`;
+  }
+  return `<div class="vitem${go.done ? " done" : ""}" data-goal-row="${esc(go.id)}">
+    <button type="button" class="vcheck" data-goal-toggle="${esc(go.id)}" aria-label="${go.done ? "달성 취소" : "달성 체크"}" title="${go.done ? "달성 취소" : "달성 체크"}">✓</button>
+    <div class="vbody">
+      <div class="vtitle">${esc(go.title)}${isMoney && amount ? `<span class="vtag">돈 목표</span>` : ""}</div>
+      ${go.why ? `<div class="vwhy">${esc(go.why)}</div>` : ""}
+      ${amount > 0 ? `<div class="vamt num">${won(amount)}</div>` : ""}
+      ${prog}
+    </div>
+    <div class="vacts">
+      <button type="button" data-goal-edit="${esc(go.id)}">수정</button>
+      <button type="button" class="del" data-goal-del="${esc(go.id)}">삭제</button>
+    </div>
+  </div>`;
+}
+function diaryHTML(d){
+  return `<article class="ditem" data-diary-row="${esc(d.id)}">
+    <div class="ddate">${diaryDateLabel(d.date)}</div>
+    <h4 class="dtitle">${esc(d.title || "제목 없는 일기")}</h4>
+    <div class="dbody">${esc(d.body || "")}</div>
+    <div class="dmore">더 보기 ⌄</div>
+    <div class="dacts">
+      <button type="button" data-diary-edit="${esc(d.id)}">수정</button>
+      <button type="button" class="del" data-diary-del="${esc(d.id)}">삭제</button>
+    </div>
+  </article>`;
+}
+function renderGoals(){
+  const g = ensureVision();
+  const cur = visionAssetNow();
+  const arr = g.visionGoals;
+  const diaries = g.futureDiaries.slice().sort((a, b) => {
+    const da = String(a.date || ""), db = String(b.date || "");
+    if (da && db && da !== db) return db.localeCompare(da);
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
+
+  const mt = String(g.visionMotto || "");
+  const q = $("#visionMottoText");
+  if (q) {
+    q.textContent = mt || "비전을 한 줄로 적어 보세요 — 돈이 데려다줄 삶";
+    q.classList.toggle("empty", !mt);
+  }
+  const doneN = arr.filter(x => x.done).length;
+  const st = $("#visionStat");
+  if (st) st.innerHTML = `목표 <b>${arr.length}</b>개 · 이룬 것 <b>${doneN}</b>개`;
+  const next = milestoneList(cur, Object.assign(goalDefaults(), g).assetGoal).find(x => !x.reached);
+  const nx = $("#visionNext");
+  if (nx) nx.innerHTML = next ? `다음 마일스톤 <b>${next.ic} ${next.lb}</b>` : "👑 5억 달성";
+
+  const vl = $("#visionList");
+  if (vl) vl.innerHTML = arr.length ? arr.map(go => visionGoalHTML(go, cur)).join("")
+    : `<div class="vempty"><b>아직 적은 목표가 없어요</b>돈으로 사고 싶은 삶을 하나씩 적어 두세요<br><button type="button" id="visionEmptyAdd">+ 첫 목표 적기</button></div>`;
+  const vs = $("#visionSub");
+  if (vs) vs.textContent = arr.length ? "이루고 싶은 것을 적어 두면, 이룰 때마다 금빛으로 바뀌어요" : "돈이 데려다줄 삶을 먼저 그려 두면, 쓰는 돈이 달라져요";
+
+  const dl = $("#diaryList");
+  if (dl) dl.innerHTML = diaries.length ? diaries.map(diaryHTML).join("")
+    : `<div class="vempty"><b>아직 쓴 미래 일기가 없어요</b>2027년 12월, 통장에 5억이 찍혀 있는 오늘 아침 나는 어떤 모습인가요?<br><button type="button" id="diaryEmptyAdd">+ 첫 미래 일기 쓰기</button></div>`;
+  const ds = $("#diarySub");
+  if (ds) ds.textContent = diaries.length
+    ? `미래 일기 ${diaries.length}편 · 이미 이룬 것처럼 현재형으로 써요`
+    : "이미 이룬 것처럼 현재형으로 써요 · 2027년 12월의 나";
+}
+
+/* ── 모달: 재정 목표 ─────────────────────────── */
+let editingVisionId = null, visionKindVal = "money";
+function setVisionKind(k){
+  visionKindVal = k === "life" ? "life" : "money";
+  $$("#visionKind button").forEach(b => b.classList.toggle("on", b.dataset.k === visionKindVal));
+  const wrap = $("#visionAmtWrap");
+  if (wrap) wrap.classList.toggle("hidden", visionKindVal !== "money");
+}
+function openVisionModal(id){
+  const g = ensureVision();
+  editingVisionId = id || null;
+  const it = id ? g.visionGoals.find(x => x.id === id) : null;
+  $("#visionModalTitle").textContent = it ? "재정 목표 수정" : "재정 목표 추가";
+  $("#visionTitle").value = it ? (it.title || "") : "";
+  setVisionKind(it ? (it.kind || ((+it.amount || 0) > 0 ? "money" : "life")) : "money");
+  $("#visionAmount").value = it && it.amount ? (+it.amount).toLocaleString("ko-KR") : "";
+  $("#visionWhy").value = it ? (it.why || "") : "";
+  $("#visionDone").checked = !!(it && it.done);
+  openModal("#visionModal");
+  setTimeout(() => { try { $("#visionTitle").focus({preventScroll:true}); } catch(e){} }, 70);
+}
+function saveVisionGoal(){
+  const title = String($("#visionTitle").value || "").trim();
+  if (!title) { toast("목표 제목을 입력해 주세요"); $("#visionTitle").focus(); return; }
+  const amount = +(String($("#visionAmount").value || "").replace(/[^\d]/g, "")) || 0;
+  const why = String($("#visionWhy").value || "").trim();
+  const done = !!$("#visionDone").checked;
+  const g = ensureVision();
+  const now = new Date().toISOString();
+  if (editingVisionId) {
+    const it = g.visionGoals.find(x => x.id === editingVisionId);
+    if (it) Object.assign(it, {title, amount: amount || null, kind: visionKindVal, why, done, updatedAt: now,
+      doneAt: done ? (it.doneAt || now) : null});
+  } else {
+    g.visionGoals.unshift({id: uid("vg"), title, amount: amount || null, kind: visionKindVal, why, done,
+      createdAt: now, doneAt: done ? now : null});
+  }
+  closeModal($("#visionModal"));
+  save();
+  toast(editingVisionId ? "목표를 수정했어요" : "목표를 추가했어요");
+  editingVisionId = null;
+}
+function removeVisionGoal(id){
+  const g = ensureVision();
+  const i = g.visionGoals.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const item = g.visionGoals[i];
+  g.visionGoals.splice(i, 1);
+  save();
+  toastUndo("목표를 지웠어요", "되돌리기", () => {
+    const g2 = ensureVision();
+    g2.visionGoals.splice(Math.min(i, g2.visionGoals.length), 0, item);
+    save();
+    toast("목표를 되살렸어요");
+  });
+}
+function toggleVisionGoal(id){
+  const g = ensureVision();
+  const it = g.visionGoals.find(x => x.id === id);
+  if (!it) return;
+  it.done = !it.done;
+  it.doneAt = it.done ? new Date().toISOString() : null;
+  save();
+  toast(it.done ? "🎉 하나 이뤘어요 — 금빛으로 바꿨어요" : "달성 체크를 풀었어요");
+}
+
+/* ── 모달: 미래 일기 ─────────────────────────── */
+let editingDiaryId = null;
+const DIARY_HINTS = {
+  bank: "오늘 아침, 통장을 열었다. 500,000,000원. 숫자를 세 번 확인하고도 웃음이 멈추지 않는다. 커피를 내리고 베란다에 서서, 이 돈이 어디서 왔는지 천천히 생각한다 — 밤새 만든 콘텐츠, 수강생들의 후기, 거절하지 않았던 기회들.",
+  porsche: "딜러 앞에 섰다. 열쇠를 손에 쥐는 순간, 손바닥에 닿는 금속의 무게가 이상하게 감동적이다. 시동을 걸고 첫 곡을 고른다. 목적지는 정하지 않았다. 그냥 달리고 싶었다.",
+  horse: "승마장 공기가 좋다. 말의 숨소리와 발굽 소리. 선생님이 오늘은 혼자 돌아 보라고 한다. 긴장했지만 말과 눈이 마주친 순간 몸이 기억한다. 오후엔 스파, 저녁엔 조용한 호텔 라운지에서 노트북을 연다."
+};
+function openDiaryModal(id){
+  const g = ensureVision();
+  editingDiaryId = id || null;
+  const it = id ? g.futureDiaries.find(x => x.id === id) : null;
+  $("#diaryModalTitle").textContent = it ? "미래 일기 수정" : "미래 일기 쓰기";
+  $("#diaryDate").value = it ? String(it.date || "").slice(0,10) : (monthEndOf(Object.assign(goalDefaults(), g).assetGoalDate) || todayStr());
+  $("#diaryTitle").value = it ? (it.title || "") : "";
+  $("#diaryBody").value = it ? (it.body || "") : "";
+  openModal("#diaryModal");
+  if (!it) setTimeout(() => { try { $("#diaryTitle").focus({preventScroll:true}); } catch(e){} }, 70);
+}
+function saveDiary(){
+  const body = String($("#diaryBody").value || "").trim();
+  let title = String($("#diaryTitle").value || "").trim();
+  if (!body && !title) { toast("일기 내용을 적어 주세요"); $("#diaryBody").focus(); return; }
+  if (!title) title = body.split("\n")[0].slice(0, 40);
+  const date = String($("#diaryDate").value || "").slice(0,10) || todayStr();
+  const g = ensureVision();
+  const now = new Date().toISOString();
+  if (editingDiaryId) {
+    const it = g.futureDiaries.find(x => x.id === editingDiaryId);
+    if (it) Object.assign(it, {date, title, body, updatedAt: now});
+  } else {
+    g.futureDiaries.unshift({id: uid("fd"), date, title, body, createdAt: now, updatedAt: now});
+  }
+  closeModal($("#diaryModal"));
+  save();
+  toast(editingDiaryId ? "미래 일기를 고쳤어요" : "미래 일기를 남겼어요 — 그날의 나로");
+  editingDiaryId = null;
+}
+function removeDiary(id){
+  const g = ensureVision();
+  const i = g.futureDiaries.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const item = g.futureDiaries[i];
+  g.futureDiaries.splice(i, 1);
+  save();
+  toastUndo("미래 일기를 지웠어요", "되돌리기", () => {
+    const g2 = ensureVision();
+    g2.futureDiaries.splice(Math.min(i, g2.futureDiaries.length), 0, item);
+    save();
+    toast("미래 일기를 되살렸어요");
+  });
+}
+
+/* ── 모달: 비전 한 줄 ────────────────────────── */
+function openMottoModal(){
+  const g = ensureVision();
+  $("#mottoInput").value = g.visionMotto == null ? VISION_MOTTO_DEFAULT : String(g.visionMotto);
+  openModal("#mottoModal");
+  setTimeout(() => { try { $("#mottoInput").focus({preventScroll:true}); } catch(e){} }, 70);
+}
+function saveMotto(){
+  const g = ensureVision();
+  g.visionMotto = String($("#mottoInput").value || "").trim();
+  closeModal($("#mottoModal"));
+  save();
+  toast(g.visionMotto ? "비전 한 줄을 저장했어요" : "비전 한 줄을 비웠어요");
+}
+
 function renderHeaderOnly(){
   $$(".side nav button, .tabbar button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   $("#viewTitle").textContent = TITLES[view] || "홈";
@@ -3136,7 +3792,7 @@ function renderHeaderOnly(){
 }
 function renderAll(){
   $$(".side nav button, .tabbar button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
-  ["home","ledger","biz","fixed"].forEach(v => $("#view-"+v).classList.toggle("hidden", v !== view));
+  ["home","ledger","biz","fixed","goals"].forEach(v => $("#view-"+v).classList.toggle("hidden", v !== view));
   $("#viewTitle").textContent = TITLES[view] || "홈";
   $("#sideWho").textContent = mode === "sample" ? "샘플 모드 · 저장 안 됨" : (user ? user.email : "");
   const sub = $("#topSub");
@@ -3145,8 +3801,9 @@ function renderAll(){
   if (view === "ledger") renderLedger();
   if (view === "biz") renderBiz();
   if (view === "fixed") renderFixed();
+  if (view === "goals") renderGoals();
   setSync("ok");
-  $("#fab").classList.toggle("hidden", view === "fixed");
+  $("#fab").classList.toggle("hidden", view === "fixed" || view === "goals");
 }
 
 /* ── 화면 전환 ────────────────────────────────── */
@@ -3575,6 +4232,46 @@ $("#goalSave").addEventListener("click", () => {
   if (Object.keys(prev).length) g.monthOverrides[m] = prev; else delete g.monthOverrides[m];
   state.goals = g;
   closeModal($("#goalModal")); save(); toast("목표와 현황을 저장했어요");
+});
+
+/* ── 목표·일기 이벤트 ─────────────────────────── */
+$("#visionAdd").addEventListener("click", () => openVisionModal());
+$("#diaryAdd").addEventListener("click", () => openDiaryModal());
+$("#visionMottoEdit").addEventListener("click", openMottoModal);
+$("#mottoSave").addEventListener("click", saveMotto);
+$("#visionSave").addEventListener("click", saveVisionGoal);
+$("#diarySave").addEventListener("click", saveDiary);
+$$("#visionKind button").forEach(b => b.addEventListener("click", () => setVisionKind(b.dataset.k)));
+$("#visionAmount").addEventListener("input", e => {
+  const v = String(e.target.value || "").replace(/[^\d]/g, "");
+  e.target.value = v ? (+v).toLocaleString("ko-KR") : "";
+});
+$$("#diaryHints button").forEach(b => b.addEventListener("click", () => {
+  const h = DIARY_HINTS[b.dataset.hint]; if (!h) return;
+  const ta = $("#diaryBody");
+  ta.value = String(ta.value || "").trim() ? String(ta.value).replace(/\s+$/, "") + "\n\n" + h : h;
+  try { ta.focus({preventScroll:true}); } catch(e) {}
+}));
+/* 홈 금고 안 비전 수정 버튼 — 금고는 매번 다시 그려지므로 #goalCard에서 위임 */
+$("#goalCard").addEventListener("click", e => {
+  if (e.target.closest("#vaultMottoEdit")) openMottoModal();
+});
+/* 목표·일기 목록 — 카드가 계속 다시 그려지므로 화면 단위 위임 */
+$("#view-goals").addEventListener("click", e => {
+  const gt = e.target.closest("[data-goal-toggle]");
+  if (gt) { toggleVisionGoal(gt.dataset.goalToggle); return; }
+  const ge = e.target.closest("[data-goal-edit]");
+  if (ge) { openVisionModal(ge.dataset.goalEdit); return; }
+  const gd = e.target.closest("[data-goal-del]");
+  if (gd) { removeVisionGoal(gd.dataset.goalDel); return; }
+  const de = e.target.closest("[data-diary-edit]");
+  if (de) { openDiaryModal(de.dataset.diaryEdit); return; }
+  const dd = e.target.closest("[data-diary-del]");
+  if (dd) { removeDiary(dd.dataset.diaryDel); return; }
+  if (e.target.closest("#visionEmptyAdd")) { openVisionModal(); return; }
+  if (e.target.closest("#diaryEmptyAdd")) { openDiaryModal(); return; }
+  const row = e.target.closest("[data-diary-row]");
+  if (row && !e.target.closest(".dacts")) row.classList.toggle("open");
 });
 
 /* ── 홈 상단 한 문장 입력 ─────────────────────── */
