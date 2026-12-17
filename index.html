@@ -901,14 +901,22 @@ async function pushState(){
   const snap = snapshot();
   setSync("saving");
   try {
-    await sb.auth.updateUser({data:{finance_state:snap}});
-    if (tableState !== "missing") {
+    // 저장은 finance_state 테이블 upsert 하나만 쓴다.
+    // (user_metadata에 거래 214건을 넣으면 JWT가 60KB+로 비대해져 카카오 로그인이 깨진다 →
+    //  user_metadata는 테이블이 아직 없을 때(tableState === "missing")만 쓰는 폴백으로 남긴다)
+    if (tableState === "missing") {
+      await sb.auth.updateUser({data:{finance_state:snap}});
+    } else {
       const r = await sb.from(TABLE).upsert({
         user_id:user.id, accounts:snap.accounts, transactions:snap.transactions,
         fixed_costs:snap.fixedCosts, subscriptions:snap.subscriptions, revenue:snap.revenue,
         goals:snap.goals, updated_at:snap.updatedAt
       }, {onConflict:"user_id"});
-      tableState = (r && r.error) ? "missing" : "ok";
+      if (r && r.error) {
+        // 테이블이 없거나 막힌 경우에만 메타데이터 폴백으로 한 번 저장
+        tableState = "missing";
+        await sb.auth.updateUser({data:{finance_state:snap}});
+      } else tableState = "ok";
     }
     lastSaved = new Date();
     setSync("ok");
@@ -927,7 +935,12 @@ async function pullState(u){
   if (!remote) remote = fromMeta(u.user_metadata);
   const local = ls.getJSON(LS_STATE);
   const rTs = remote && remote.meta.updatedAt, lTs = local && local.meta && local.meta.updatedAt;
-  if (remote && (!local || !lTs || !rTs || new Date(rTs) >= new Date(lTs))) {
+  const hasRows = s => !!(s && ((s.accounts && s.accounts.length) || (s.transactions && s.transactions.length) || (s.revenue && s.revenue.length)));
+  const localHasData = hasRows(local), remoteHasData = hasRows(remote);
+  // 새 기기·캐시 초기화로 로컬이 사실상 빈 상태(updatedAt만 찍힘)면,
+  // 서버에 데이터가 하나라도 있을 때 시간 비교와 무관하게 서버 데이터를 우선 적용한다.
+  const localBlankRemoteHasData = !localHasData && remoteHasData;
+  if (remote && (localBlankRemoteHasData || !local || !lTs || !rTs || new Date(rTs) >= new Date(lTs))) {
     state = remote;
     ls.setJSON(LS_STATE, state);
     renderAll();
@@ -1006,6 +1019,7 @@ function monthOptions(){
   const set = {};
   state.transactions.forEach(t => { if (t.date) set[ym(t.date)] = 1; });
   state.revenue.forEach(r => { const m = revMonth(r); if (m) set[m] = 1; });
+  // 오늘 날짜의 월은 거래·매출이 0건이어도 항상 선택지에 넣는다(기본 월 = 이번 달)
   const cur = ym(todayStr()); set[cur] = 1;
   return Object.keys(set).sort().reverse();
 }
@@ -1143,7 +1157,9 @@ function renderHome(){
   const months = monthOptions();
   if (!homeMonth || months.indexOf(homeMonth) < 0) {
     const withTx = months.filter(m => state.transactions.some(t => ym(t.date) === m));
-    homeMonth = withTx[0] || months[0];
+    // 기본 월은 언제나 이번 달(오늘 날짜 기준). 이번 달에 거래가 0건이어도 이번 달로 연다.
+    const cur = ym(todayStr());
+    homeMonth = months.indexOf(cur) >= 0 ? cur : (withTx[0] || months[0]);
   }
   const sel = $("#homeMonth");
   sel.innerHTML = months.map(m => `<option value="${m}"${m===homeMonth?" selected":""}>${monthLabel(m)}</option>`).join("");
@@ -1486,14 +1502,14 @@ function bizGoalOf(m){
 }
 function renderBizGoal(){
   const box = $("#bizGoalCard"); if (!box) return;
-  const m = (bizMonth && bizMonth !== "all") ? bizMonth : (dataMonths()[0] || ym(todayStr()));
+  const m = (bizMonth && bizMonth !== "all") ? bizMonth : ym(todayStr());
   const goal = bizGoalOf(m);
   const list = state.revenue.filter(r => revMonth(r) === m);
   const total = list.reduce((s,r)=>s+revTarget(r),0);
   const got = list.reduce((s,r)=>s+revReceived(r),0);
   const remain = Math.max(0, goal.v - total);
   const pct = goal.v > 0 ? Math.round(total / goal.v * 100) : 0;
-  $("#bizGoalMonth").textContent = monthLabel(m) + (bizMonth === "all" ? " · 최신" : "") + (goal.monthOnly ? " · 이 달만" : "");
+  $("#bizGoalMonth").textContent = monthLabel(m) + (bizMonth === "all" ? " · 이번 달" : "") + (goal.monthOnly ? " · 이 달만" : "");
   $("#bizGoalLabel").textContent = goal.v ? won(goal.v) : "목표 미설정";
   const pctEl = $("#bizGoalPct");
   pctEl.textContent = pct + "%";
@@ -1509,7 +1525,7 @@ function renderBizGoal(){
   $("#bizGoalHint").textContent = `${list.length}건 · 목표를 비우고 저장하면 기본 월 목표로 돌아가요`;
 }
 function saveBizGoal(){
-  const m = (bizMonth && bizMonth !== "all") ? bizMonth : (dataMonths()[0] || ym(todayStr()));
+  const m = (bizMonth && bizMonth !== "all") ? bizMonth : ym(todayStr());
   if (!/^\d{4}-\d{2}$/.test(m)) { toast("먼저 월을 골라 주세요"); return; }
   const raw = String($("#bizGoalInput").value || "").replace(/[^\d]/g, "");
   const v = raw ? +raw : 0;
@@ -1603,11 +1619,13 @@ function renderBizMonthly(){
   $("#bizMList").innerHTML = monthlyRowsHTML(series, bizMonth, "biz", true);
 }
 function renderBiz(){
+  const monthsAll = monthOptions();
   if (bizMonth == null) {
     const rm = monthlySeries().filter(x => x.revN > 0);
-    bizMonth = rm.length ? rm[rm.length - 1].m : "all";
+    // 기본 선택 월은 이번 달(오늘 날짜 기준). 이번 달 매출이 0건이어도 이번 달로 연다.
+    const cur = ym(todayStr());
+    bizMonth = monthsAll.indexOf(cur) >= 0 ? cur : (rm.length ? rm[rm.length - 1].m : "all");
   }
-  const monthsAll = monthOptions();
   if (bizMonth !== "all" && monthsAll.indexOf(bizMonth) < 0) bizMonth = "all";
 
   const per = {};
