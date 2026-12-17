@@ -167,7 +167,9 @@ with sync_playwright() as p:
               pg.locator("#entryPlanUnit").count() == 0 and pg.locator("#entryPlanHead").count() == 0)
         due_type = pg.get_attribute("#entryPlanDue", "type") or "text"
         check(f"[{tag}] 예정일이 네이티브 date 피커가 아님", due_type != "date", due_type)
-        check(f"[{tag}] 예정일 안내 문구", "12/25" in (pg.get_attribute("#entryPlanDue", "placeholder") or ""),
+        check(f"[{tag}] 입금 예정 '월' 칩 3개 + 예정일은 선택 칸",
+              pg.locator("#entryPlanMonths button").count() == 3
+              and "선택" in (pg.get_attribute("#entryPlanDue", "placeholder") or ""),
               pg.get_attribute("#entryPlanDue", "placeholder"))
         pg.fill("#entryAmount", "500000")
         pg.fill("#entryPlanItem", "검증 · 12월 코칭")

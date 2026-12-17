@@ -71,10 +71,44 @@ label.fld input:focus{background:#fff;border-color:var(--blue)}
 .sync.ok{color:var(--green)}
 .avatar{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:17px;flex:none}
 .view{padding:4px 16px 20px;max-width:760px;margin:0 auto}
+/* 💡·🎯 한 문장 — 모든 탭 공통 최상단 (본문을 가리지 않게 컴팩트) */
+.topmemo{max-width:760px;margin:0 auto;padding:0 16px}
+.topmemo .memo-card{margin-bottom:10px;padding:3px 4px}
+.topmemo .memo-row{padding:7px 9px 8px;gap:8px}
+.topmemo .memo-ic{width:24px;height:24px;border-radius:8px;font-size:12.5px}
+.topmemo .memo-k{font-size:10.5px}
+.topmemo .memo-in{font-size:15px;line-height:1.32;min-height:21px;padding-top:1px}
+.topmemo .memo-x{width:22px;height:22px}
+@media (min-width:1000px){ .topmemo{max-width:880px;padding:0 30px} }
 .banner{display:flex;gap:10px;align-items:flex-start;background:#FFF7E6;color:#8A5A00;border:1px solid #FFE4B3;border-radius:var(--r2);padding:11px 13px;font-size:12.5px;line-height:1.45;margin:0 0 14px}
 .banner b{display:block;font-size:13px;margin-bottom:1px}
 .banner .wline b{display:inline;font-size:inherit;margin:0}
 .banner.blue{background:var(--blue-l);color:#1B4A8A;border-color:#CFE4FF}
+/* ⚠️ 누를 수 있는 경고 카드 — 누르면 바로 아래에 상세 목록이 펼쳐진다 */
+.wgroup{margin:0 0 12px}
+.wgroup .wcard{display:block;width:100%;text-align:left;background:#FFF7E6;color:#8A5A00;border:1px solid #FFE4B3;border-radius:var(--r2);padding:11px 13px;margin:0 0 8px;font-size:12.5px;line-height:1.45;transition:background .12s}
+.wgroup .wcard:hover{background:#FFF1D8}
+.wgroup.open .wcard{margin-bottom:0;border-radius:var(--r2) var(--r2) 0 0;border-bottom-color:transparent;background:#FFF1D8}
+.wcard .wt{display:flex;align-items:center;gap:10px}
+.wcard .wk{flex:1;min-width:0;font-weight:700}
+.wcard .wk b{font-weight:800}
+.wcard .wgo{flex:none;font-size:11.5px;font-weight:800;opacity:.9;white-space:nowrap}
+.wcard .wsub{display:block;font-size:11px;opacity:.72;margin-top:3px}
+.wdet{border:1px solid #FFE4B3;border-top:1px dashed #EFD49C;border-radius:0 0 var(--r2) var(--r2);background:#FFFCF4;padding:2px 12px 6px}
+.wrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 2px;border-top:1px solid #F3E7CC;border-radius:8px}
+.wrow:first-child{border-top:0}
+.wrow:hover{background:#FFF7E6}
+.wrow .mid{flex:1;min-width:0;display:block}
+.wrow .nm{display:block;font-size:13px;font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .sm{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--gray);margin-top:3px;line-height:1.35}
+.wrow .right{flex:none;text-align:right;display:block}
+.wrow .right .amt{display:block;font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap}
+.wrow .right .sm{justify-content:flex-end;margin-top:1px}
+.wrow .go{flex:none;font-size:11px;font-weight:800;color:var(--blue-d);background:var(--blue-l);border-radius:999px;padding:5px 9px;white-space:nowrap}
+/* 입금 예정 '월'만 고르는 칸 */
+.mpick{display:flex;align-items:center;gap:8px;margin-top:4px}
+.mpick .lb{flex:none;font-size:11px;font-weight:650;color:var(--gray)}
+.mpick input,.mpick select{flex:1;min-width:0;height:38px;border-radius:10px;background:#F2F4F6;padding:0 10px;font-size:13px}
 
 .card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:14px}
 .card-h{display:flex;align-items:center;gap:8px;margin-bottom:14px}
@@ -448,20 +482,9 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 
     <div class="banner hidden" id="syncErrBanner" role="status" aria-live="polite"></div>
 
-    <!-- 홈 -->
-    <section class="view" id="view-home">
-      <div class="hero">
-        <div class="lbl"><select id="homeMonth" style="background:rgba(255,255,255,.18);color:#fff;border-radius:8px;height:26px;padding:0 6px;font-size:12.5px;font-weight:700"></select>의 현금흐름</div>
-        <div class="big num" id="homeNet">0원</div>
-        <div class="two">
-          <div><div class="k">수입</div><div class="v num" id="homeIn">0원</div></div>
-          <div><div class="k">지출</div><div class="v num" id="homeOut">0원</div></div>
-        </div>
-        <div class="exclnote hidden" id="homeExclNote"></div>
-        <div class="exclnote hidden" id="homeDupNote"></div>
-      </div>
-
-      <!-- 💡 이번 주 인사이트 · 🎯 이번 달 목표 — 두 줄 한 문장. 눌러서 바로 고치고 Enter·포커스 아웃에 저장 -->
+    <!-- 💡 · 🎯 한 문장 — 탭과 상관없이 늘 맨 위 -->
+    <div class="topmemo" id="topMemo">
+      <!-- 💡 이번 주 인사이트 · 🎯 이번 달 목표 — 홈·가계부·사업·매출·고정비 어느 탭에서도 맨 위에 보인다 -->
       <div class="card memo-card" id="memoCard">
         <div class="memo-row wk" data-memo-row="weekly">
           <span class="memo-ic" aria-hidden="true">💡</span>
@@ -485,6 +508,21 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
           <button type="button" class="memo-x" data-memo-clear="monthly" aria-label="이번 달 목표 지우기" title="지우기">✕</button>
         </div>
       </div>
+    </div>
+
+    <!-- 홈 -->
+    <section class="view" id="view-home">
+      <div class="hero">
+        <div class="lbl"><select id="homeMonth" style="background:rgba(255,255,255,.18);color:#fff;border-radius:8px;height:26px;padding:0 6px;font-size:12.5px;font-weight:700"></select>의 현금흐름</div>
+        <div class="big num" id="homeNet">0원</div>
+        <div class="two">
+          <div><div class="k">수입</div><div class="v num" id="homeIn">0원</div></div>
+          <div><div class="k">지출</div><div class="v num" id="homeOut">0원</div></div>
+        </div>
+        <div class="exclnote hidden" id="homeExclNote"></div>
+        <div class="exclnote hidden" id="homeDupNote"></div>
+      </div>
+
 
       <div class="card" id="goalCard">
         <div class="card-h"><h3>🎯 5억 목표 · 현금흐름</h3><button class="more" id="goalEdit">✏️ 목표·현황 수정</button></div>
@@ -646,11 +684,16 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
         <input id="entryPlanItem" placeholder="서비스명 (예: 12월 코칭)">
         <input id="entryPlanClient" placeholder="거래처 (선택)">
       </div>
-      <div class="inline" style="margin-top:8px">
-        <input id="entryPlanDue" inputmode="numeric" placeholder="입금 예정일 (예: 12/25)" aria-label="입금 예정일 월/일" autocomplete="off">
+      <div style="margin-top:12px">
+        <div class="tiny" style="margin:0 2px 6px;font-weight:700;color:var(--ink2)">입금 예정 월 <span style="font-weight:600;color:var(--gray)">· 날짜는 몰라도 돼요</span></div>
+        <div class="chips" id="entryPlanMonths" style="margin:0 0 4px"></div>
+        <div class="mpick"><span class="lb">다른 달</span><select id="entryPlanMonthPick" aria-label="입금 예정 월 직접 선택"></select></div>
+      </div>
+      <div class="inline" style="margin-top:10px">
+        <input id="entryPlanDue" inputmode="numeric" placeholder="정확한 날짜 (선택)" aria-label="입금 예정일 월/일(선택)" autocomplete="off">
         <select id="entryPlanTax" aria-label="현금영수증·세금계산서"></select>
       </div>
-      <div class="tiny" id="entryPlanDueHint" style="margin:5px 2px 0">비우면 오늘 날짜로 저장돼요</div>
+      <div class="tiny" id="entryPlanDueHint" style="margin:5px 2px 0">날짜는 몰라도 돼요 · 월만 고르면 그 달 입금 예정으로 쌓여요</div>
       <select id="entryPlanChannel" style="width:100%;height:44px;border-radius:11px;background:#F2F4F6;padding:0 12px;font-size:13.5px;margin-top:8px" aria-label="채널/구분"></select>
       <div class="tiny" id="entryPlanHint" style="margin:8px 2px 0;line-height:1.45">입금되면 사업·매출 탭에서 <b>✓ 전액 입금</b>만 누르면 돼요</div>
     </div>
@@ -675,11 +718,14 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
       <label class="fld" style="margin:0"><span>귀속 월</span><input id="bizMonthIn" type="month"></label>
     </div>
     <label class="fld" style="margin-bottom:12px"><span>총액</span><input class="num" id="bizTarget" inputmode="numeric" placeholder="받을 금액"></label>
-    <div class="inline" style="margin-bottom:4px">
-      <label class="fld" style="margin:0"><span>실제 입금액</span><input class="num" id="bizReceived" inputmode="numeric" placeholder="0"></label>
-      <label class="fld" style="margin:0"><span>입금 예정일 (월/일)</span><input id="bizDueDate" inputmode="numeric" placeholder="예: 12/25" autocomplete="off"></label>
+    <label class="fld" style="margin-bottom:12px"><span>실제 입금액</span><input class="num" id="bizReceived" inputmode="numeric" placeholder="0"></label>
+    <div style="margin:0 0 10px">
+      <div class="tiny" style="margin:0 2px 6px;font-weight:700;color:var(--ink2)">입금 예정 월 <span style="font-weight:600;color:var(--gray)">· 날짜는 몰라도 돼요</span></div>
+      <div class="chips" id="bizMonths" style="margin:0 0 4px"></div>
+      <div class="mpick"><span class="lb">다른 달</span><select id="bizMonthPick" aria-label="입금 예정 월 직접 선택"></select></div>
     </div>
-    <div class="tiny" id="bizDueHint" style="margin:0 2px 10px">연도는 지금 연도로 넣어요 · 비우면 미정</div>
+    <label class="fld" style="margin-bottom:0"><span>정확한 입금 날짜 (선택)</span><input id="bizDueDate" inputmode="numeric" placeholder="예: 12/25" autocomplete="off"></label>
+    <div class="tiny" id="bizDueHint" style="margin:6px 2px 10px">날짜를 모르면 월만 골라도 돼요</div>
     <div class="chips" id="bizStatus" style="margin:2px 0 10px"></div>
     <label class="fld"><span>현금영수증 · 전자세금계산서</span><select id="bizTax"></select></label>
     <label class="fld"><span>채널/구분</span><select id="bizChannel"></select></label>
@@ -931,15 +977,77 @@ function dueToMD(due){
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return "";
   return t.slice(0,4) === String(new Date().getFullYear()) ? (+t.slice(5,7)) + "/" + t.slice(8,10) : t;
 }
-function queueDueHint(inputSel, hintSel){
-  const el = $(inputSel), hint = $(hintSel);
-  if (!el || !hint) return;
-  const raw = el.value.trim(), emptyMsg = hint.dataset.empty || "비우면 미정";
-  if (!raw) { hint.textContent = emptyMsg; hint.style.color = ""; return; }
-  const d = parseMD(raw);
-  if (!d) { hint.textContent = "월/일로 적어 주세요 — 예: 12/25"; hint.style.color = "var(--red)"; return; }
-  hint.textContent = "→ " + d.replace(/-/g, ".") + " (" + DOW[new Date(d + "T00:00:00").getDay()] + ")로 저장돼요";
-  hint.style.color = "";
+/* ── 입금 예정 '월'만 고르기 — 정확한 날짜를 몰라도 되게 ──────── */
+const pad2 = n => String(n).padStart(2, "0");
+/* 이번 달·다음 달·다다음 달 칩 (오늘 기준) */
+function planMonths(){
+  const t = new Date(), out = [];
+  for (let i = 0; i < 3; i++){
+    const d = new Date(t.getFullYear(), t.getMonth() + i, 1);
+    out.push({v: d.getFullYear() + "-" + pad2(d.getMonth() + 1),
+      label: (i === 0 ? "이번 달 " : i === 1 ? "다음 달 " : "다다음 달 ") + (d.getMonth() + 1) + "월"});
+  }
+  return out;
+}
+/* "2026-12" → "12월" (올해가 아니면 "2027.01") */
+function monthOnlyLabel(m){
+  const s = String(m || "");
+  if (!/^\d{4}-\d{2}$/.test(s)) return "";
+  return s.slice(0,4) === String(new Date().getFullYear()) ? ((+s.slice(5,7)) + "월") : (s.slice(0,4) + "." + s.slice(5,7));
+}
+/* '다른 달' 선택지 — 지난 12개월 ~ 다음 24개월 */
+function monthOptionsKV(nBack, nFwd){
+  const t = new Date(), out = [];
+  for (let i = -nBack; i <= nFwd; i++){
+    const d = new Date(t.getFullYear(), t.getMonth() + i, 1);
+    out.push({v: d.getFullYear() + "-" + pad2(d.getMonth() + 1), label: d.getFullYear() + "년 " + (d.getMonth() + 1) + "월"});
+  }
+  return out;
+}
+function fillMonthPick(kind){
+  const pick = kind === "entry" ? $("#entryPlanMonthPick") : $("#bizMonthPick");
+  if (!pick) return;
+  pick.innerHTML = `<option value="">다른 달 선택</option>` +
+    monthOptionsKV(12, 24).map(o => `<option value="${o.v}">${o.label}</option>`).join("");
+}
+/* 폼별로 고른 '입금 예정 월' — entry: ＋기록 입금 예정 · biz: 매출·입금예정 모달 */
+const PLAN_PICK = {entry:"", biz:""};
+function planChipsHTML(kind){
+  const sel = PLAN_PICK[kind] || "";
+  const chips = planMonths().map(o => `<button type="button" data-pm="${o.v}" class="${o.v === sel ? "on" : ""}">${o.label}</button>`);
+  if (kind === "biz") chips.push(`<button type="button" data-pm="" class="${sel ? "" : "on"}">미정</button>`);
+  return chips.join("");
+}
+function setPlanMonth(kind, m){
+  PLAN_PICK[kind] = /^\d{4}-\d{2}$/.test(String(m || "")) ? String(m) : "";
+  const box = kind === "entry" ? $("#entryPlanMonths") : $("#bizMonths");
+  if (box) box.innerHTML = planChipsHTML(kind);
+  const pick = kind === "entry" ? $("#entryPlanMonthPick") : $("#bizMonthPick");
+  const label = PLAN_PICK[kind];
+  const isChip = planMonths().some(o => o.v === label);
+  if (pick){
+    // 칩으로 고른 달은 '다른 달' 선택칸을 비워 두고, 칩 밖의 달만 선택칸에 보인다
+    if (label && !isChip && !Array.prototype.some.call(pick.options, o => o.value === label)){
+      const opt = document.createElement("option");
+      opt.value = label; opt.textContent = label.slice(0,4) + "년 " + (+label.slice(5,7)) + "월";
+      pick.appendChild(opt);
+    }
+    pick.value = (label && !isChip) ? label : "";
+  }
+  planHint(kind);
+}
+function planHint(kind){
+  const dueEl = kind === "entry" ? $("#entryPlanDue") : $("#bizDueDate");
+  const hint = kind === "entry" ? $("#entryPlanDueHint") : $("#bizDueHint");
+  if (!dueEl || !hint) return;
+  const raw = (dueEl.value || "").trim();
+  const d = raw ? parseMD(raw) : "";
+  const sel = PLAN_PICK[kind] || "";
+  if (raw && !d){ hint.textContent = "월/일로 적어 주세요 — 예: 12/25 · 비우면 고른 월로만 저장돼요"; hint.style.color = "var(--red)"; return; }
+  if (d){ hint.textContent = "→ " + d.replace(/-/g, ".") + " (" + DOW[new Date(d + "T00:00:00").getDay()] + ")로 저장돼요"; hint.style.color = ""; return; }
+  if (sel){ hint.textContent = monthOnlyLabel(sel) + " 입금 예정으로 저장돼요 · 날짜는 몰라도 돼요"; hint.style.color = ""; return; }
+  hint.textContent = kind === "biz" ? "월을 고르면 그 달 입금 예정으로 잡혀요 · 미정으로 둬도 저장돼요" : "입금 예정 월을 골라 주세요";
+  hint.style.color = kind === "biz" ? "" : "var(--amber)";
 }
 const ym = s => String(s||"").slice(0,7);
 const DOW = ["일","월","화","수","목","금","토"];
@@ -1002,6 +1110,7 @@ let mode = "locked";                 // locked | live | sample
 let sb = null, user = null, tableState = "unknown", pushTimer = null, lastSaved = null;
 let view = "home", homeMonth = null, bizFilter = "all";
 let bizMonth = null, quickPayId = null;
+let bizWarnOpen = "";              // 사업·매출 상단 경고 카드 펼침 상태: "" | "past" | "miss"
 const led = {q:"", month:"all", type:"all", account:"all", cat:"all", bigOnly:false, hideExcl:false, dupOnly:false};
 
 /* ── Supabase ─────────────────────────────────── */
@@ -1783,6 +1892,21 @@ function revPayStatus(r){
   if (rc > 0) return "partial";
   return "planned";
 }
+/* 입금 예정 월 — 새 필드 dueMonth, 없으면 예정일의 달. 둘 다 없으면 ""(미정) */
+function revDueMonth(r){
+  if (!r) return "";
+  if (/^\d{4}-\d{2}$/.test(String(r.dueMonth || ""))) return String(r.dueMonth);
+  const d = String(r.dueDate || "");
+  return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0,7) : "";
+}
+/* 예정일(정확한 날짜) 또는 예정 월이 지났는데 아직 입금 전 */
+function revDuePast(r){
+  if (!r || revPayStatus(r) === "done") return false;
+  const d = String(r.dueDate || "");
+  if (/^\d{4}-\d{2}-\d{2}/.test(d)) return d.slice(0,10) < todayStr();
+  const dm = revDueMonth(r);
+  return !!dm && dm < ym(todayStr());
+}
 function syncRevStatus(r){
   if (r.payStatus === "done") r.status = "settled";
   else if (r.status === "settled") r.status = "pending";
@@ -1888,8 +2012,11 @@ function depRowHTML(r){
   const pct = t > 0 ? Math.max(0, Math.min(100, Math.round(rc / t * 100))) : (rc > 0 ? 100 : 0);
   const cls = ps === "done" ? "green" : ps === "partial" ? "blue" : "amber";
   const icon = r.channel === "래피드 정산" ? "🏦" : r.channel === "클래스101" ? "🎓" : r.channel === "B2B 세금계산서" ? "🧾" : "🏛️";
-  const overdue = ps !== "done" && r.dueDate && r.dueDate < todayStr();
+  const overdue = revDuePast(r);
+  const dm = revDueMonth(r);
   const due = r.dueDate ? ` · 예정일 ${fmtDate(r.dueDate)}${overdue ? " ⚠️" : ""}` : "";
+  /* 날짜 없이 '월'만 있는 기록 — 태그로 짧게 "12월 예정" */
+  const dueTag = (!r.dueDate && dm) ? `<span class="pill ${overdue ? "amber" : "blue"}">${monthOnlyLabel(dm)} 예정${overdue ? " · 지남" : ""}</span>` : "";
   const memo = r.memo ? `<div class="memo">${esc(r.memo)}</div>` : "";
   const tax = revTax(r);
   const unitLine = revUnitLine(r);
@@ -1912,6 +2039,7 @@ function depRowHTML(r){
         <div class="tx-tags">
           <span class="pill ${cls}">${PAY_STATUS[ps]}</span>
           <span class="pill ${TAX_PILL[tax]}">${TAX_STATUS[tax]}</span>
+          ${dueTag}
         </div>
         ${sub ? `<div class="sm">${esc(sub)}</div>` : ""}
         ${memo}
@@ -1948,6 +2076,62 @@ function renderBizMonthly(){
     x => { const d = Math.max(0, x.rev - x.recv); return d > 0 ? {text:"미수 " + short(d), cls:"minus"} : {text: x.rev ? "완납" : "—", cls: ""}; });
   $("#bizMList").innerHTML = bizMonthlyRowsHTML(series, bizMonth);
 }
+/* ── ⏰ 예정일 지난 미입금 / 🧾 증빙 미발행 — 누르면 어떤 건인지 펼침 ── */
+function revWarnRows(kind){
+  if (kind === "past"){
+    return state.revenue.filter(r => revPayStatus(r) !== "done" && revDuePast(r))
+      .sort((a,b) => String(a.dueDate || (revDueMonth(a) + "-01")).localeCompare(String(b.dueDate || (revDueMonth(b) + "-01"))));
+  }
+  return state.revenue.filter(r => revTax(r) === "none")
+    .sort((a,b) => revTarget(b) - revTarget(a));
+}
+function warnRowHTML(r){
+  const t = revTarget(r), rc = revReceived(r), rem = Math.max(0, t - rc);
+  const ps = revPayStatus(r), tax = revTax(r), dm = revDueMonth(r);
+  const when = r.dueDate ? "예정일 " + fmtDate(r.dueDate) + (revDuePast(r) ? " · 지났어요" : "")
+             : dm ? monthOnlyLabel(dm) + " 예정" + (revDuePast(r) ? " · 지났어요" : "") : "날짜 미정";
+  const bits = [r.client, r.channel].filter(Boolean).join(" · ");
+  return `<button type="button" class="wrow" data-revedit="${r.id}" title="눌러서 이 기록 수정">
+    <span class="mid">
+      <span class="nm">${esc(revName(r))}</span>
+      <span class="sm">${bits ? esc(bits) + " · " : ""}${esc(when)}</span>
+      <span class="sm"><span class="pill ${ps === "done" ? "green" : ps === "partial" ? "blue" : "amber"}">${PAY_STATUS[ps]}</span><span class="pill ${TAX_PILL[tax]}">${TAX_STATUS[tax]}</span></span>
+    </span>
+    <span class="right">
+      <span class="amt num">${won(t)}</span>
+      <span class="sm">${rem > 0 ? "미수 " + wonN(rem) + "원" : "완납"}</span>
+    </span>
+    <span class="go">수정</span>
+  </button>`;
+}
+function renderBizWarn(){
+  const box = $("#bizWarn"); if (!box) return;
+  const past = revWarnRows("past"), miss = revWarnRows("miss");
+  if (!past.length && !miss.length){ box.innerHTML = ""; return; }
+  const cards = [];
+  if (past.length) cards.push({k:"past", icon:"⏰", title:"예정일 지난 미입금", rows:past,
+    amt: past.reduce((s,r)=>s+Math.max(0, revTarget(r)-revReceived(r)),0)});
+  if (miss.length) cards.push({k:"miss", icon:"🧾", title:"증빙 미발행", rows:miss,
+    amt: miss.reduce((s,r)=>s+revTarget(r),0)});
+  box.innerHTML = cards.map(c => {
+    const open = bizWarnOpen === c.k;
+    return `<div class="wgroup${open ? " open" : ""}">
+      <button type="button" class="wcard" data-warn="${c.k}" aria-expanded="${open ? "true" : "false"}" aria-controls="bizWarnDet">
+        <span class="wt">
+          <span class="wk">${c.icon} ${esc(c.title)} <b>${c.rows.length}건 · ${money(c.amt)}</b></span>
+          <span class="wgo">${open ? "접기 ▴" : "보기 ›"}</span>
+        </span>
+        <span class="wsub">전체 기간 기준 · 눌러서 어떤 건인지 확인</span>
+      </button>
+      ${open ? `<div class="wdet">${c.rows.map(warnRowHTML).join("")}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+$("#bizWarn").addEventListener("click", e => {
+  const c = e.target.closest("[data-warn]"); if (!c) return;
+  bizWarnOpen = bizWarnOpen === c.dataset.warn ? "" : c.dataset.warn;
+  renderBizWarn();
+});
 function renderBiz(){
   const monthsAll = monthOptions();
   if (bizMonth == null) {
@@ -1969,17 +2153,8 @@ function renderBiz(){
   const got = list.reduce((s,r)=>s+revReceived(r),0);
   const due = Math.max(0, registered - got);
 
-  // 미수·증빙은 고른 달과 상관없이 챙겨야 하는 것이라 전체 기간으로 세고, 기준을 문구에 밝힌다
-  const allOpen = state.revenue.filter(r => revPayStatus(r) !== "done");
-  const past = allOpen.filter(r => r.dueDate && r.dueDate < todayStr());
-  const miss = state.revenue.filter(r => revTax(r) === "none");
-  // 두 경고는 한 줄로 묶어 상단을 가볍게 — 둘 다 '전체 기간' 기준임을 밝힌다
-  const warnBits = [];
-  if (past.length) warnBits.push(`<span class="wline">⏰ 예정일 지난 미입금 <b>${past.length}건 · ${money(past.reduce((s,r)=>s+Math.max(0, revTarget(r)-revReceived(r)),0))}</b></span>`);
-  if (miss.length) warnBits.push(`<span class="wline">🧾 증빙 미발행 <b>${miss.length}건 · ${money(miss.reduce((s,r)=>s+revTarget(r),0))}</b></span>`);
-  $("#bizWarn").innerHTML = warnBits.length
-    ? `<div class="banner"><div><div style="display:flex;flex-direction:column;gap:1px">${warnBits.join("")}</div><div class="tiny" style="color:inherit;opacity:.75;margin-top:3px">전체 기간 기준 · 입금·증빙은 고른 달과 상관없이 챙겨요</div></div></div>`
-    : "";
+  // 미수·증빙은 고른 달과 상관없이 챙겨야 하는 것이라 전체 기간으로 세고, 카드를 누르면 상세 목록을 펼진다
+  renderBizWarn();
 
   const sorted = list.slice()
     .sort((a,b) => (revMonth(b) + "|" + (b.date||"")).localeCompare(revMonth(a) + "|" + (a.date||"")));
@@ -2097,7 +2272,7 @@ function renderEntryCats(){
 function renderEntryMode(){
   const planned = entryType === "planned";
   $("#entryTitle").textContent = planned ? "입금 예정 기록" : "빠른 입력";
-  $("#entrySub").textContent = planned ? "예정 금액·예정일·거래처만 넣으면 입금 예정으로 쌓여요" : "금액만 넣으면 3초 안에 저장돼요";
+  $("#entrySub").textContent = planned ? "예정 금액과 입금 예정 월만 고르면 입금 예정으로 쌓여요" : "금액만 넣으면 3초 안에 저장돼요";
   $("#entryPlanAmtLabel").classList.toggle("hidden", !planned);
   $("#entryCats").classList.toggle("hidden", planned);
   $("#entryDateRow").classList.toggle("hidden", planned);
@@ -2107,7 +2282,7 @@ function renderEntryMode(){
   $("#entryMemo").placeholder = "메모 (선택)";
   $("#entrySave").textContent = planned ? "입금 예정으로 저장" : "저장";
 }
-/* 입금 예정 모드 — 단가·인원 없이 받을 금액 하나만. 예정일은 월/일만 적어도 된다 */
+/* 입금 예정 모드 — 단가·인원 없이 받을 금액 하나만. 정확한 날짜를 몰라도 입금 예정 '월'만 고르면 된다 */
 function openEntry(type){
   $("#entryAmount").value = ""; $("#entryMemo").value = "";
   $("#entryExcluded").checked = false;
@@ -2118,8 +2293,9 @@ function openEntry(type){
   // 입금 예정 폼
   $("#entryPlanItem").value = ""; $("#entryPlanClient").value = "";
   $("#entryPlanDue").value = "";
-  $("#entryPlanDueHint").dataset.empty = "비우면 오늘 날짜로 저장돼요";
-  queueDueHint("#entryPlanDue", "#entryPlanDueHint");
+  PLAN_PICK.entry = ym(todayStr());                 // 기본은 이번 달 — 예정일을 몰라도 월만으로 저장
+  fillMonthPick("entry");
+  setPlanMonth("entry", PLAN_PICK.entry);
   $("#entryPlanTax").innerHTML = Object.keys(TAX_OPTION).map(k => `<option value="${k}">${TAX_OPTION[k]}</option>`).join("");
   $("#entryPlanTax").value = "none";
   $("#entryPlanChannel").innerHTML = CHANNELS.map(c => `<option${c === "계좌 직접입금" ? " selected" : ""}>${c}</option>`).join("");
@@ -2137,7 +2313,15 @@ $("#entryType").addEventListener("click", e => {
   entryCat = entryType === "income" ? "매출" : "식비"; renderEntryCats(); renderEntryMode();
   if (entryType === "planned") setTimeout(()=>$("#entryAmount").focus(), 80);
 });
-$("#entryPlanDue").addEventListener("input", () => queueDueHint("#entryPlanDue", "#entryPlanDueHint"));
+$("#entryPlanDue").addEventListener("input", () => {
+  const d = parseMD($("#entryPlanDue").value.trim());
+  if (d) setPlanMonth("entry", ym(d)); else planHint("entry");
+});
+$("#entryPlanMonths").addEventListener("click", e => {
+  const b = e.target.closest("button[data-pm]"); if (!b) return;
+  setPlanMonth("entry", b.dataset.pm);
+});
+$("#entryPlanMonthPick").addEventListener("change", e => setPlanMonth("entry", e.target.value));
 $("#entryCats").addEventListener("click", e => {
   const b = e.target.closest("button[data-cat]"); if (!b) return;
   entryCat = b.dataset.cat;
@@ -2155,11 +2339,12 @@ $("#entrySave").addEventListener("click", () => {
     const client = $("#entryPlanClient").value.trim();
     if (!item && !client) { toast("서비스명이나 거래처를 적어 주세요"); return; }
     const dueRaw = $("#entryPlanDue").value.trim();
-    if (dueRaw && !parseMD(dueRaw)) { toast("입금 예정일을 월/일로 적어 주세요 — 예: 12/25"); return; }
-    const due = parseMD(dueRaw) || todayStr();
-    const month = ym(due);
+    if (dueRaw && !parseMD(dueRaw)) { toast("정확한 날짜는 월/일로 적어 주세요 — 예: 12/25"); return; }
+    const dueDate = parseMD(dueRaw) || null;
+    const dueMonth = dueDate ? ym(dueDate) : (PLAN_PICK.entry || ym(todayStr()));
+    const month = dueMonth;                              // 월만 골라도 그 달 입금 예정으로 집계
     state.revenue.unshift({                              // 기존 revenue 배열에 입금 예정(payStatus:planned)으로 저장
-      id:uid("r"), date: due || todayStr(), month, dueDate: due || null,
+      id:uid("r"), date: dueDate || (month + "-01"), month, dueMonth, dueDate,
       item, client, channel: $("#entryPlanChannel").value || "계좌 직접입금",
       taxStatus: $("#entryPlanTax").value || "none",
       target: amt, amount: amt, received: 0,
@@ -2169,7 +2354,7 @@ $("#entrySave").addEventListener("click", () => {
     closeModal($("#entryModal"));
     if (view === "biz") bizMonth = month;
     save();
-    toast("입금 예정으로 저장했어요 · " + money(amt));
+    toast("입금 예정으로 저장했어요 · " + money(amt) + (dueDate ? " · " + fmtDate(dueDate) : " · " + monthOnlyLabel(dueMonth)));
     return;
   }
   if (!amt) { toast("금액을 입력해 주세요"); return; }
@@ -2204,8 +2389,12 @@ function openBizEdit(id){
   const m = r ? revMonth(r) : (bizMonth && bizMonth !== "all" ? bizMonth : ym(todayStr()));
   $("#bizMonthIn").value = /^\d{4}-\d{2}$/.test(m) ? m : ym(todayStr());
   $("#bizDueDate").value = r && r.dueDate ? dueToMD(r.dueDate) : "";
-  $("#bizDueHint").dataset.empty = "연도는 지금 연도로 넣어요 · 비우면 미정";
-  queueDueHint("#bizDueDate", "#bizDueHint");
+  fillMonthPick("biz");
+  setPlanMonth("biz", r ? revDueMonth(r) : "");          // 예정 월 — 예정일이 있으면 그 달, 없으면 미정
+  if (r && r.dueDate && !$("#bizDueDate").value){
+    $("#bizDueHint").textContent = "저장된 예정일(" + String(r.dueDate).slice(0,10) + ") 형식이 낯설어요 — 월/일로 다시 적으면 정리돼요";
+    $("#bizDueHint").style.color = "var(--amber)";
+  }
   $("#bizTarget").value = r ? (+revTarget(r)).toLocaleString("ko-KR") : "";
   $("#bizReceived").value = r ? (+revReceived(r)).toLocaleString("ko-KR") : "";
   $("#bizTax").innerHTML = Object.keys(TAX_OPTION).map(k => `<option value="${k}">${TAX_OPTION[k]}</option>`).join("");
@@ -2213,9 +2402,6 @@ function openBizEdit(id){
   $("#bizChannel").innerHTML = CHANNELS.map(c => `<option${r && r.channel === c ? " selected" : ""}>${c}</option>`).join("");
   if (!r) $("#bizChannel").value = "계좌 직접입금";
   $("#bizMemo").value = r ? (r.memo || "") : "";
-  $("#bizDueHint").textContent = (r && r.dueDate && !parseMD($("#bizDueDate").value))
-    ? "예정일을 월/일로 다시 적어 주세요 — 예: 12/25"
-    : $("#bizDueHint").textContent;
   renderBizStatusChips();
   openModal("#bizModal");
 }
@@ -2228,7 +2414,15 @@ $("#bizStatus").addEventListener("click", e => {
   const v = e.target.value.replace(/[^\d]/g, "");
   e.target.value = v ? (+v).toLocaleString("ko-KR") : "";
 }));
-$("#bizDueDate").addEventListener("input", () => queueDueHint("#bizDueDate", "#bizDueHint"));
+$("#bizDueDate").addEventListener("input", () => {
+  const d = parseMD($("#bizDueDate").value.trim());
+  if (d) setPlanMonth("biz", ym(d)); else planHint("biz");
+});
+$("#bizMonths").addEventListener("click", e => {
+  const b = e.target.closest("button[data-pm]"); if (!b) return;
+  setPlanMonth("biz", b.dataset.pm);
+});
+$("#bizMonthPick").addEventListener("change", e => setPlanMonth("biz", e.target.value));
 $("#bizGoalSave").addEventListener("click", saveBizGoal);
 $("#bizGoalInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveBizGoal(); } });
 $("#bizSave").addEventListener("click", () => {
@@ -2237,8 +2431,13 @@ $("#bizSave").addEventListener("click", () => {
   if (!target && !received) { toast("총액을 입력해 주세요"); return; }
   const month = /^\d{4}-\d{2}$/.test($("#bizMonthIn").value) ? $("#bizMonthIn").value : ym(todayStr());
   const dueRaw = $("#bizDueDate").value.trim();
-  if (dueRaw && !parseMD(dueRaw)) { toast("입금 예정일을 월/일로 적어 주세요 — 예: 12/25"); return; }
-  const dueDate = parseMD(dueRaw) || (bizEditId ? (state.revenue.find(x => x.id === bizEditId) || {}).dueDate || null : null);
+  if (dueRaw && !parseMD(dueRaw)) { toast("정확한 날짜는 월/일로 적어 주세요 — 예: 12/25"); return; }
+  const parsedDue = parseMD(dueRaw);
+  // 날짜칸을 비우면 '월만' 저장 — 기존 예정일이 색다른 형식(YYYY-MM-DD 아님)이면 훼손 없이 그대로 둔다
+  const oldRec = bizEditId ? state.revenue.find(x => x.id === bizEditId) : null;
+  const legacyDue = oldRec && oldRec.dueDate && !/^\d{4}-\d{2}-\d{2}/.test(String(oldRec.dueDate)) ? oldRec.dueDate : null;
+  const dueDate = parsedDue || legacyDue;
+  const dueMonth = parsedDue ? ym(parsedDue) : (PLAN_PICK.biz || null);
   const item = $("#bizItem").value.trim();
   const client = $("#bizClient").value.trim();
   const channel = $("#bizChannel").value;
@@ -2251,7 +2450,7 @@ $("#bizSave").addEventListener("click", () => {
   else if (ps === "partial") ps = "planned";
   const rec = bizEditId ? state.revenue.find(x => x.id === bizEditId) : null;
   // unitPrice·headcount는 예전 기록에만 있는 값 — 수정해도 지우지 않고 그대로 둔다
-  const fields = {item, client, month, dueDate, target, received: rc, amount: target, channel, memo, payStatus: ps,
+  const fields = {item, client, month, dueDate, dueMonth, target, received: rc, amount: target, channel, memo, payStatus: ps,
                   taxStatus};
   if (rec) {
     Object.assign(rec, fields);

@@ -135,7 +135,10 @@ with sync_playwright() as p:
     bch = page.inner_text("#bizChannels")
     check("채널별 매출 — 전체 매출·기간 표기", "전체 매출" in bch and "2026.11 ~ 2026.12" in bch, bch.replace("\n"," / ")[:120])
     check("채널 설명 4종", all(x in bch for x in ["래피드 정산","클래스101","B2B 세금계산서","계좌 직접입금"]))
-    check("증빙 미발행·미수 경고", page.evaluate("document.querySelectorAll('#bizWarn .banner').length")>=1)
+    check("증빙 미발행·미수 경고 카드", page.evaluate("document.querySelectorAll('#bizWarn .wcard').length")>=1)
+    page.click("#bizWarn .wcard"); page.wait_for_timeout(300)
+    check("경고 카드를 누르면 상세 목록", page.evaluate("document.querySelectorAll('#bizWarn .wdet .wrow').length")>=1)
+    page.click("#bizWarn .wcard"); page.wait_for_timeout(200)
 
     # ── 이번 달 목표 카드 + 서비스·단가·인원·세금 메모 구조
     check("사업 매출 목표 카드", page.is_visible("#bizGoalCard") and "사업 매출 목표" in page.inner_text("#bizGoalCard"))
