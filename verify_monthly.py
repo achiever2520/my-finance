@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""my-finance 월별·목표·입금·큰지출 기능 검증 (Playwright, 로컬/라이브 공용)
+
+실행:
+  LD_LIBRARY_PATH=/workspace/libs/root/usr/lib/x86_64-linux-gnu:/workspace/libs/root/lib/x86_64-linux-gnu \
+    python3 verify_monthly.py            # 로컬 http.server
+  ... python3 verify_monthly.py --live   # https://achiever2520.github.io/my-finance/
+"""
+import functools, http.server, os, pathlib, sys, threading, time
+
+ROOT = pathlib.Path("/workspace/projects/my-finance")
+OUT = pathlib.Path("/workspace/downloads"); OUT.mkdir(exist_ok=True)
+LIVE = "--live" in sys.argv
+if LIVE:
+    BASE = "https://achiever2520.github.io/my-finance/"
+else:
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    _srv = http.server.HTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=str(ROOT)))
+    threading.Thread(target=_srv.serve_forever, daemon=True).start(); time.sleep(0.4)
+    BASE = f"http://127.0.0.1:{_srv.server_address[1]}/index.html"
+
+from playwright.sync_api import sync_playwright
+
+res = []
+def check(name, ok, detail=""):
+    res.append((name, bool(ok), detail))
+    print(("PASS " if ok else "FAIL ") + name + (" | " + str(detail) if detail else ""))
+
+errs, failed = [], []
+with sync_playwright() as p:
+    b = p.chromium.launch()
+
+    # ── 모바일 샘플 모드: 월별 비교 + 월 이동 + 가계부 이동
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                        locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
+    pg = ctx.new_page()
+    pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)))
+    pg.on("requestfailed", lambda r: failed.append(r.url))
+    pg.goto(BASE + "?sample=1", wait_until="load"); pg.wait_for_timeout(1400)
+
+    check("샘플 모드 홈", pg.is_visible("#app") and pg.is_visible("#homeMonthly"))
+    check("홈 월별 카드: 2개월 막대", pg.evaluate("document.querySelectorAll('#homeMChart .mcol').length") == 2)
+    check("홈 월별 카드: 월별 요약 2행", pg.evaluate("document.querySelectorAll('#homeMList .mrow').length") == 2)
+    rows_txt = pg.inner_text("#homeMList")
+    check("월별 요약에 12월 수입·지출·순현금흐름", "120만" in rows_txt and "94만" in rows_txt and "+26만" in rows_txt, rows_txt.replace("\n", " ")[:80])
+    check("월별 요약에 11월 수입·지출·순현금흐름", "344만" in rows_txt and "149만" in rows_txt and "+195만" in rows_txt)
+    check("홈 월 레이블 2026년 12월", "2026년 12월" in pg.inner_text("#homeMNav"))
+    check("모바일 가로 넘침 없음(홈)", pg.evaluate("document.documentElement.scrollWidth") <= 390,
+          pg.evaluate("document.documentElement.scrollWidth"))
+
+    # 월 이동(‹): 12월 → 11월
+    pg.click("#homeMNav [data-mstep='-1']"); pg.wait_for_timeout(250)
+    check("이전 달 이동: 히어로 11월 수입 3,440,000", pg.inner_text("#homeIn").strip() == "3,440,000원", pg.inner_text("#homeIn"))
+    check("이전 달 이동: 지출 1,485,200 / 순 +1,954,800",
+          pg.inner_text("#homeOut").strip() == "1,485,200원" and pg.inner_text("#homeNet").strip() == "+1,954,800원",
+          pg.inner_text("#homeOut") + " " + pg.inner_text("#homeNet"))
+    check("이전 달 이동: 선택 막대 11월", pg.evaluate("document.querySelector('#homeMChart .mcol.sel .mlbl').textContent") == "11월")
+    check("홈 셀렉트도 11월 동기화", pg.eval_on_selector("#homeMonth", "e => e.value") == "2026-11")
+    pg.click("#homeMNav [data-mstep='1']"); pg.wait_for_timeout(250)
+    check("다음 달 이동: 12월 복귀", pg.inner_text("#homeNet").strip() == "+255,880원")
+
+    # 막대 클릭으로 월 선택
+    pg.click("#homeMChart .mcol[data-mpick='2026-11']"); pg.wait_for_timeout(250)
+    check("막대 클릭으로 11월 선택", pg.eval_on_selector("#homeMonth", "e => e.value") == "2026-11")
+    pg.click("#homeMChart .mcol[data-mpick='2026-12']"); pg.wait_for_timeout(250)
+
+    # 홈 월별 요약 행 → 가계부 해당 월 상세
+    pg.click("#homeMList .mrow[data-mdetail='2026-11']"); pg.wait_for_timeout(600)
+    check("요약 행 → 가계부 탭 이동", pg.inner_text("#viewTitle").strip() == "가계부")
+    check("요약 행 → 11월 필터 적용", pg.eval_on_selector("#ledMonth", "e => e.value") == "2026-11")
+    check("11월 거래 8건만", pg.evaluate("document.querySelectorAll('#ledList .tx').length") == 8,
+          pg.evaluate("document.querySelectorAll('#ledList .tx').length"))
+
+    # 가계부 월별 카드
+    check("가계부 월별 카드 막대 2개", pg.evaluate("document.querySelectorAll('#ledMChart .mcol').length") == 2)
+    pg.click("#ledMList .mrow[data-mpick='2026-12']"); pg.wait_for_timeout(500)
+    check("가계부 12월 행 → 거래 4건", pg.evaluate("document.querySelectorAll('#ledList .tx').length") == 4)
+    pg.click("#ledMNav [data-mall='ledger']"); pg.wait_for_timeout(300)
+    check("가계부 전체 월 → 12건", pg.evaluate("document.querySelectorAll('#ledList .tx').length") == 12)
+    pg.click("#ledMNav [data-mstep='-1']"); pg.wait_for_timeout(300)
+    check("가계부 전체에서 이전 달 → 최신 데이터 월(12월)", pg.eval_on_selector("#ledMonth", "e => e.value") == "2026-12")
+    pg.click("#ledMNav [data-mstep='-1']"); pg.wait_for_timeout(300)
+    check("가계부 이전 달 → 11월", pg.eval_on_selector("#ledMonth", "e => e.value") == "2026-11")
+    pg.click("#ledMNav [data-mall='ledger']"); pg.wait_for_timeout(300)
+
+    # 큰 지출만 보기 필터 + 메모 표시
+    pg.click("#ledBigOnly"); pg.wait_for_timeout(300)
+    check("큰 지출만 보기: 4건", pg.evaluate("document.querySelectorAll('#ledList .tx').length") == 4,
+          pg.evaluate("document.querySelectorAll('#ledList .tx').length"))
+    check("리스트에 상세 메모 표시", "샘플 11월 카드 청구" in pg.inner_text("#ledList"))
+    check("큰 지출 배지 표시", "큰 지출" in pg.inner_text("#ledList"))
+    pg.click("#ledBigOnly"); pg.wait_for_timeout(300)
+    check("필터 해제 12건", pg.evaluate("document.querySelectorAll('#ledList .tx').length") == 12)
+
+    # ── 지출 상세 모달: 메모·상태·큰지출
+    pg.click("#ledList .tx[data-tx='t2']"); pg.wait_for_timeout(350)
+    check("지출 행 클릭 → 상세 모달", pg.is_visible("#txModal"))
+    check("모달에 기존 금액·메모 로드", pg.eval_on_selector("#txAmount", "e => e.value") == "920,000"
+          and "샘플 월세" in pg.eval_on_selector("#txDetail", "e => e.value"))
+    pg.fill("#txDetail", "검증용 상세 메모 — 12월 월세 관리비 포함")
+    pg.click("#txStatusCh [data-txst='planned']")
+    pg.click("#txSave"); pg.wait_for_timeout(500)
+    check("상세 모달 저장 → 닫힘", not pg.is_visible("#txModal"))
+    check("지출 예정 상태 표시", "지출 예정" in pg.inner_text("#ledList"))
+    check("지출 예정은 완료 지출 합계에서 제외(전체 월 151만)", pg.inner_text("#ledOut").strip() == "151만", pg.inner_text("#ledOut"))
+    check("예정 금액 합계 표시", pg.inner_text("#ledPlanWrap").strip().endswith("92만"), pg.inner_text("#ledPlanWrap"))
+    pg.screenshot(path=str(OUT / "my_finance_ledger_detail_mobile.png"))
+    # 되돌리기
+    pg.click("#ledList .tx[data-tx='t2']"); pg.wait_for_timeout(300)
+    pg.fill("#txDetail", "샘플 월세 — 관리비 포함 고지서 기준으로 한 번에 이체")
+    pg.click("#txStatusCh [data-txst='done']")
+    pg.click("#txSave"); pg.wait_for_timeout(400)
+    check("지출 완료로 되돌리면 지출 243만", pg.inner_text("#ledOut").strip() == "243만", pg.inner_text("#ledOut"))
+
+    # ── 5억 목표 카드 + 목표·현황 수정 모달
+    pg.click(".tabbar button[data-view='home']"); pg.wait_for_timeout(400)
+    goal_asset = pg.inner_text("#goalAssetBox")
+    check("목표 카드: 자산 목표 5억·2027년 12월", "500,000,000원" in goal_asset and "2027년 12월" in goal_asset, goal_asset[:60].replace("\n", " "))
+    check("목표 카드: 남은 금액·개월 자동 계산", "남은 금액" in goal_asset and "남은 13개월" in goal_asset)
+    gc = pg.inner_text("#goalCashBox")
+    check("목표 카드: 매출·지출·저축 목표/실제", "4,000만" in gc and "700만" in gc and "3,000만" in gc and "208만" in gc and "94만" in gc and "26만" in gc, gc.replace("\n", " ")[:120])
+    pg.click("#goalEdit"); pg.wait_for_timeout(300)
+    check("목표·현황 수정 모달 열림", pg.is_visible("#goalModal"))
+    pg.fill("#goalExp", "8000000")
+    pg.fill("#goalActExp", "950000")
+    pg.fill("#goalAsset", "600000000")
+    pg.fill("#goalAssetStart", "100000000")
+    pg.fill("#goalAssetCurrent", "200000000")
+    pg.click("#goalSave"); pg.wait_for_timeout(400)
+    ga2 = pg.inner_text("#goalAssetBox"); gc2 = pg.inner_text("#goalCashBox")
+    check("목표 시점·자산 목표 수정 반영", "600,000,000원" in ga2 and "2억원" in ga2, ga2[:100].replace("\n", " "))
+    check("목표 월 지출 수정 반영 (800만)", "800만" in gc2)
+    check("실제 월 지출 수동 보정 + 배지", "수동 보정" in gc2 and "95만" in gc2, gc2.replace("\n", " ")[:120])
+    check("시작 자산 표시", "시작 자산 100,000,000원" in ga2)
+    # 저장 유지(샘플 로컬 저장) 확인
+    pg.reload(wait_until="load"); pg.wait_for_timeout(1200)
+    check("리로드 후 목표 유지", "600,000,000원" in pg.inner_text("#goalAssetBox"))
+    # 자동 집계로 되돌리기
+    pg.click("#goalEdit"); pg.wait_for_timeout(250)
+    pg.fill("#goalExp", "7000000"); pg.fill("#goalActExp", ""); pg.fill("#goalAsset", "500000000")
+    pg.fill("#goalAssetStart", "90000000"); pg.fill("#goalAssetCurrent", "185000000")
+    pg.click("#goalSave"); pg.wait_for_timeout(350)
+    pg.click("#goalEdit"); pg.wait_for_timeout(250)
+    pg.click("#goalTemplate"); pg.wait_for_timeout(250)
+    check("5억 플랜 템플릿 채우기", pg.eval_on_selector("#goalRev", "e => e.value") == "40,000,000"
+          and pg.eval_on_selector("#goalExp", "e => e.value") == "7,000,000"
+          and pg.eval_on_selector("#goalSav", "e => e.value") == "30,000,000"
+          and pg.eval_on_selector("#goalAsset", "e => e.value") == "500,000,000"
+          and pg.eval_on_selector("#goalAssetDate", "e => e.value") == "2027-12")
+    pg.click("#goalModal [data-close]"); pg.wait_for_timeout(200)
+
+    # ── 자산·부채(보증금·투자·부채) 추가 & 순자산 & 목표 카드 연동
+    check("자산 카드 순자산 표시", "순자산" in pg.inner_text("#acctTotal"), pg.inner_text("#acctTotal"))
+    pg.click("#assetAdd"); pg.wait_for_timeout(250)
+    check("자산·부채 추가 모달", pg.is_visible("#assetModal"))
+    pg.select_option("#assetKind", "deposit")
+    pg.fill("#assetName", "샘플 오피스텔 보증금")
+    pg.fill("#assetAmount", "50000000")
+    pg.click("#assetSave"); pg.wait_for_timeout(400)
+    check("보증금 추가 → 자산 항목 6개", pg.evaluate("document.querySelectorAll('#acctList [data-acct]').length") == 6)
+    check("보증금 태그·순자산 증가", "보증금" in pg.inner_text("#acctList") and "5,700만" in pg.inner_text("#acctTotal"), pg.inner_text("#acctTotal"))
+    pg.click("#assetAdd"); pg.wait_for_timeout(250)
+    pg.select_option("#assetKind", "debt")
+    pg.fill("#assetName", "샘플 카드 부금")
+    pg.fill("#assetAmount", "10000000")
+    pg.click("#assetSave"); pg.wait_for_timeout(400)
+    check("부채 추가 → 순자산 차감(4,700만)", "4,700만" in pg.inner_text("#acctTotal"), pg.inner_text("#acctTotal"))
+    check("부채 금액 음수 표시", "−10,000,000원" in pg.inner_text("#acctList"))
+    # 목표 카드 '실제 현 자산'을 순자산에 연동
+    pg.click("#goalEdit"); pg.wait_for_timeout(250)
+    pg.check("#goalUseAccounts")
+    pg.click("#goalSave"); pg.wait_for_timeout(400)
+    ga3 = pg.inner_text("#goalAssetBox")
+    check("목표 카드 '실제 현 자산' 순자산 연동(4,700만원)", "4,700만원" in ga3 and "순자산" in ga3, ga3.replace("\n", " ")[:100])
+
+    # ── 사업·매출: 거래처별 목표 vs 실제 입금 (미수금)
+    pg.click(".tabbar button[data-view='biz']"); pg.wait_for_timeout(450)
+    due = pg.inner_text("#bizDueCard")
+    check("입금 요약: 12월 예정 2,080,000", "2,080,000원" in due, due.replace("\n", " ")[:100])
+    check("입금 요약: 실제 입금 1,200,000 / 남은 미수금 880,000", "1,200,000원" in due and "880,000원" in due)
+    check("입금 요약: 미입금 건수 안내", "2건 중 1건 미입금" in due, pg.inner_text("#bizDueHint"))
+    check("사업 탭 월별 카드 막대 2개", pg.evaluate("document.querySelectorAll('#bizMChart .mcol').length") == 2)
+    check("거래처별 입금 목록(12월 2건)", pg.evaluate("document.querySelectorAll('#bizList .dep').length") == 2)
+    check("거래처명·상태 배지 표시", "샘플 F법인" in pg.inner_text("#bizList") and "입금 예정" in pg.inner_text("#bizList"))
+    # 전액 입금 퀵액션
+    pg.click("[data-payfull='r6']"); pg.wait_for_timeout(450)
+    due2 = pg.inner_text("#bizDueCard")
+    check("전액 입금 → 실제 입금 2,080,000 · 미수금 0", "2,080,000원" in due2 and "0원" in due2, due2.replace("\n", " ")[:100])
+    check("전액 입금 → 입금 완료 배지", "샘플 F법인" in pg.inner_text("#bizList") and "입금 완료" in pg.inner_text("#bizList"))
+    # 월 선택(전체 → 11월)
+    pg.click("#bizMNav [data-mall='biz']"); pg.wait_for_timeout(350)
+    check("전체 기간 선택 → 목록 6건", pg.evaluate("document.querySelectorAll('#bizList .dep').length") == 6)
+    pg.click("#bizMList .mrow[data-mpick='2026-11']"); pg.wait_for_timeout(500)
+    check("11월 선택 → 목록 4건", pg.evaluate("document.querySelectorAll('#bizList .dep').length") == 4)
+    # 실제 입금액만 바로 수정
+    pg.click("[data-payedit='r3']"); pg.wait_for_timeout(300)
+    check("실제 입금액 인라인 수정 입력", pg.is_visible("#quickPayInput"))
+    pg.fill("#quickPayInput", "440000")
+    pg.click("[data-payqsave='r3']"); pg.wait_for_timeout(450)
+    check("인라인 수정 → 일부 입금 200,000 → 입금 완료", "입금 완료" in pg.inner_text("#bizList") and "440,000" in pg.inner_text("#bizList"))
+    # 행 클릭 → 수정 모달
+    pg.click("#bizList .dep-main[data-revedit='r4']"); pg.wait_for_timeout(350)
+    check("입금 행 클릭 → 수정 모달", pg.is_visible("#bizModal") and pg.inner_text("#bizModalTitle").strip() == "매출·입금 기록 수정")
+    check("모달에 거래처·금액 로드", pg.eval_on_selector("#bizClient", "e => e.value") == "샘플 D고객"
+          and pg.eval_on_selector("#bizTarget", "e => e.value") == "749,000")
+    pg.fill("#bizReceived", "749000"); pg.wait_for_timeout(120)
+    pg.click("#bizSave"); pg.wait_for_timeout(450)
+    check("모달 저장 → 입금 완료 전환", "입금 완료" in pg.inner_text("#bizList"))
+    # + 매출/입금예정 추가
+    pg.click("#bizAdd"); pg.wait_for_timeout(300)
+    check("+ 매출/입금예정 추가 모달", pg.is_visible("#bizModal") and pg.inner_text("#bizModalTitle").strip() == "매출·입금예정 추가")
+    pg.fill("#bizClient", "샘플 신규 거래처")
+    pg.fill("#bizMonthIn", "2026-12")
+    pg.fill("#bizDueDate", "2026-12-30")
+    pg.fill("#bizTarget", "550000")
+    pg.click("#bizSave"); pg.wait_for_timeout(450)
+    pg.click("#bizMList .mrow[data-mpick='2026-12']"); pg.wait_for_timeout(500)
+    check("12월에 새 거래처 추가됨", "샘플 신규 거래처" in pg.inner_text("#bizList") and "550,000원" in pg.inner_text("#bizList"))
+    check("미수금에 새 거래처 반영(550,000원)", "550,000원" in pg.inner_text("#bizDueStats"), pg.inner_text("#bizDueStats").replace("\n", " "))
+    check("사업 탭 가로 넘침 없음(모바일)", pg.evaluate("document.documentElement.scrollWidth") <= 390,
+          pg.evaluate("document.documentElement.scrollWidth"))
+    pg.screenshot(path=str(OUT / "my_finance_biz_deposits_mobile.png"))
+
+    # ── 데스크톱 1280×900 (새 컨텍스트 = 깨끗한 샘플)
+    c2 = b.new_context(viewport={"width": 1280, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
+    p2 = c2.new_page()
+    p2.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    p2.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)))
+    p2.on("requestfailed", lambda r: failed.append(r.url))
+    p2.goto(BASE + "?sample=1", wait_until="load"); p2.wait_for_timeout(1600)
+    check("데스크톱 사이드바·샘플 진입", p2.is_visible(".side") and p2.is_visible("#app"))
+    check("데스크톱 가로 넘침 없음", p2.evaluate("document.documentElement.scrollWidth") <= 1280,
+          p2.evaluate("document.documentElement.scrollWidth"))
+    check("데스크톱 월별 카드 막대 2개", p2.evaluate("document.querySelectorAll('#homeMChart .mcol').length") == 2)
+    check("데스크톱 홈 카드 겹침 없음", p2.evaluate("(function(){var c=document.querySelector('#homeMonthly');var r=c.getBoundingClientRect();return r.width>300 && r.width<900;})()"))
+    p2.wait_for_timeout(2600)  # 토스트 사라진 뒤
+    p2.evaluate("document.querySelector('#homeMonthly').scrollIntoView({block:'start'}); window.scrollBy(0,-80);"); p2.wait_for_timeout(500)
+    p2.screenshot(path=str(OUT / "my_finance_monthly_desktop.png"))
+    print("  ↳ downloads/my_finance_monthly_desktop.png")
+    p2.evaluate("document.querySelector('.side nav button[data-view=\"biz\"]').click()"); p2.wait_for_timeout(500)
+    p2.screenshot(path=str(OUT / "my_finance_biz_desktop.png"))
+    print("  ↳ downloads/my_finance_biz_desktop.png")
+    c2.close()
+
+    # ── 모바일 스크린샷 (새 컨텍스트 = 깨끗한 샘플)
+    c3 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                       locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
+    p3 = c3.new_page()
+    p3.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    p3.goto(BASE + "?sample=1", wait_until="load"); p3.wait_for_timeout(3200)  # 토스트 사라진 뒤
+    p3.evaluate("document.querySelector('#homeMonthly').scrollIntoView({block:'start'}); window.scrollBy(0,-70);"); p3.wait_for_timeout(500)
+    p3.screenshot(path=str(OUT / "my_finance_monthly_mobile.png"))
+    print("  ↳ downloads/my_finance_monthly_mobile.png")
+    p3.evaluate("document.querySelector('.tabbar button[data-view=\"biz\"]').click()"); p3.wait_for_timeout(500)
+    p3.screenshot(path=str(OUT / "my_finance_biz_mobile.png"))
+    print("  ↳ downloads/my_finance_biz_mobile.png")
+    c3.close()
+
+    b.close()
+
+check("콘솔 에러 0", not errs, errs[:4])
+check("실패 요청 0", not failed, failed[:4])
+print("\n=== %d/%d PASS ===" % (sum(1 for r in res if r[1]), len(res)))
+sys.exit(0 if all(r[1] for r in res) else 1)
