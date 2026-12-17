@@ -551,8 +551,8 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 .cal-week{padding:2px 0 3px;border-top:1px solid #F1F5FB}
 .cal-week:first-of-type{border-top:0}
 .cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal-d{height:32px;border-radius:9px;font-size:12px;font-weight:700;color:#2B3A4F;display:flex;align-items:flex-start;
-  justify-content:center;padding-top:3px;position:relative}
+.cal-d{height:36px;border-radius:9px;font-size:12px;font-weight:700;color:#2B3A4F;display:flex;align-items:flex-start;
+  justify-content:center;padding-top:4px;position:relative}
 .cal-d.out{color:#C3CCD8;font-weight:600}
 .cal-d.act{background:#F1F6FF;color:#1B64DA;font-weight:800}
 .cal-d.act.out{background:#F7FAFF;color:#A9BDD6}
@@ -586,7 +586,8 @@ textarea.txa:focus{background:#fff;border-color:var(--blue)}
 @media (min-width:1000px){
   #bizGoalCard{padding:24px 22px}
   #bizGoalCard .goal-ttl b{font-size:30px}
-  .cal-d{height:38px;font-size:12.5px}
+  #bizGoalCard .inline #bizGoalInput{max-width:300px}
+  .cal-d{height:40px;font-size:12.5px}
   .cal-bar{height:23px;font-size:11px}
 }
 
